@@ -14,6 +14,7 @@ additional_parameters:
   wckey: ""
 srun_args:
   - --gres=none
+  - --cpu-bind=none
 setup:
   - export HYDRA_FULL_ERROR=1
   - source ~/.bashrc
@@ -32,6 +33,15 @@ setup:
   # Ensure Ray detached actors are created in a stable namespace per run
   - export RAY_NAMESPACE=${oc.env:WANDB_GROUP,uair}
   - export TOKENIZERS_PARALLELISM=false
+  # Disable SLURM CPU binding which can conflict with submitit's launch context
+  - export SLURM_CPU_BIND=none
+  # Respect SLURM CPU allocation for threaded libs (BLAS/OpenMP/numexpr/BLIS/veclib)
+  - export OMP_NUM_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
+  - export MKL_NUM_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
+  - export OPENBLAS_NUM_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
+  - export NUMEXPR_MAX_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
+  - export VECLIB_MAXIMUM_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
+  - export BLIS_NUM_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
   # Avoid GPU-related exports in CPU-only parent
   - unset CUDA_VISIBLE_DEVICES
   - unset PYTORCH_CUDA_ALLOC_CONF
