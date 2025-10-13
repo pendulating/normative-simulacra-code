@@ -3,8 +3,7 @@ defaults:
   - override /hydra/launcher: slurm_monitor
 
 runtime:
-  debug: true
-  sample_n: 1000
+  debug: false
 
 pipeline:
   output_root: ${runtime.output_root}
@@ -30,9 +29,9 @@ pipeline:
           runtime.debug: ${runtime.debug}
           runtime.use_llm_classify: ${runtime.use_llm_classify}
           # Model config overrides for 2-GPU setup (g2_slurm_pierson)
-          model.engine_kwargs.gpu_memory_utilization: 0.7
-          model.engine_kwargs.max_model_len: 2048
-          model.engine_kwargs.max_num_seqs: 2
+          model.engine_kwargs.gpu_memory_utilization: 0.8
+          model.engine_kwargs.max_model_len: 8192
+          model.engine_kwargs.max_num_seqs: 4
           model.engine_kwargs.enable_prefix_caching: false
         launcher: g2_slurm_pierson
         wandb_suffix: classify
