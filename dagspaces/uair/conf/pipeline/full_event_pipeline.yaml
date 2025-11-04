@@ -46,7 +46,7 @@ pipeline:
           relevant: outputs/classify/classify_relevant.parquet
         overrides:
           runtime.rows_per_block: ${runtime.rows_per_block}
-          runtime.streaming_io: ${runtime.streaming_io}
+          runtime.streaming_io: false
           runtime.sample_n: ${runtime.sample_n}
           runtime.debug: ${runtime.debug}
           runtime.use_llm_classify: ${runtime.use_llm_classify}
@@ -58,7 +58,7 @@ pipeline:
           model.engine_kwargs.max_num_seqs: 8
           model.engine_kwargs.enable_prefix_caching: false
           model.batch_size: 16
-        launcher: g2_slurm_pierson
+        launcher: g2_slurm_pierson_3x
         wandb_suffix: classify
 
       # ============================================================
@@ -78,12 +78,12 @@ pipeline:
           runtime.job_memory_gb: 64
           runtime.use_llm_decompose: true
           runtime.guided_decoding_decompose: true
-          model.engine_kwargs.gpu_memory_utilization: 0.8
+          model.engine_kwargs.gpu_memory_utilization: 0.9
           model.engine_kwargs.max_model_len: 20480
-          model.engine_kwargs.max_num_seqs: 1
-          model.batch_size: 1
+          model.engine_kwargs.max_num_seqs: 4
+          model.batch_size: 4
           sampling_params_decompose_nbl.max_tokens: 2048
-        launcher: g2_slurm_pierson
+        launcher: g2_slurm_pierson_3x
         wandb_suffix: decompose_nbl
 
       # ============================================================
@@ -110,7 +110,7 @@ pipeline:
           verify.windowing.enabled: null
           verify.windowing.window_size: 5
           verify.windowing.stride: 2
-        launcher: g2_slurm_pierson
+        launcher: g2_slurm_pierson_3x
         wandb_suffix: verify_nbl
 
       # ============================================================
@@ -137,7 +137,8 @@ pipeline:
           model.engine_kwargs.gpu_memory_utilization: 0.8
           model.batch_size: 4
           sampling_params_eu_ai_act.max_tokens: 4096
-        launcher: g2_slurm_pierson
+          sampling_params_eu_ai_act.temperature: 0
+        launcher: g2_slurm_pierson_3x
         wandb_suffix: eu_act
 
       # ============================================================
@@ -146,7 +147,7 @@ pipeline:
       classify_risk_and_benefits:
         stage: classify_risk_and_benefits
         depends_on:
-          - classify_eu_act
+          - verify_nbl
         inputs:
           dataset: verify_nbl.results
         outputs:
@@ -155,16 +156,20 @@ pipeline:
           runtime.streaming_io: false
           runtime.debug: ${runtime.debug}
           runtime.job_memory_gb: 64
+          runtime.serialize_nested_json: true
           runtime.use_llm_classify: true
           runtime.classification_profile: risks_and_benefits
           runtime.prefilter_mode: off
           runtime.keyword_buffering: false
+          runtime.skip_merge_filtered: false
           model.engine_kwargs.max_model_len: 16384
           model.engine_kwargs.max_num_seqs: 4
           model.engine_kwargs.gpu_memory_utilization: 0.8
           model.batch_size: 4
           sampling_params_risks_and_benefits.max_tokens: 4096
-        launcher: g2_slurm_pierson
+          sampling_params_risks_and_benefits.temperature: 0
+          runtime.sample_rb_v1: true
+        launcher: g2_slurm_pierson_3x
         wandb_suffix: risk_benefits
 
 # ================================================================
