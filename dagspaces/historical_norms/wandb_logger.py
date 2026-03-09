@@ -1,4 +1,4 @@
-"""Centralized W&B logging for Trawler pipeline (historical_norms dagspace).
+"""Centralized W&B logging for the historical_norms dagspace.
 
 This module provides a unified interface for W&B logging across all pipeline stages,
 handling distributed execution (Ray, SLURM) and run lifecycle management.
@@ -39,6 +39,7 @@ import threading
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
+from functools import lru_cache
 from typing import Any, Dict, List, Optional
 import json
 import platform
@@ -125,7 +126,7 @@ class WandbConfig:
     """W&B configuration extracted from Hydra config."""
     
     enabled: bool = False
-    project: str = "nov10-workshop"
+    project: str = "historical-norms-extraction"
     entity: Optional[str] = None
     group: Optional[str] = None
     tags: List[str] = field(default_factory=list)
@@ -143,7 +144,7 @@ class WandbConfig:
             if wandb_cfg is None:
                 return cls(
                     enabled=False,
-                    project=(env_project or "nov10-workshop"),
+                    project=(env_project or "historical-norms-extraction"),
                     entity=(env_entity if env_entity and env_entity.strip() else None),
                     group=_get_group_from_config(cfg),
                     tags=[],
@@ -154,9 +155,9 @@ class WandbConfig:
             # Resolve project with fallback to environment, then default
             proj_attr = getattr(wandb_cfg, "project", None)
             if proj_attr is None or str(proj_attr).strip() == "":
-                project = env_project or "nov10-workshop"
+                project = env_project or "historical-norms-extraction"
             else:
-                project = str(proj_attr or "nov10-workshop")
+                project = str(proj_attr or "historical-norms-extraction")
             # Resolve entity with fallback to environment
             entity_cfg = _get_optional_str(wandb_cfg, "entity")
             entity = entity_cfg or (env_entity if env_entity and env_entity.strip() else None)
@@ -239,7 +240,7 @@ def _detect_num_gpus() -> int:
     Priority order:
     1. CUDA_VISIBLE_DEVICES environment variable (set by launcher)
     2. SLURM_GPUS_PER_NODE or SLURM_GPUS_ON_NODE
-    3. torch.cuda.device_count() if CUDA is available
+    3. `nvidia-smi` inventory (does not initialize CUDA in-process)
     4. Return 0 if no GPUs detected
     """
     # Priority 1: CUDA_VISIBLE_DEVICES (most reliable for actual allocation)
@@ -267,15 +268,10 @@ def _detect_num_gpus() -> int:
     except Exception:
         pass
     
-    # Priority 3: Torch CUDA device count
-    try:
-        import torch  # type: ignore
-        if torch.cuda.is_available():
-            count = torch.cuda.device_count()
-            if count > 0:
-                return count
-    except Exception:
-        pass
+    # Priority 3: GPU inventory from nvidia-smi
+    gpu_details = _collect_gpu_details()
+    if gpu_details:
+        return len(gpu_details)
     
     return 0
 
@@ -285,15 +281,11 @@ def _detect_gpu_type() -> Optional[str]:
     
     Returns a normalized GPU type string (e.g., 'NVIDIA RTX A6000', 'NVIDIA RTX A5000').
     """
-    try:
-        import torch  # type: ignore
-        if torch.cuda.is_available() and torch.cuda.device_count() > 0:
-            # Get the name of the first GPU (assuming homogeneous GPUs)
-            gpu_name = torch.cuda.get_device_name(0)
-            return gpu_name
-    except Exception:
-        pass
-    
+    gpu_details = _collect_gpu_details()
+    if gpu_details:
+        gpu_name = gpu_details[0].get("name")
+        if gpu_name:
+            return str(gpu_name)
     return None
 
 
@@ -462,30 +454,70 @@ def _detect_memory_gb() -> Optional[float]:
     return None
 
 
-def _collect_gpu_details() -> List[Dict[str, Any]]:
-    """Collect detailed information for each GPU."""
-    gpus = []
+@lru_cache(maxsize=1)
+def _query_nvidia_smi_inventory() -> List[Dict[str, Any]]:
+    """Query GPU inventory via `nvidia-smi` without touching torch.cuda.
+
+    Best practice for pre-fork multiprocessing is to avoid initializing CUDA in the
+    parent process. Scheduler env vars and `nvidia-smi` provide the same inventory
+    data without poisoning a later fork-based worker launch.
+    """
+    field_sets = [
+        ["index", "uuid", "name", "memory.total", "compute_cap"],
+        ["index", "uuid", "name", "memory.total"],
+    ]
     try:
-        import torch  # type: ignore
-        if torch.cuda.is_available():
-            for i in range(torch.cuda.device_count()):
+        proc = None
+        fields: List[str] = []
+        for candidate_fields in field_sets:
+            proc = subprocess.run(
+                [
+                    "nvidia-smi",
+                    f"--query-gpu={','.join(candidate_fields)}",
+                    "--format=csv,noheader,nounits",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+            if proc.returncode == 0:
+                fields = candidate_fields
+                break
+        if proc is None or proc.returncode != 0:
+            return []
+
+        gpus: List[Dict[str, Any]] = []
+        for line in proc.stdout.splitlines():
+            parts = [p.strip() for p in line.split(",")]
+            if len(parts) != len(fields):
+                continue
+            gpu_info: Dict[str, Any] = {
+                "index": int(parts[0]),
+                "uuid": parts[1],
+                "name": parts[2],
+            }
+            try:
+                gpu_info["total_memory_gb"] = round(float(parts[3]) / 1024.0, 2)
+            except Exception:
+                pass
+            if len(parts) > 4 and parts[4]:
+                gpu_info["compute_capability"] = parts[4]
                 try:
-                    props = torch.cuda.get_device_properties(i)
-                    gpu_info = {
-                        "index": i,
-                        "name": torch.cuda.get_device_name(i),
-                        "total_memory_gb": props.total_memory / (1024 ** 3),
-                        "major": props.major,
-                        "minor": props.minor,
-                        "multi_processor_count": props.multi_processor_count,
-                    }
-                    gpus.append(gpu_info)
+                    major_s, minor_s = parts[4].split(".", 1)
+                    gpu_info["major"] = int(major_s)
+                    gpu_info["minor"] = int(minor_s)
                 except Exception:
                     pass
+            gpus.append(gpu_info)
+        return gpus
     except Exception:
-        pass
-    
-    return gpus
+        return []
+
+
+def _collect_gpu_details() -> List[Dict[str, Any]]:
+    """Collect detailed GPU info without initializing CUDA in-process."""
+    return _query_nvidia_smi_inventory().copy()
 
 
 def collect_compute_metadata(cfg=None) -> Dict[str, Any]:
@@ -546,6 +578,31 @@ def collect_compute_metadata(cfg=None) -> Dict[str, Any]:
     cuda_visible = os.environ.get("CUDA_VISIBLE_DEVICES")
     if cuda_visible:
         metadata["compute.cuda_visible_devices"] = [d.strip() for d in cuda_visible.split(",") if d.strip()]
+
+    dropped = os.environ.get("HISTORICAL_NORMS_SANITIZED_DROPPED_GPUS")
+    original = os.environ.get("HISTORICAL_NORMS_GPU_SANITIZE_ORIGINAL")
+    reason = os.environ.get("HISTORICAL_NORMS_GPU_SANITIZE_REASON")
+    ts = os.environ.get("HISTORICAL_NORMS_GPU_SANITIZE_TS")
+    sanitize_tp = os.environ.get("HISTORICAL_NORMS_TENSOR_PARALLEL_SIZE")
+    sanitize_meta: Dict[str, Any] = {}
+    if original:
+        sanitize_meta["original"] = [d.strip() for d in original.split(",") if d.strip()]
+    if dropped:
+        sanitize_meta["dropped"] = [d.strip() for d in dropped.split(",") if d.strip()]
+    if reason:
+        sanitize_meta["reason"] = reason
+    if ts:
+        try:
+            sanitize_meta["timestamp"] = int(ts)
+        except Exception:
+            sanitize_meta["timestamp"] = ts
+    if sanitize_tp:
+        try:
+            sanitize_meta["tensor_parallel_size"] = int(sanitize_tp)
+        except Exception:
+            sanitize_meta["tensor_parallel_size"] = sanitize_tp
+    if sanitize_meta:
+        metadata["compute.gpu_sanitize"] = sanitize_meta
 
     # Memory info
     mem_gb = _detect_memory_gb()
@@ -637,11 +694,6 @@ def collect_compute_metadata(cfg=None) -> Dict[str, Any]:
                     "sample_n",
                     "job_memory_gb",
                     "rows_per_block",
-                    "streaming_io",
-                    "use_llm_classify",
-                    "use_llm_decompose",
-                    "prefilter_mode",
-                    "keyword_buffering",
                 ]:
                     try:
                         val = getattr(runtime_cfg, key, None)
@@ -662,15 +714,15 @@ class WandbLogger:
     
     Usage:
         # As context manager (recommended)
-        with WandbLogger(cfg, stage="classify", run_id="classify-001") as logger:
-            logger.log_metrics({"accuracy": 0.95})
+        with WandbLogger(cfg, stage="norm_reasoning", run_id="norm_reasoning-001") as logger:
+            logger.log_metrics({"norm_count": 42})
             logger.log_table(df, "results")
         
         # Manual lifecycle
-        logger = WandbLogger(cfg, stage="classify", run_id="classify-001")
+        logger = WandbLogger(cfg, stage="ci_extraction", run_id="ci_extraction-001")
         logger.start()
         try:
-            logger.log_metrics({"accuracy": 0.95})
+            logger.log_metrics({"ci_flow_count": 10})
         finally:
             logger.finish()
     """
@@ -721,9 +773,9 @@ class WandbLogger:
     def _get_run_name(self) -> str:
         """Generate run name."""
         try:
-            exp_name = str(getattr(self.cfg.experiment, "name", "UAIR") or "UAIR")
+            exp_name = str(getattr(self.cfg.experiment, "name", "historical_norms") or "historical_norms")
         except Exception:
-            exp_name = "UAIR"
+            exp_name = "historical_norms"
         
         timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         # Derive pipeline name from Hydra overrides (e.g., pipeline=topic_with_synthesis)
@@ -743,24 +795,12 @@ class WandbLogger:
             # Fallback: allow explicit pipeline name via env if provided
             pipeline_name = os.environ.get("UAIR_PIPELINE_NAME") or None
 
-        # Variant for classify stage (e.g., classification_profile: eu_ai_act)
-        variant = None
-        try:
-            if self.stage == "classify":
-                var = getattr(getattr(self.cfg, "runtime", object()), "classification_profile", None)
-                if var is not None and str(var).strip() != "":
-                    variant = str(var).strip()
-        except Exception:
-            variant = None
-
-        # Build name: [pipeline-]experiment-stage-variant?-timestamp
+        # Build name: [pipeline-]experiment-stage-timestamp
         parts = []
         if pipeline_name:
             parts.append(pipeline_name)
         parts.append(exp_name)
         parts.append(self.stage)
-        if variant:
-            parts.append(variant)
         parts.append(timestamp)
 
         return "-".join(parts)
@@ -851,37 +891,11 @@ class WandbLogger:
             pass
         return snapshot
     
-    def _is_ray_worker(self) -> bool:
-        """Check if running inside a Ray worker.
-        
-        Ray workers should not initialize wandb to avoid socket conflicts.
-        Only the main process or rank 0 worker should init wandb.
-        """
-        try:
-            import ray
-            # Check if ray is initialized and we're in a worker
-            if ray.is_initialized():
-                # Check if we're in a worker context (not the driver)
-                try:
-                    worker = ray._private.worker.global_worker
-                    # If we're a worker (not driver), skip wandb init
-                    return worker.mode == ray.WORKER_MODE
-                except Exception:
-                    pass
-        except ImportError:
-            pass
-        return False
-    
     def start(self) -> None:
         """Start wandb run."""
         if not self.enabled:
             return
-        
-        # Skip wandb initialization in Ray workers to avoid socket conflicts
-        if self._is_ray_worker():
-            print(f"[wandb] Skipping initialization in Ray worker for {self.stage}", flush=True)
-            return
-        
+
         if self._run is not None:
             print(f"[wandb] Warning: Run already started for {self.stage}", file=sys.stderr)
             return
@@ -1049,14 +1063,10 @@ class WandbLogger:
                         "token_counts",
                         # Nested dicts/arrays that cause wandb schema issues
                         "reasoning_data",  # Contains nested 'norms' array with varying lengths
+                        "ci_flows_raw",  # Contains nested CI flow objects with varying lengths
                     }
-                    # Pattern-based exclusions
-                    pattern_prefixes = [
-                        "eu_ai_raw_json",
-                    ]
-                    pattern_names = {
-                        "llm_json",
-                    }
+                    pattern_prefixes: list[str] = []
+                    pattern_names: set[str] = set()
                     cols_present = [c for c in internal_cols if c in df_in.columns]
                     # Add pattern matches
                     for c in list(df_in.columns):
@@ -1078,7 +1088,7 @@ class WandbLogger:
             df_local = _drop_internal_llm_columns(df_local)
 
             # Select columns
-            # For decompose stage, log ALL available columns in inspect_results table,
+            # For pipeline stages, log ALL available columns in inspect_results table,
             # but drop heavy ndarray/list-like columns that cause schema issues.
             def _filter_heavy_columns(df_local, candidate_cols):
                 keep = []
@@ -1104,34 +1114,22 @@ class WandbLogger:
                 return keep
 
             if (
-                (
-                    self.stage in ("decompose", "decompose_nbl", "verify_nbl")
-                    and (
-                        panel_group == "inspect_results"
-                        or key.startswith("decompose/")
-                        or key.startswith("decompose_nbl/")
-                        or key.startswith("verify_nbl/")
-                    )
-                )
-            or (
                 self.stage in {
-                    "classify",
-                    "classify_eu_act",
-                    "classify_risk_and_benefits",
-                    "reasoning",
-                    "extraction",
                     "norm_reasoning",
                     "norm_extraction",
+                    "ci_reasoning",
+                    "ci_extraction",
+                    "fetch_gutenberg",
+                    "norm_reasoning_clean",
                 }
                 and (
-                    panel_group == "inspect_results" 
-                    or key.startswith("classify/")
-                    or key.startswith("reasoning/")
-                    or key.startswith("extraction/")
+                    panel_group == "inspect_results"
                     or key.startswith("norm_reasoning/")
                     or key.startswith("norm_extraction/")
+                    or key.startswith("ci_reasoning/")
+                    or key.startswith("ci_extraction/")
+                    or key.startswith("fetch_gutenberg/")
                 )
-            )
             ):
                 cols = _filter_heavy_columns(df_local, list(df_local.columns))
             else:
@@ -1164,13 +1162,7 @@ class WandbLogger:
                 "token_counts",
             }
             def _is_universal_excluded(name: str) -> bool:
-                if name in universal_exclude:
-                    return True
-                if name == "llm_json":
-                    return True
-                if name.startswith("eu_ai_raw_json"):
-                    return True
-                return False
+                return name in universal_exclude
             cols = [c for c in cols if not _is_universal_excluded(c)]
             
             # Sample if needed (always use random sampling, not head())

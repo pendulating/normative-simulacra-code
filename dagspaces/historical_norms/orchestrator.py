@@ -24,24 +24,181 @@ from .runners import get_stage_registry
 from .wandb_logger import WandbLogger, WandbConfig
 
 try:
-    import ray  # type: ignore
-
-    _RAY_AVAILABLE = True
-except Exception:  # pragma: no cover - Ray optional dependency
-    ray = None  # type: ignore
-    _RAY_AVAILABLE = False
-
-try:
     import submitit  # type: ignore
     _SUBMITIT_AVAILABLE = True
 except Exception:
     submitit = None  # type: ignore
     _SUBMITIT_AVAILABLE = False
 
+_GPU_SANITIZE_PREFIX = "HISTORICAL_NORMS"
 
-# Note: norm_extraction excluded because reasoning output has complex nested types
-# that cause PyArrow schema conflicts when Ray reads directly
-_STREAMING_COMPATIBLE_STAGES = {"classify_relevance", "taxonomy", "verification", "norm_reasoning"}
+
+def _probe_single_gpu(device: str) -> bool:
+    """Probe a single logical GPU in a subprocess.
+
+    Using a subprocess keeps CUDA initialization out of the orchestrator/stage
+    parent process, which is important before vLLM chooses its multiprocessing
+    strategy.
+    """
+    env = os.environ.copy()
+    env["CUDA_VISIBLE_DEVICES"] = device
+    code = (
+        "import sys\n"
+        "try:\n"
+        "    import torch\n"
+        "except Exception:\n"
+        "    sys.exit(1)\n"
+        "available = torch.cuda.is_available()\n"
+        "count = torch.cuda.device_count() if available else 0\n"
+        "if not (available and count >= 1):\n"
+        "    sys.exit(1)\n"
+        "try:\n"
+        "    torch.cuda.set_device(0)\n"
+        "    x = torch.randn((8, 8), device='cuda')\n"
+        "    y = torch.randn((8, 8), device='cuda')\n"
+        "    _ = torch.mm(x, y)\n"
+        "    torch.cuda.synchronize()\n"
+        "except Exception:\n"
+        "    sys.exit(2)\n"
+        "sys.exit(0)\n"
+    )
+    try:
+        result = subprocess.run(
+            [sys.executable or "python", "-c", code],
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=15,
+        )
+        return result.returncode == 0
+    except Exception:
+        return False
+
+
+def _update_slurm_gpu_envs(valid_devices: list[str]) -> None:
+    count = len(valid_devices)
+    if count <= 0:
+        return
+    gpu_list = ",".join(valid_devices)
+    for var in ("SLURM_JOB_GPUS", "SLURM_STEP_GPUS", "SLURM_GPUS_ON_NODE"):
+        val = os.environ.get(var)
+        if not val:
+            continue
+        if "," in val:
+            os.environ[var] = gpu_list
+        elif ":" in val:
+            prefix = val.split(":", 1)[0]
+            os.environ[var] = f"{prefix}:{count}"
+        else:
+            try:
+                int(val)
+                os.environ[var] = str(count)
+            except Exception:
+                os.environ[var] = gpu_list
+
+
+def _gpu_sanitize_env_name(suffix: str) -> str:
+    return f"{_GPU_SANITIZE_PREFIX}_{suffix}"
+
+
+def _log_gpu_environment(reason: str) -> None:
+    try:
+        cuda_visible = [d.strip() for d in os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",") if d.strip()]
+        dropped = [
+            d.strip()
+            for d in os.environ.get(_gpu_sanitize_env_name("SANITIZED_DROPPED_GPUS"), "").split(",")
+            if d.strip()
+        ]
+        original = [
+            d.strip()
+            for d in os.environ.get(_gpu_sanitize_env_name("GPU_SANITIZE_ORIGINAL"), "").split(",")
+            if d.strip()
+        ]
+        payload: Dict[str, Any] = {
+            "reason": reason,
+            "cuda_visible_devices": cuda_visible,
+        }
+        if original:
+            payload["sanitized_original"] = original
+        if dropped:
+            payload["sanitized_dropped"] = dropped
+        _print_status({"gpu_env": payload})
+    except Exception:
+        pass
+
+
+def _adjust_cfg_tensor_parallel_size(cfg: DictConfig, valid_count: int) -> None:
+    """Clamp TP size to the sanitized GPU count."""
+    if valid_count <= 0:
+        return
+    try:
+        current = OmegaConf.select(cfg, "model.engine_kwargs.tensor_parallel_size")
+        if current is None:
+            return
+        current_int = max(1, int(current))
+        if current_int > valid_count:
+            OmegaConf.update(cfg, "model.engine_kwargs.tensor_parallel_size", valid_count, merge=True)
+            os.environ[_gpu_sanitize_env_name("TENSOR_PARALLEL_SIZE")] = str(valid_count)
+    except Exception:
+        pass
+
+
+def _sanitize_cuda_visible_devices(cfg: Optional[DictConfig] = None, reason: str = "") -> None:
+    """Remove bad logical GPUs from CUDA_VISIBLE_DEVICES before stage startup."""
+    current = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if not current:
+        return
+    devices = [d.strip() for d in current.split(",") if d.strip()]
+    if len(devices) <= 1:
+        _log_gpu_environment(reason or "stage_start")
+        return
+
+    normalized = ",".join(devices)
+    valid: list[str] = []
+    invalid: list[str] = []
+    for dev in devices:
+        if _probe_single_gpu(dev):
+            valid.append(dev)
+        else:
+            invalid.append(dev)
+
+    if not invalid:
+        _log_gpu_environment(reason or "stage_start")
+        return
+
+    if not valid:
+        _print_status(
+            {
+                "gpu_sanitize": {
+                    "reason": reason or "stage_start",
+                    "original": normalized,
+                    "error": "all_devices_failed",
+                }
+            }
+        )
+        return
+
+    new_devices = ",".join(valid)
+    os.environ["CUDA_VISIBLE_DEVICES"] = new_devices
+    os.environ[_gpu_sanitize_env_name("SANITIZED_DROPPED_GPUS")] = ",".join(invalid)
+    os.environ[_gpu_sanitize_env_name("GPU_SANITIZE_ORIGINAL")] = normalized
+    os.environ[_gpu_sanitize_env_name("GPU_SANITIZE_REASON")] = reason or "stage_start"
+    os.environ[_gpu_sanitize_env_name("GPU_SANITIZE_TS")] = str(int(time.time()))
+    _update_slurm_gpu_envs(valid)
+    if cfg is not None:
+        _adjust_cfg_tensor_parallel_size(cfg, len(valid))
+    _print_status(
+        {
+            "gpu_sanitize": {
+                "reason": reason or "stage_start",
+                "original": normalized,
+                "sanitized": new_devices,
+                "dropped": ",".join(invalid),
+            }
+        }
+    )
+    _log_gpu_environment(reason or "stage_start")
+
 
 
 class _NoOpLogger:
@@ -101,18 +258,75 @@ class StageResult:
     metadata: Dict[str, Any] = field(default_factory=dict)
 
 
-def _convert_to_pandas_if_needed(out: Any) -> pd.DataFrame:
-    """Convert Ray Dataset to pandas DataFrame if needed."""
-    if hasattr(out, "to_pandas"):
-        return out.to_pandas()
-    return out
+def _clean_df_for_parquet(df: pd.DataFrame) -> pd.DataFrame:
+    """Clean DataFrame to avoid PyArrow serialization issues.
+    
+    Aggressively removes/converts columns that cause parquet write errors.
+    """
+    import json
+    
+    # Columns that commonly cause Arrow issues with empty structs
+    problematic_cols = [
+        "metadata", "reasoning_data", "ig20_statements_raw", "raz_norms_raw",
+        "__inference_error__", "embeddings", "params", "metrics",
+        "prompt_token_ids", "logprobs", "prompt_logprobs"
+    ]
+    
+    for col in list(df.columns):
+        if col in problematic_cols:
+            df = df.drop(columns=[col], errors='ignore')
+            continue
+        
+        # Check for any column with dict/list values and convert to JSON strings
+        try:
+            sample = df[col].dropna().head(5)
+            if len(sample) > 0:
+                # Check if any value is a dict or list
+                has_complex = any(isinstance(v, (dict, list)) for v in sample)
+                if has_complex:
+                    df[col] = df[col].apply(
+                        lambda x: json.dumps(x) if isinstance(x, (dict, list)) else x
+                    )
+        except Exception:
+            # If we can't process the column, try to drop it
+            try:
+                df = df.drop(columns=[col])
+            except Exception:
+                pass
+    
+    return df
 
 
 def _save_stage_outputs(out: pd.DataFrame, output_paths: Dict[str, str]) -> None:
-    """Save DataFrame outputs to disk."""
+    """Save DataFrame outputs to disk with parquet primary, CSV fallback."""
     if isinstance(out, pd.DataFrame):
         for output_name, output_path in output_paths.items():
-            out.to_parquet(output_path, index=False)
+            # First, clean the DataFrame
+            out_clean = _clean_df_for_parquet(out.copy())
+            
+            try:
+                # Try parquet first
+                out_clean.to_parquet(output_path, index=False)
+                print(f"[orchestrator] Saved {len(out_clean)} rows to {output_path}")
+            except Exception as parquet_err:
+                print(f"[orchestrator] Parquet save failed: {parquet_err}")
+                
+                # Fallback to CSV (use cleaned DataFrame, not raw)
+                csv_path = output_path.replace(".parquet", ".csv")
+                try:
+                    out_clean.to_csv(csv_path, index=False)
+                    print(f"[orchestrator] CSV fallback saved to {csv_path}")
+                except Exception as csv_err:
+                    print(f"[orchestrator] CSV fallback also failed: {csv_err}")
+                    
+                    # Last resort: pickle
+                    pickle_path = output_path.replace(".parquet", ".pkl")
+                    try:
+                        out.to_pickle(pickle_path)
+                        print(f"[orchestrator] Pickle fallback saved to {pickle_path}")
+                    except Exception as pkl_err:
+                        print(f"[orchestrator] All save methods failed: {pkl_err}")
+                        raise parquet_err  # Re-raise original error
 
 
 def _safe_log_table(
@@ -130,7 +344,6 @@ def _safe_log_table(
             print(f"Warning: Failed to log {key} to wandb: {e}", flush=True)
 
 
-# _compute_doc_level_verification moved to .runners.base
 
 
 def _inject_prompt_from_file(cfg: DictConfig, prompt_filename: str) -> None:
@@ -282,427 +495,23 @@ def _load_parquet_dataset(parquet_path: str, columns: Mapping[str, str], debug: 
     return df
 
 
-def _parse_cpus_on_node(val: str) -> int:
-    """Parse SLURM_CPUS_ON_NODE value which can be in various formats."""
-    try:
-        v = val.strip()
-        if "(x" in v and v.endswith(")"):
-            import re as _re
-            m = _re.match(r"^(\d+)\(x(\d+)\)$", v)
-            if m:
-                return max(1, int(m.group(1)) * int(m.group(2)))
-        if "," in v:
-            acc = 0
-            for p in v.split(","):
-                acc += int(p)
-            return max(1, acc)
-        return max(1, int(v))
-    except Exception:
-        return -1
-
-
-def _ensure_ray_init_with_cpu_limits(cfg: DictConfig) -> None:
-    """Initialize Ray with SLURM-aware CPU limits for orchestrator use."""
-    if not _RAY_AVAILABLE or ray.is_initialized():
-        return
-    
-    # Fix uvloop conflict with Ray in Python 3.12+
-    # uvloop's get_event_loop() raises RuntimeError when no loop exists
-    # We need to reset to asyncio's default policy before Ray starts
-    try:
-        import asyncio
-        # Check if uvloop is installed and active
-        policy = asyncio.get_event_loop_policy()
-        if 'uvloop' in type(policy).__module__:
-            asyncio.set_event_loop_policy(asyncio.DefaultEventLoopPolicy())
-            print("[Ray init] Reset event loop policy from uvloop to asyncio default", flush=True)
-    except Exception as e:
-        print(f"[Ray init] Warning: Could not reset event loop policy: {e}", flush=True)
-    
-    # Set critical Ray and vLLM environment variables for Slurm/multi-GPU stability
-    os.environ["RAY_TMPDIR"] = "/tmp"
-    os.environ["VLLM_NO_SHM_BROADCAST"] = "1"  # Avoid hangs in shared memory communication
-    
-    # Detect SLURM CPU allocation
-    cpus_alloc = None
-    try:
-        cpt = os.environ.get("SLURM_CPUS_PER_TASK")
-        if cpt is not None and str(cpt).strip() != "":
-            cpus_alloc = int(cpt)
-        else:
-            con = os.environ.get("SLURM_CPUS_ON_NODE")
-            if con is not None and str(con).strip() != "":
-                cpus_alloc = _parse_cpus_on_node(con)
-    except Exception:
-        cpus_alloc = None
-    
-    # Get memory configuration
-    try:
-        # Priority 1: Actual SLURM allocation
-        slurm_mem = os.environ.get("SLURM_MEM_PER_NODE") or os.environ.get("SLURM_MEM_PER_CPU")
-        if slurm_mem:
-            job_mem_gb = int(int(slurm_mem) / 1024)
-        else:
-            # Priority 2: Config explicitly
-            job_mem_gb = int(getattr(cfg.runtime, "job_memory_gb", 64) or 64)
-    except Exception:
-        job_mem_gb = 64
-    
-    try:
-        # Be more conservative with object store if memory is tight (< 32GB)
-        ratio = 0.90 if job_mem_gb >= 32 else 0.50
-        obj_store_bytes = int(max(1, job_mem_gb) * (1024 ** 3) * ratio)
-    except Exception:
-        obj_store_bytes = int(8 * (1024 ** 3) * 0.50)
-    
-    namespace = os.environ.get("RAY_NAMESPACE") or os.environ.get("WANDB_GROUP") or "historical_norms"
-    
-    # Detect SLURM GPU allocation
-    gpus_alloc = None
-    try:
-        cuda_visible = os.environ.get("CUDA_VISIBLE_DEVICES")
-        if cuda_visible and cuda_visible.strip():
-            gpus_alloc = len([x for x in cuda_visible.split(",") if x.strip()])
-        else:
-            slurm_gpus = os.environ.get("SLURM_GPUS_ON_NODE") or os.environ.get("SLURM_GPUS_PER_NODE")
-            if slurm_gpus:
-                if ":" in slurm_gpus:
-                    gpus_alloc = int(slurm_gpus.split(":")[-1])
-                else:
-                    try:
-                        gpus_alloc = int(slurm_gpus)
-                    except ValueError:
-                        gpus_alloc = None
-    except Exception:
-        gpus_alloc = None
-    
-    # Try full initialization, fallback to basic if that fails
-    try:
-        init_kwargs = {"log_to_driver": True, "object_store_memory": obj_store_bytes, "namespace": str(namespace)}
-        if cpus_alloc is not None and int(cpus_alloc) > 0:
-            init_kwargs["num_cpus"] = int(cpus_alloc)
-        
-        # Fix uvloop conflict: Ray workers need asyncio's default event loop policy
-        # Set env var that tells Ray to use default asyncio event loop
-        init_kwargs["runtime_env"] = {
-            "env_vars": {
-                # Disable uvloop in Ray workers
-                "RAY_USE_UVLOOP": "0",
-            },
-        }
-        
-        # In SLURM monitor, we might have very limited resources.
-        # Ensure we don't request more than available if we can detect it.
-        try:
-            if os.environ.get("SLURM_JOB_NAME") == "HNORMS-monitor":
-                # Force very conservative limits for monitor
-                init_kwargs["num_cpus"] = min(init_kwargs.get("num_cpus", 2), 2)
-                init_kwargs["object_store_memory"] = min(init_kwargs["object_store_memory"], int(4 * (1024**3)))
-        except Exception:
-            pass
-
-        ray.init(**init_kwargs)
-    except Exception:
-        # Fallback: basic initialization
-        init_kwargs = {"log_to_driver": True}
-        if cpus_alloc is not None and int(cpus_alloc) > 0:
-            init_kwargs["num_cpus"] = int(cpus_alloc)
-        ray.init(**init_kwargs)
-    
-    # Note: Ray Data CPU limits will be set in _prepare_streaming_dataset with proper parallelism
-    # Don't override here to allow for higher concurrency than raw CPU count
-
-
-def _log_parquet_metadata(dataset_path: str) -> tuple[Optional[int], Optional[int], Optional[float]]:
-    """Log parquet metadata for debugging. Returns metadata tuple for compatibility."""
-    try:
-        import pyarrow.parquet as pq
-        pf = pq.ParquetFile(dataset_path)
-        metadata = pf.metadata
-        num_row_groups = metadata.num_row_groups
-        
-        row_group_sizes = []
-        for i in range(num_row_groups):
-            rg = metadata.row_group(i)
-            total_bytes = rg.total_byte_size
-            row_group_sizes.append(total_bytes)
-        
-        if not row_group_sizes:
-            return None, None, None
-        
-        max_size = max(row_group_sizes)
-        avg_size = sum(row_group_sizes) / len(row_group_sizes)
-        max_rg_size_mb = max_size / (1024 ** 2)
-        avg_rg_size_mb = avg_size / (1024 ** 2)
-        
-        print(f"[_prepare_streaming_dataset] Parquet metadata: {num_row_groups} row groups, "
-              f"max {max_rg_size_mb:.1f} MB, avg {avg_rg_size_mb:.1f} MB per row group", flush=True)
-        
-        return num_row_groups, max_size, avg_size
-    except Exception:
-        return None, None, None
-
-
-def _calculate_target_blocks(
-    num_row_groups: Optional[int],
-    max_rg_size_bytes: Optional[int],
-    size_bytes: Optional[int],
-    cfg: DictConfig
-) -> int:
-    """Calculate target number of blocks for repartitioning based on file size and row group structure."""
-    target_block_size_bytes = 64 * 1024 * 1024  # 64MB decompressed target (reduced from 128MB)
-    
-    # If we have row group metadata, use it for better estimation
-    if num_row_groups is not None and max_rg_size_bytes is not None:
-        max_rg_size_mb = max_rg_size_bytes / (1024 ** 2)
-        
-        # If row groups are too large (>128MB compressed), split aggressively
-        # Reduced threshold from 256MB to 128MB for more aggressive splitting
-        if max_rg_size_mb > 128:
-            # Estimate decompressed size (conservative: assume 3x expansion)
-            estimated_decompressed_mb = max_rg_size_mb * 3
-            # Target: split each large row group into multiple blocks (64MB target)
-            blocks_per_row_group = max(12, int(estimated_decompressed_mb / 64))  # More blocks per row group
-            target_blocks = max(150, num_row_groups * blocks_per_row_group)  # Increased minimum
-            target_blocks = min(target_blocks, 600)  # Increased cap to 600 blocks
-            print(f"[_prepare_streaming_dataset] Large row groups detected. Splitting into {target_blocks} blocks "
-                  f"({blocks_per_row_group} blocks per row group)", flush=True)
-            return target_blocks
-    
-    # Standard calculation based on file size
-    # Use smaller target block size (64MB instead of 128MB) for more aggressive splitting
-    target_block_size_bytes = 64 * 1024 * 1024  # 64MB decompressed target
-    if size_bytes and size_bytes > 0:
-        size_gb = size_bytes / float(1024 ** 3)
-        estimated_decompressed_bytes = size_bytes * 3  # Assume 3x expansion
-        target_blocks = max(100, int(estimated_decompressed_bytes / target_block_size_bytes))
-        target_blocks = min(max(100, target_blocks), 300)  # Increased max to 300 for more blocks
-        estimated_block_size_mb = estimated_decompressed_bytes / target_blocks / (1024**2)
-        print(f"[_prepare_streaming_dataset] Dataset: {size_gb:.2f} GB compressed, estimated {estimated_decompressed_bytes/(1024**3):.2f} GB decompressed, targeting {target_blocks} blocks (~{estimated_block_size_mb:.1f} MB per block)", flush=True)
-        return target_blocks
-    
-    # Fallback: use CPU-based defaults
-    try:
-        cpus_alloc = None
-        cpt = os.environ.get("SLURM_CPUS_PER_TASK")
-        if cpt is not None and str(cpt).strip() != "":
-            cpus_alloc = int(cpt)
-        else:
-            con = os.environ.get("SLURM_CPUS_ON_NODE")
-            if con is not None and str(con).strip() != "":
-                cpus_alloc = _parse_cpus_on_node(con)
-        target_blocks = max(100, (cpus_alloc if cpus_alloc and cpus_alloc > 0 else 8) * 15)
-        return min(target_blocks, 200)
-    except Exception:
-        return 100  # Safe default
-
-
-def _prepare_streaming_dataset(dataset_path: str, columns: Mapping[str, str], cfg: DictConfig, stage: str) -> tuple[Optional[Any], bool]:
-    if not _RAY_AVAILABLE:
-        return None, False
-    if stage not in _STREAMING_COMPATIBLE_STAGES:
-        return None, False
-    try:
-        if not os.path.isabs(dataset_path):
-            dataset_path = os.path.abspath(dataset_path)
-        # Ensure Ray is initialized with CPU limits BEFORE reading parquet
-        _ensure_ray_init_with_cpu_limits(cfg)
-        if not ray.is_initialized():
-            # Fallback initialization if the above didn't work
-            namespace = os.environ.get("RAY_NAMESPACE") or os.environ.get("WANDB_GROUP") or "historical_norms"
-            try:
-                # Detect SLURM resources for fallback init
-                cpus_alloc = None
-                gpus_alloc = None
-                try:
-                    cpt = os.environ.get("SLURM_CPUS_PER_TASK")
-                    if cpt: cpus_alloc = int(cpt)
-                    cv = os.environ.get("CUDA_VISIBLE_DEVICES")
-                    if cv: gpus_alloc = len([x for x in cv.split(",") if x.strip()])
-                except Exception: pass
-                
-                init_kwargs = {"log_to_driver": True, "namespace": str(namespace)}
-                if cpus_alloc: init_kwargs["num_cpus"] = cpus_alloc
-                if gpus_alloc is not None: init_kwargs["num_gpus"] = gpus_alloc
-                
-                ray.init(**init_kwargs)
-            except Exception:
-                ray.init(log_to_driver=True)
-        
-        # Configure Ray Data to use smaller block sizes and explicit memory limits
-        # This prevents creating huge 13+GB blocks that cause OOM issues
-        try:
-            ctx = ray.data.DataContext.get_current()
-            # Set VERY conservative block sizes to keep memory bounded (1MB min, 64MB max)
-            # Reduced from 128MB to 64MB to be even more aggressive about splitting
-            ctx.target_min_block_size = 1 * 1024 * 1024  # 1MB
-            ctx.target_max_block_size = 64 * 1024 * 1024  # 64MB (reduced from 128MB)
-            ctx.execution_options.verbose_progress = False
-            
-            # Set explicit memory limits for Ray Data tasks
-            # This is critical - Ray needs to know how much memory each task needs
-            try:
-                # Limit concurrent tasks to reduce peak memory usage
-                # Use 1/4 of available CPUs or 4, whichever is smaller
-                cpus_alloc = None
-                try:
-                    cpt = os.environ.get("SLURM_CPUS_PER_TASK")
-                    if cpt is not None and str(cpt).strip() != "":
-                        cpus_alloc = int(cpt)
-                    else:
-                        con = os.environ.get("SLURM_CPUS_ON_NODE")
-                        if con is not None and str(con).strip() != "":
-                            cpus_alloc = _parse_cpus_on_node(con)
-                except Exception:
-                    cpus_alloc = None
-                
-                # Limit parallelism to reduce concurrent memory usage
-                # Each task needs ~5GB (one per row group), so limit concurrent tasks
-                # Use up to 16 concurrent tasks for optimal throughput
-                # Allow more tasks than CPUs since they can be I/O bound
-                if cpus_alloc is not None and cpus_alloc > 0:
-                    max_concurrent_tasks = min(cpus_alloc * 2, 16)  # Allow 2x CPUs up to 16
-                else:
-                    max_concurrent_tasks = 16  # Default to 16 if CPU count unknown
-                
-                # Set memory per task to 5GB (one task per row group)
-                # This tells Ray to allocate 5GB memory per task
-                ctx.execution_options.resource_limits = ctx.execution_options.resource_limits.copy(
-                    cpu=max_concurrent_tasks,
-                    memory=5 * 1024 * 1024 * 1024  # 5GB per task
-                )
-                
-                print(f"[_prepare_streaming_dataset] Configured Ray Data: max_concurrent_tasks={max_concurrent_tasks}, memory_per_task=5GB", flush=True)
-            except Exception as e:
-                print(f"[_prepare_streaming_dataset] Warning: Failed to set Ray Data memory limits: {e}", flush=True)
-            
-            # Enable dynamic block splitting - Ray will automatically split blocks that exceed max size
-            try:
-                import ray.data.context as ray_data_ctx
-                # Set factor for dynamic block splitting (default is 1.5)
-                # Lower values = more aggressive splitting
-                ray_data_ctx.MAX_SAFE_BLOCK_SIZE_FACTOR = 1.1  # Split blocks that exceed 1.1x max size (more aggressive)
-            except Exception:
-                pass
-        except Exception:
-            pass
-        
-        # Log parquet metadata for debugging
-        num_row_groups, max_rg_size_bytes, avg_rg_size_bytes = _log_parquet_metadata(dataset_path)
-        
-        # Read parquet file(s) - Ray creates one block per row group
-        # With proper row grouping (small row groups from us_agg.py), this creates many manageable blocks
-        # No repartitioning needed - rely on the natural partitioning from row groups
-        print(f"[_prepare_streaming_dataset] Reading parquet with {num_row_groups or 'unknown'} row groups (no repartitioning)", flush=True)
-        ds = ray.data.read_parquet(dataset_path)
-        
-        col_map = {
-            columns.get("article_text", "article_text"): "article_text",
-            columns.get("article_path", "article_path"): "article_path",
-            columns.get("country", "country"): "country",
-            columns.get("year", "year"): "year",
-            columns.get("article_id", "article_id"): "article_id",
-        }
-
-        def _ensure_canon(row: Dict[str, Any]) -> Dict[str, Any]:
-            out = dict(row)
-            for src, dst in col_map.items():
-                if dst not in out and src in row:
-                    out[dst] = row.get(src)
-            return out
-
-        try:
-            # Note: Memory limits are set via DataContext.execution_options.resource_limits above
-            ds = ds.map(_ensure_canon)
-        except Exception:
-            pass
-        debug = bool(getattr(cfg.runtime, "debug", False))
-        sample_n = getattr(cfg.runtime, "sample_n", None)
-        # Apply sample_n regardless of debug flag - it's a runtime limit, not just for debugging
-        if isinstance(sample_n, int) and sample_n > 0:
-            try:
-                ds = ds.limit(max(1, int(sample_n)))
-                print(f"[_prepare_streaming_dataset] Applied sample_n={sample_n}, limiting dataset to {sample_n} rows", flush=True)
-            except Exception:
-                pass
-        return ds, True
-    except Exception:
-        return None, False
-
-
-def _estimate_dataset_size_bytes(path: str) -> Optional[int]:
-    if not path:
-        return None
-    try:
-        if os.path.isfile(path):
-            return os.path.getsize(path)
-        if os.path.isdir(path):
-            total = 0
-            for root, _, files in os.walk(path):
-                for name in files:
-                    try:
-                        total += os.path.getsize(os.path.join(root, name))
-                    except OSError:
-                        continue
-            return total
-    except OSError:
-        return None
-    return None
 
 
 def prepare_stage_input(cfg: DictConfig, dataset_path: str, stage: str) -> tuple[Optional[pd.DataFrame], Optional[Any], bool]:
+    """Load stage input as a pandas DataFrame.
+
+    Returns (df, None, False) - streaming via Ray is no longer supported.
+    The tuple shape is kept for backward compatibility with existing runner code.
+    """
     debug = bool(getattr(cfg.runtime, "debug", False))
     sample_n = getattr(cfg.runtime, "sample_n", None)
     columns = dict(getattr(cfg.data, "columns", {})) if getattr(cfg, "data", None) else {}
-    runtime_cfg = getattr(cfg, "runtime", None)
 
     if dataset_path and not os.path.isabs(dataset_path):
         dataset_path = os.path.abspath(dataset_path)
 
-    streaming_enabled = bool(getattr(runtime_cfg, "streaming_io", False)) if runtime_cfg is not None else False
-    auto_stream_attempted = False
-
-    if stage in _STREAMING_COMPATIBLE_STAGES and not streaming_enabled:
-        auto_streaming_enabled = True if runtime_cfg is None else bool(getattr(runtime_cfg, "auto_streaming_io", True))
-        raw_threshold = 1.0 if runtime_cfg is None else getattr(runtime_cfg, "auto_streaming_min_file_gb", 1.0)
-        threshold_gb: Optional[float]
-        try:
-            threshold_candidate = float(raw_threshold)
-            threshold_gb = threshold_candidate if threshold_candidate > 0 else None
-        except Exception:
-            threshold_gb = None
-
-        if auto_streaming_enabled and threshold_gb is not None:
-            size_bytes = _estimate_dataset_size_bytes(dataset_path)
-            if size_bytes is not None:
-                size_gb = size_bytes / float(1024 ** 3)
-                if size_gb >= threshold_gb:
-                    streaming_enabled = True
-                    auto_stream_attempted = True
-                    print(
-                        f"[prepare_stage_input] Auto-enabled streaming IO for stage '{stage}' on dataset '{dataset_path}' (size {size_gb:.2f} GB >= threshold {threshold_gb:.2f} GB)",
-                        flush=True,
-                    )
-            else:
-                print(
-                    f"[prepare_stage_input] Unable to determine dataset size for '{dataset_path}'; continuing without auto streaming",
-                    flush=True,
-                )
-
-    ds = None
-    use_streaming = False
-    if streaming_enabled:
-        ds, use_streaming = _prepare_streaming_dataset(dataset_path, columns, cfg, stage)
-        if auto_stream_attempted and not use_streaming:
-            print(
-                f"[prepare_stage_input] Streaming IO requested for stage '{stage}' but Ray streaming is unavailable; falling back to pandas load",
-                flush=True,
-            )
-
-    df = None
-    if not use_streaming:
-        df = _load_parquet_dataset(dataset_path, columns, debug=debug, sample_n=sample_n)
-    return df, ds, use_streaming
+    df = _load_parquet_dataset(dataset_path, columns, debug=debug, sample_n=sample_n)
+    return df, None, False
 
 
 def _collect_outputs(context: StageExecutionContext, optional: Mapping[str, bool]) -> Dict[str, str]:
@@ -711,11 +520,21 @@ def _collect_outputs(context: StageExecutionContext, optional: Mapping[str, bool
         if os.path.exists(path):
             resolved[key] = path
         else:
-            if optional.get(key, False):
-                continue
-            raise FileNotFoundError(
-                f"Expected output '{key}' for node '{context.node.key}' at '{path}' not found"
-            )
+            # Check fallback extensions written by _save_stage_outputs
+            found = False
+            for alt_ext in (".csv", ".pkl"):
+                alt_path = path.replace(".parquet", alt_ext) if path.endswith(".parquet") else None
+                if alt_path and os.path.exists(alt_path):
+                    resolved[key] = alt_path
+                    print(f"[orchestrator] Using fallback output for '{key}': {alt_path}")
+                    found = True
+                    break
+            if not found:
+                if optional.get(key, False):
+                    continue
+                raise FileNotFoundError(
+                    f"Expected output '{key}' for node '{context.node.key}' at '{path}' not found"
+                )
     return resolved
 
 
@@ -870,6 +689,8 @@ def execute_stage_job(context_data: Dict[str, Any]) -> Dict[str, Any]:
     runner = stage_registry.get(node.stage)
     if runner is None:
         raise ValueError(f"No runner registered for stage '{node.stage}' (node '{node.key}')")
+
+    _sanitize_cuda_visible_devices(cfg, reason=f"job:{node.key}")
     
     # Execute stage with wandb logging context
     wandb_run_id = node.wandb_suffix or node.key
@@ -894,16 +715,36 @@ def execute_stage_job(context_data: Dict[str, Any]) -> Dict[str, Any]:
             # Log output table if available
             if result.outputs and "dataset" in result.outputs:
                 try:
-                    df_out = pd.read_parquet(result.outputs["dataset"])
+                    dataset_path = result.outputs["dataset"]
+                    if dataset_path.endswith(".csv"):
+                        df_out = pd.read_csv(dataset_path)
+                    else:
+                        df_out = pd.read_parquet(dataset_path)
                     # Use stage-specific logic for preferred columns
                     prefer_cols = None
                     if node.stage == "norm_reasoning":
-                        prefer_cols = ["norm_snippet", "reasoning_trace", "potential_type", "article_text"]
+                        prefer_cols = [
+                            "norm_snippet", "reasoning_trace",
+                            "preliminary_normative_force", "governs_information_flow",
+                            "has_prescriptive_content", "norm_count", "article_text",
+                        ]
                     elif node.stage == "norm_extraction":
-                        # Log flattened IG components
-                        prefer_cols = [c for c in df_out.columns if c.startswith("ig20_")]
-                        if "norm_snippet" in df_out.columns:
-                            prefer_cols.append("norm_snippet")
+                        prefer_cols = [c for c in df_out.columns if c.startswith("raz_")]
+                        for extra in ["norm_snippet", "article_text", "gutenberg_id", "chunk_id"]:
+                            if extra in df_out.columns and extra not in prefer_cols:
+                                prefer_cols.append(extra)
+                    elif node.stage == "ci_reasoning":
+                        prefer_cols = [
+                            "has_information_exchange", "ci_flow_count",
+                            "ci_reasoning_json", "ci_reasoning_parse_error",
+                            "article_text", "gutenberg_id", "chunk_id",
+                        ]
+                    elif node.stage == "ci_extraction":
+                        # Log flattened CI tuple components first, then metadata
+                        prefer_cols = [c for c in df_out.columns if c.startswith("ci_")]
+                        for extra in ["article_text", "gutenberg_id", "chunk_id"]:
+                            if extra in df_out.columns and extra not in prefer_cols:
+                                prefer_cols.append(extra)
                     
                     _safe_log_table(logger, df_out, f"{node.stage}/results", prefer_cols=prefer_cols)
                 except Exception as e:
@@ -1125,6 +966,7 @@ def run_experiment(cfg: DictConfig) -> None:
                     # Run locally in the current process
                     _print_status({"node": node.key, "stage": node.stage, "status": "running", "inputs": inputs})
                     try:
+                        _sanitize_cuda_visible_devices(node_cfg, reason=f"node:{node.key}")
                         result = runner.run(context)
                     except Exception as exc:
                         _print_status({"node": node.key, "stage": node.stage, "status": "failed", "error": str(exc)})
