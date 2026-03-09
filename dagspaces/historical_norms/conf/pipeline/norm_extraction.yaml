@@ -1,10 +1,10 @@
 # @package _global_
-# Historical Norms Extraction Pipeline: Gutenberg -> Reasoning -> IG 2.0 Extraction
+# Raz Norm Extraction Pipeline: Gutenberg -> Reasoning -> Norm Extraction
 #
 # Workflow:
 #   1. Fetch texts from Project Gutenberg based on IDs
-#   2. Perform semantic reasoning on text chunks using Qwen 2.5 72B
-#   3. Extract structured IG 2.0 norms via constrained decoding
+#   2. Perform Raz norm reasoning on text chunks using Qwen 2.5 72B
+#   3. Extract structured Raz norm tuples via constrained decoding
 #
 # Usage:
 #   python -m dagspaces.historical_norms.cli -m \
@@ -59,14 +59,12 @@ pipeline:
           runtime.debug: ${runtime.debug}
           runtime.sample_n: ${runtime.sample_n}
           runtime.job_memory_gb: 256
-          model.engine_kwargs.tensor_parallel_size: 2
-          model.engine_kwargs.gpu_memory_utilization: 0.9
-          model.batch_size: 8
-        launcher: g2_slurm_pierson_4x
+          sampling_params.max_tokens: 4096
+        launcher: g2_slurm_pierson
         wandb_suffix: reasoning
 
       # ============================================================
-      # Stage 3: IG 2.0 Extraction
+      # Stage 3: Raz Norm Extraction
       # ============================================================
       extraction:
         stage: norm_extraction
@@ -79,8 +77,6 @@ pipeline:
           runtime.debug: ${runtime.debug}
           runtime.sample_n: ${runtime.sample_n}
           runtime.job_memory_gb: 256
-          model.engine_kwargs.tensor_parallel_size: 2
-          model.engine_kwargs.gpu_memory_utilization: 0.9
-          model.batch_size: 8
-        launcher: g2_slurm_pierson_4x
+          sampling_params.max_tokens: 2048
+        launcher: g2_slurm_pierson
         wandb_suffix: extraction
