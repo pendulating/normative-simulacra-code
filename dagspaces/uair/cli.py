@@ -10,6 +10,8 @@ def main(cfg: DictConfig) -> None:
 
 
 if __name__ == "__main__":
+    from dagspaces.common.stage_utils import ensure_dotenv
+    ensure_dotenv()
     main()
 
 
