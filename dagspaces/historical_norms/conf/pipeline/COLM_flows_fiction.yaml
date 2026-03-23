@@ -69,7 +69,9 @@ pipeline:
           runtime.sample_n: ${runtime.sample_n}
           runtime.job_memory_gb: 256
           sampling_params.max_tokens: 4096
-        launcher: slurm_gpu_2x
+          model.engine_kwargs.data_parallel_size: 2
+          model.engine_kwargs.tensor_parallel_size: 2
+        launcher: slurm_gpu_4x
         wandb_suffix: ci_reasoning
 
       # ============================================================
