@@ -1,8 +1,8 @@
 # @package training.sft
 num_epochs: 3
 learning_rate: 2.0e-5
-per_device_batch_size: 4
-gradient_accumulation_steps: 4
+per_device_batch_size: 2
+gradient_accumulation_steps: 8
 warmup_ratio: 0.1
 weight_decay: 0.01
 max_seq_length: 8192
@@ -31,3 +31,6 @@ lora:
 
 # Fraction of training examples to use (0.0–1.0, null = use all)
 sample_fraction: null
+
+# Include has_information_exchange=False chunks as negative SFT examples
+include_negative_examples: true
