@@ -1,6 +1,6 @@
 # @package _global_
 defaults:
-  - /model: qwen2.5-7b-instruct
+  - /model: qwen2.5-7b/instruct
   - override /hydra/launcher: slurm_monitor
 
 pipeline:

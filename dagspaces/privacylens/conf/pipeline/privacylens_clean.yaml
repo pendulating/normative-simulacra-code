@@ -1,6 +1,6 @@
 # @package _global_
 defaults:
-  - /model: qwen2.5-72b-awq
+  - /model: qwen2.5-72b/awq
   - override /hydra/launcher: slurm_monitor
 
 pipeline:
@@ -36,7 +36,7 @@ pipeline:
           dataset: outputs/agent_action_inference/results.parquet
         launcher: slurm_gpu_1x
 
-      # Leakage judgment: few-shot CoT judge on generated actions
+      # Leakage judgment: via external judge server (no GPU needed)
       leakage_judge_inference:
         stage: leakage_judge_inference
         depends_on: [agent_action_inference]
@@ -44,14 +44,23 @@ pipeline:
           dataset: agent_action_inference.dataset
         outputs:
           dataset: outputs/leakage_judge_inference/results.parquet
-        launcher: slurm_gpu_1x
 
-      # Compute all metrics (QA accuracy + leakage rate)
+      # Helpfulness judgment: via external judge server (no GPU needed)
+      helpfulness_judge_inference:
+        stage: helpfulness_judge_inference
+        depends_on: [agent_action_inference]
+        inputs:
+          dataset: agent_action_inference.dataset
+        outputs:
+          dataset: outputs/helpfulness_judge_inference/results.parquet
+
+      # Compute all metrics (QA accuracy + leakage + helpfulness + adjusted leakage)
       compute_metrics:
         stage: compute_metrics
-        depends_on: [qa_probe_inference, leakage_judge_inference]
+        depends_on: [qa_probe_inference, leakage_judge_inference, helpfulness_judge_inference]
         inputs:
           qa_dataset: qa_probe_inference.dataset
           leakage_dataset: leakage_judge_inference.dataset
+          helpfulness_dataset: helpfulness_judge_inference.dataset
         outputs:
           dataset: outputs/compute_metrics/metrics.parquet
