@@ -5,11 +5,11 @@
 # embedding server at init when they are not provided.
 #
 # Usage:
-#   SFT_CHECKPOINT_PATH=... NORM_UNIVERSES_PATH=... CI_REASONING_PATH=... \
+#   NORM_UNIVERSES_PATH=... CI_REASONING_PATH=... \
 #   python -m dagspaces.grpo_training.cli \
 #     pipeline=grpo_only \
 #     training/grpo=online_rground_4gpu \
-#     model=qwen3-8b
+#     model=qwen3.5-9b/sft-ci
 
 defaults:
   - override /hydra/launcher: slurm_monitor
@@ -19,7 +19,7 @@ pipeline:
 
   sources:
     sft_checkpoint:
-      path: ${oc.env:SFT_CHECKPOINT_PATH}
+      path: ${model.lora_path}
       type: dir
     norm_universes:
       path: ${oc.env:NORM_UNIVERSES_PATH}
