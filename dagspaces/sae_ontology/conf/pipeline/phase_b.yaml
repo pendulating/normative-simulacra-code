@@ -1,0 +1,93 @@
+# @package _global_
+# Phase B of wiki/sae_ontology/README.md: stages 1-3 only.
+#
+#   merge_checkpoint  -> a dense HF model directory
+#   ontology_build    -> the L1-L3 ladder + label_spans
+#   ontology_cluster  -> the same, with the sparse families merged (phase B2)
+#   activation_cache  -> a SAELens-readable Arrow cache + token_index
+#
+# Two gates for this phase: "a 12B cache loads in SAELens", and "L2 reaches at
+# least 5 mentions per label". Stages 4-9 are not wired yet.
+#
+# ⚠️ Data paths carry EXPLICIT defaults rather than bare env lookups.
+# `feedback_submitit_env_not_forwarded`: shell exports do not cross submitit,
+# and a project-root .env once silently picked top100 over fiction10 and cost
+# 8 GPU-hours. The `ontology_build` and `activation_cache` stages also assert
+# their input row counts, so a wrong corpus fails loudly instead of quietly.
+defaults:
+  - /model: gemma-4-12b/instruct
+  - override /hydra/launcher: slurm_monitor
+
+pipeline:
+  output_root: ${hydra:runtime.output_dir}/sae_ontology
+  allow_partial: false
+
+  sources:
+    norms:
+      path: ${oc.env:SAE_NORMS_PATH,${project_root:}/outputs/2026-07-13_top100_norms_extraction_gemma4/16-23-09/COLM_norms_fiction_gemma4/outputs/extraction/structured_norms.parquet}
+      type: parquet
+    flows:
+      path: ${oc.env:SAE_FLOWS_PATH,${project_root:}/outputs/2026-07-13_top100_flows_gemma4/16-23-09/COLM_flows_fiction_gemma4/outputs/ci_extraction/ci_flows.parquet}
+      type: parquet
+    probe_chunks:
+      path: ${oc.env:SAE_PROBE_CHUNKS_PATH,/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet}
+      type: parquet
+
+  graph:
+    nodes:
+      merge_checkpoint:
+        stage: merge_checkpoint
+        depends_on: []
+        inputs: {}
+        outputs:
+          model_dir: outputs/merge_checkpoint/model
+        launcher: slurm_gpu_1x
+        wandb_suffix: merge_checkpoint
+
+      ontology_build:
+        stage: ontology_build
+        depends_on: []
+        inputs:
+          norms: norms
+          flows: flows
+        outputs:
+          ontology: outputs/ontology_build/ontology.parquet
+          label_spans: outputs/ontology_build/label_spans.parquet
+          stats: outputs/ontology_build/ontology_stats.json
+        launcher: slurm_cpu_beefy
+        wandb_suffix: ontology_build
+
+      ontology_cluster:
+        stage: ontology_cluster
+        depends_on: [ontology_build]
+        inputs:
+          ontology: ontology_build.ontology
+          label_spans: ontology_build.label_spans
+        outputs:
+          ontology: outputs/ontology_cluster/ontology.parquet
+          label_spans: outputs/ontology_cluster/label_spans.parquet
+          cluster_map: outputs/ontology_cluster/cluster_map.parquet
+          stats: outputs/ontology_cluster/cluster_stats.json
+        # Needs a GPU for the Qwen3-Embedding-8B encoder (~16 GB). Runs from
+        # the canonical venv: sentence-transformers lives there, not in the
+        # SAE venv.
+        launcher: slurm_gpu_1x
+        wandb_suffix: ontology_cluster
+
+      activation_cache:
+        stage: activation_cache
+        depends_on: [merge_checkpoint]
+        inputs:
+          model_dir: merge_checkpoint.model_dir
+          chunks: probe_chunks
+        outputs:
+          cache: outputs/activation_cache/cache
+          token_index: outputs/activation_cache/token_index.parquet
+          stats: outputs/activation_cache/cache_stats.json
+        launcher: slurm_gpu_1x
+        wandb_suffix: activation_cache
+        overrides:
+          # The probe corpus is ~22M tokens. Phase B reads a 10M-token slice of
+          # it, which is a 75 GB cache at d_model 3840.
+          activations:
+            corpus_name: probe

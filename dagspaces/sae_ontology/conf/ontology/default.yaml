@@ -1,0 +1,22 @@
+# @package _global_
+# The L1-L3 ontology ladder. See wiki/sae_ontology/README.md section 2.
+#
+# L1 (context) is the ROOT. The `spheres:` map that used to sit here built an
+# L0 level above it and was REMOVED 2026-08-20 — contextual integrity has no
+# stratum coarser than the context, so that level was an invention of this
+# dagspace rather than a part of the theory.
+
+ontology:
+  # Take L1 atoms in descending frequency until they cover this share of all
+  # mentions. P5: 90% needs 41 atoms for norms and 336 for flows.
+  context_coverage: 0.90
+  # Hard ceiling on the L1 vocabulary, so one noisy corpus cannot explode it.
+  context_max_size: 400
+  # Phase D. Assign the L1 tail and cluster L2 by embedding rather than by
+  # exact key. Until this is true, the tail lands in L1:other and L2 keeps one
+  # node per distinct norm tuple.
+  cluster_tail: false
+
+  # Minimum snippet-to-chunk coverage for the fuzzy locator to accept a match.
+  # P4 measured 99.8%/100% of misses at or above 0.90.
+  locator_coverage_floor: 0.90

@@ -1,0 +1,39 @@
+# @package _global_
+# Phase B2: merge sparse label families. See wiki/sae_ontology/README.md.
+#
+# Measured on the full top100 corpus, before this stage:
+#   L2        53,381 labels    1.00 mentions/label   99.8% singletons
+#   L3:attr   70,605 labels    1.28 mentions/label   ~94%  singletons
+#   L3:tp        123 labels  732.44 mentions/label     0%  singletons
+#
+# L3:tp is a fixed extraction vocabulary and must NOT be clustered — the stage
+# works that out from measured density, so no family is special-cased here.
+
+cluster:
+  enabled: true
+
+  # Qwen stays the embedding family even though the SAE subject is Gemma-4.
+  # The embedder is infrastructure, not a subject
+  # (project_gemma_stack_migration). 4096-dim, instruction-aware.
+  embedder_path: /share/pierson/matt/zoo/models/Qwen3-Embedding-8B
+  batch_size: 64
+  kmeans_batch: 4096
+  seed: 42
+
+  # k is chosen as ceil(n_mentions / target), so this knob means what it says.
+  # 5 is the phase-C gate. A ~130-character snippet is roughly 30 tokens, so 5
+  # mentions is ~150 labelled tokens per label — thin but matchable. Raise it
+  # if the stage-7 F1 turns out too noisy at 5.
+  target_mentions_per_label: 5.0
+
+  # Families below this label count are left alone: merging a handful of labels
+  # cannot fix sparsity and only costs resolution.
+  min_labels: 50
+
+  # Instruction prefixes, following scripts/embed_norms_and_flows.py.
+  # Keys are label families and carry a colon, so they must stay quoted.
+  instructions:
+    "L2": "Instruct: Given a prescriptive social norm from a literary text, represent it for clustering with semantically equivalent norms.\nQuery: "
+    "L3:attr": "Instruct: Given a type of personal information from a literary text, represent it for clustering with semantically equivalent information types.\nQuery: "
+    "L3:tp": "Instruct: Given a transmission principle governing an information flow, represent it for clustering with semantically equivalent principles.\nQuery: "
+    "default": "Instruct: Represent this normative label for clustering with semantically equivalent labels.\nQuery: "

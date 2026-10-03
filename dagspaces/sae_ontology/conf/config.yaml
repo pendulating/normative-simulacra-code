@@ -1,0 +1,90 @@
+defaults:
+  - _self_
+  - pipeline: phase_b
+  - ontology: default
+  - cluster: default
+
+experiment:
+  name: sae_ontology
+
+runtime:
+  output_root: null
+  debug: false
+  sample_n: null
+  job_memory_gb: 64
+
+# Which model to read activations from. The primary subject is the 12B: it is
+# the only Gemma-4 with a valid SFT ladder, and it caches on one GPU.
+# See wiki/sae_ontology/README.md section 1.
+model_defaults:
+  hook_module_template: "model.language_model.layers.{layer}"
+
+activations:
+  # Block 25 of 48 (52% depth). CHOSEN FROM MEASUREMENT, not from a depth rule
+  # — probe P2 (2026-08-16) hooked all 48 blocks and read the residual norm:
+  #
+  #   layers 21-25   200-252   <- high, and the flattest neighbourhood
+  #   layer  29-30    110/92   <- a TROUGH, the old default sat here
+  #   layers 32-34   135-153   <- the alternate plateau
+  #   layer  47         8.7    <- collapses before the head; never hook it
+  #
+  # The old default was block 30, picked because it follows the full-attention
+  # block at 29. That heuristic is wrong for Gemma-4: full-attention blocks
+  # systematically LOWER the residual norm (mean 91.5 vs 125.2 for sliding), so
+  # "just after a full-attention block" lands in a trough every time.
+  # Layer 25 has relative SD 0.016 across its neighbours — the flattest
+  # high-norm plateau in the stack.
+  layers: [25]
+  # Secondary layers for the depth check: [13, 33]. Both sit on plateaus.
+  context_size: 512
+  dtype: float16
+  # Rows per Arrow shard. 512 x 512 x 3840 x 2 bytes is ~2 GB per shard.
+  shard_rows: 512
+  batch_size: 8
+  # Phase B is a 10M-token smoke run. Raise for the real ladder.
+  max_tokens: 10000000
+  # Drop the trailing partial window of each chunk rather than pad it. Padding
+  # would put meaningless positions into the SAE's training distribution.
+  drop_partial_windows: true
+  # Discard every block past the deepest hooked one, and skip the LM head.
+  # Nothing above the hook can affect what we cache, so those weights are pure
+  # cost: at layer 25 of 48 this drops ~48% of the weights and the 1.0B-parameter
+  # head, which is what lets the 12B cache on a 24 GB card at all.
+  truncate_to_hooked_layer: true
+  # How the weights reach the GPU.
+  #   truncate_then_place — load on CPU, drop the unused blocks, then move what
+  #     is left to the GPU.
+  #   auto — `device_map="auto"`, which places blocks during the load and so
+  #     sizes the model at its FULL layer count.
+  #
+  # MEASURED 2026-08-16, 12B at layer 25 on one A5000, 200 chunks:
+  #   truncate_then_place  4093 tokens/s
+  #   auto                 4246 tokens/s
+  # They are equal within noise. `auto` offloaded only blocks ABOVE the hook
+  # here, so its overflow cost nothing.
+  #
+  # `truncate_then_place` stays the default on a guarantee, NOT on measured
+  # speed: it is the only one that keeps every block BELOW the hook on the GPU.
+  # With a deeper hook `auto` could offload a block the forward actually needs,
+  # and that has not been measured. Switch to `auto` for the 31B arm, where the
+  # truncated model still exceeds one GPU and sharding is required.
+  placement: truncate_then_place
+
+wandb:
+  enabled: true
+  project: sae-ontology
+  entity: ""
+  group: ""
+  table_sample_rows: 1000
+  single_run: true
+
+hydra:
+  searchpath:
+    - pkg://dagspaces.common.conf
+  job:
+    name: ${experiment.name}
+  run:
+    dir: ${oc.env:HYDRA_RUN_DIR,outputs}/${now:%Y-%m-%d}_${experiment.name}/${now:%H-%M-%S}
+  sweep:
+    dir: ${oc.env:HYDRA_SWEEP_DIR,multirun}/${now:%Y-%m-%d}_${experiment.name}/${now:%H-%M-%S}
+    subdir: ${hydra.job.num}

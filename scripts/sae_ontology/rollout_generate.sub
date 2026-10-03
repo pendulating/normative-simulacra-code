@@ -1,0 +1,58 @@
+#!/bin/bash
+#SBATCH --job-name=sae-rollouts
+#SBATCH --partition=pierson
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=96G
+#SBATCH --time=8:00:00
+#SBATCH --output=.slurm_jobs/sae-rollouts/%j.out
+#SBATCH --error=.slurm_jobs/sae-rollouts/%j.err
+#SBATCH --constraint=a6000
+
+# Stage R1 on a node with a big enough card.
+#
+# ⚠️ Generation CANNOT run on the node that holds /scratch/$USER/sae_ladder:
+# gemma-4-12b is 23 GB of bf16 weights and that node has a 24 GB A5000, which
+# leaves nothing for a KV cache (hence --constraint=a6000, 48 GB). It does not need to — R1's output is text, so
+# it goes to /share and the later stages read it from anywhere. Only R2 (the
+# activation cache) is pinned to the node-local scratch.
+set -uo pipefail
+REPO="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
+cd "$REPO"
+export PYTHONPATH="$REPO:${PYTHONPATH:-}"
+export PYTHONUNBUFFERED=1
+export TOKENIZERS_PARALLELISM=false
+export LD_LIBRARY_PATH="/share/pierson/matt/zoo/ffmpeg-libs/n7.1/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+# ⚠️ flashinfer JIT-compiles its sampling kernel on first use, and the result
+# NEEDS GLIBCXX_3.4.32. The venv's base interpreter is anaconda
+# (pyvenv.cfg: home=/share/apps/software/anaconda3/bin), so the venv python's
+# RUNPATH resolves anaconda's libstdc++, which tops out at GLIBCXX_3.4.29.
+# Job 351210 died on exactly this after ~4 min of engine startup.
+#
+# The system libstdc++ has 3.4.33 and is backward compatible, so PRELOAD it.
+# ⚠️ Do NOT prepend /usr/lib/x86_64-linux-gnu to LD_LIBRARY_PATH instead —
+# server.env is explicit that a general lib dir there can shadow CUDA/torch
+# libs. Preloading one library shadows exactly one library.
+# This is the same shape as the glib preload in project_cu129_aux_package_build.
+_sys_stdcxx=/usr/lib/x86_64-linux-gnu/libstdc++.so.6
+if [ -e "$_sys_stdcxx" ]; then
+    export LD_PRELOAD="$_sys_stdcxx${LD_PRELOAD:+:$LD_PRELOAD}"
+fi
+source "${TRAWLER_VENV_ACTIVATE:-$REPO/.venv-vllm025cu129/bin/activate}"
+source "$REPO/scripts/activate_stage_venv.sh" || true
+
+OUT="${ROLLOUT_OUT:-$REPO/outputs/sae_rollouts/ci_extraction_fiction.parquet}"
+mkdir -p "$(dirname "$OUT")" .slurm_jobs/sae-rollouts
+
+echo "=== rollout generation ==="
+echo "HOST=$(hostname) DATE=$(date)"
+nvidia-smi -L || true
+
+python scripts/sae_ontology/rollout_generate.py \
+    --out "$OUT" \
+    --model "${ROLLOUT_MODEL:-gemma-4-12b/instruct}" \
+    --n-samples "${ROLLOUT_SAMPLES:-1}" \
+    --max-tokens "${ROLLOUT_MAX_TOKENS:-2048}" \
+    --limit "${ROLLOUT_LIMIT:-0}"
+echo "exit=$? at $(date)"
