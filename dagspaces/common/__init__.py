@@ -15,6 +15,12 @@ from .config_schema import (
     load_pipeline_graph,
     resolve_output_root,
 )
+from .stage_utils import register_project_root_resolver
+
+# Every config writes paths as ${project_root:}/..., and some of them (the
+# SLURM launchers) are resolved in the launch driver before any dagspace code
+# runs, so the resolver must exist as soon as the package is imported.
+register_project_root_resolver()
 
 __all__ = [
     "ArtifactSpec",

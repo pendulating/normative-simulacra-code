@@ -15,8 +15,9 @@
 
 set -euo pipefail
 
-source "${TRAWLER_DRIVER_VENV:-/share/pierson/matt/UAIR/.venv-vllm025cu129}/bin/activate"
-export PYTHONPATH=/share/pierson/matt/UAIR:${PYTHONPATH:-}
+PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+source "${TRAWLER_DRIVER_VENV:-${PROJECT_ROOT}/.venv-vllm025cu129}/bin/activate"
+export PYTHONPATH=${PROJECT_ROOT}:${PYTHONPATH:-}
 
 export CI_REASONING_PATH=/share/pierson/matt/n2s4cir/data/fiction10/ci_reasoning.parquet
 export CI_EXTRACTION_PATH=/share/pierson/matt/n2s4cir/data/fiction10/ci_flows.parquet

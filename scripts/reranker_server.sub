@@ -46,7 +46,7 @@ echo "SLURM_JOB_ID=${SLURM_JOB_ID:-<none>}"
 echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
-REPO_DIR="/share/pierson/matt/UAIR"
+REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
 RERANKER_MODEL="${RERANKER_MODEL:-/share/pierson/matt/zoo/models/Qwen3-Reranker-8B}"
 RERANKER_PORT="${RERANKER_PORT:-8003}"
 RERANKER_TP="${RERANKER_TP:-1}"

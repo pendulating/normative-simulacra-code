@@ -376,7 +376,9 @@ def compute_neighbors(
         "space": space,
         "flow_query": flow_query,
         "pool": pool,
-        "model": model_name,
+        # Basename only: this meta goes into published HTML, and a local
+        # checkpoint path would put the cluster layout into it.
+        "model": Path(model_name).name,
         "n_norms_eligible": int(mask.sum()),
         "n_norms_total": len(norms),
         "n_flows_unmatched": n_empty,

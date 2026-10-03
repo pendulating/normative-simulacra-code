@@ -90,7 +90,7 @@ def _():
     import pandas as pd
     from matplotlib.lines import Line2D
 
-    PROJECT_ROOT = Path("/share/pierson/matt/UAIR")
+    from _paths import PROJECT_ROOT
     if str(PROJECT_ROOT) not in sys.path:
         sys.path.insert(0, str(PROJECT_ROOT))
 

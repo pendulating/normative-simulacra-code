@@ -133,7 +133,7 @@ def _():
     import pandas as pd
     from matplotlib.lines import Line2D
 
-    PROJECT_ROOT = Path("/share/pierson/matt/UAIR")
+    from _paths import PROJECT_ROOT
     NB_DIR = PROJECT_ROOT / "notebooks/colm-camera-ready"
     EMB_DIR = PROJECT_ROOT / "outputs/camera_ready/embeddings"
     FIG_DIR = NB_DIR / "figures/norm_flow_embedding"

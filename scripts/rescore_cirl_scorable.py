@@ -28,7 +28,7 @@ Each cell is backed up to ``*.pre_scorable_rescore.bak`` (never overwritten, so
 re-running cannot destroy the original artifacts).
 
 Usage:
-    /share/pierson/matt/UAIR/.venv-vllm025cu129/bin/python \
+    $TRAWLER_PROJECT_ROOT/.venv-vllm025cu129/bin/python \
         scripts/rescore_cirl_scorable.py [--dry-run]
 """
 
@@ -40,8 +40,12 @@ import json
 import os
 import shutil
 import sys
+from pathlib import Path
 
-REPO = "/share/pierson/matt/UAIR"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
+from dagspaces.common.stage_utils import project_root  # noqa: E402
+
+REPO = project_root()
 sys.path.insert(0, REPO)
 
 # The CIRL-729 sweeps the camera-ready table reads (kept in sync with

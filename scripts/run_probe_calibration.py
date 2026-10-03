@@ -40,6 +40,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 import time
 from collections import Counter, defaultdict
 from typing import Any
@@ -51,14 +52,17 @@ import pandas as pd
 # Canonical inputs (the built fiction10-gemma4 artifacts).
 # ---------------------------------------------------------------------------
 
-REPO = "/share/pierson/matt/UAIR"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
+from dagspaces.common.stage_utils import project_root  # noqa: E402
+
+REPO = project_root()
 
 FLOWS_PATH = (
-    "/share/pierson/matt/UAIR/outputs/2026-07-12_fiction10_flows_gemma4/"
+    f"{REPO}/outputs/2026-07-12_fiction10_flows_gemma4/"
     "23-14-17/COLM_flows_fiction_gemma4/outputs/ci_extraction/ci_flows.parquet"
 )
 UNIVERSE_DIR = (
-    "/share/pierson/matt/UAIR/multirun/2026-07-23_universe_fiction10_gemma4/"
+    f"{REPO}/multirun/2026-07-23_universe_fiction10_gemma4/"
     "15-43-41/norm_universe_only/outputs/norm_universe"
 )
 UNIVERSE_PATH = os.path.join(UNIVERSE_DIR, "norm_universes.json")
@@ -76,7 +80,7 @@ ANSWERER_MODEL_YAML = os.path.join(
 ANSWERER_NAME = "gemma-4-31b"
 
 OUTPUT_DIR = (
-    "/share/pierson/matt/UAIR/outputs/2026-07-23_mseries_premeasure/"
+    f"{REPO}/outputs/2026-07-23_mseries_premeasure/"
     "probe_calibration"
 )
 

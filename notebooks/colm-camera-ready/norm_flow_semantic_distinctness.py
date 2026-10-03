@@ -92,7 +92,7 @@ def _():
     import numpy as np
     import pandas as pd
 
-    PROJECT_ROOT = Path("/share/pierson/matt/UAIR")
+    from _paths import PROJECT_ROOT
     NB_DIR = PROJECT_ROOT / "notebooks/colm-camera-ready"
     EMB_DIR = PROJECT_ROOT / "outputs/camera_ready/embeddings"
     FIG_DIR = NB_DIR / "figures/norm_flow_semantics"

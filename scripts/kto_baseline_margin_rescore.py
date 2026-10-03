@@ -30,7 +30,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path("/share/pierson/matt/UAIR")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
+from dagspaces.common.stage_utils import project_root  # noqa: E402
+
+ROOT = Path(project_root())
 sys.path.insert(0, str(ROOT))
 
 from dagspaces.common.stage_utils import ensure_dotenv  # noqa: E402

@@ -69,7 +69,7 @@ def _():
     import numpy as np
     import pandas as pd
 
-    PROJECT_ROOT = Path("/share/pierson/matt/UAIR")
+    from _paths import PROJECT_ROOT
     NB_DIR = PROJECT_ROOT / "notebooks/colm-camera-ready"
     FIG_DIR = NB_DIR / "figures/training_diagnostics"
     TAB_DIR = NB_DIR / "tables/training_diagnostics"
@@ -622,7 +622,7 @@ def _(mo):
 
 @app.cell
 def _(Path, json, pd):
-    PROJECT_ROOT_2 = Path("/share/pierson/matt/UAIR")
+    from _paths import PROJECT_ROOT as PROJECT_ROOT_2
     MULTIRUN = PROJECT_ROOT_2 / "multirun"
     CACHE_DIR = PROJECT_ROOT_2 / "notebooks/colm-camera-ready/cache"
     CACHE_DIR.mkdir(parents=True, exist_ok=True)

@@ -74,7 +74,7 @@ def _():
     import numpy as np
     import pandas as pd
 
-    PROJECT_ROOT = Path("/share/pierson/matt/UAIR")
+    from _paths import PROJECT_ROOT
     NB_DIR = PROJECT_ROOT / "notebooks/colm-camera-ready"
     TAB_DIR = NB_DIR / "tables/distilled_grounding"
     FIG_DIR = NB_DIR / "figures/distilled_grounding"

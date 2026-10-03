@@ -21,12 +21,12 @@
 
 set -euo pipefail
 
-PROJECT_ROOT=/share/pierson/matt/UAIR
+PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 source "${TRAWLER_DRIVER_VENV:-$PROJECT_ROOT/.venv-vllm025cu129}/bin/activate"
 export PYTHONPATH="$PROJECT_ROOT:${PYTHONPATH:-}"
 cd "$PROJECT_ROOT"
 
-FICTION_CHUNKS_PATH="${FICTION_CHUNKS_PATH:-/share/pierson/matt/UAIR/outputs/2026-03-20_historical_norms/23-05-10/COLM_fetch_fiction/outputs/fetch/chunks.parquet}"
+FICTION_CHUNKS_PATH="${FICTION_CHUNKS_PATH:-${PROJECT_ROOT}/outputs/2026-03-20_historical_norms/23-05-10/COLM_fetch_fiction/outputs/fetch/chunks.parquet}"
 if [[ ! -f "$FICTION_CHUNKS_PATH" ]]; then
   echo "ERROR: chunk source not found: $FICTION_CHUNKS_PATH" >&2
   exit 1

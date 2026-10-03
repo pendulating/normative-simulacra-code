@@ -125,7 +125,7 @@ def _():
     import numpy as np
     import pandas as pd
 
-    PROJECT_ROOT = Path("/share/pierson/matt/UAIR")
+    from _paths import PROJECT_ROOT
     NB_DIR = PROJECT_ROOT / "notebooks/colm-camera-ready"
     TAB_DIR = NB_DIR / "tables/norm_grounding_disagreement"
     TAB_DIR.mkdir(parents=True, exist_ok=True)
@@ -410,8 +410,10 @@ def _(mo):
 def _(UNIVERSE, ci, cohen_kappa, json, np, pd, save_table):
     import sys
 
-    if "/share/pierson/matt/UAIR" not in sys.path:
-        sys.path.insert(0, "/share/pierson/matt/UAIR")
+    from _paths import PROJECT_ROOT as _ROOT
+
+    if str(_ROOT) not in sys.path:
+        sys.path.insert(0, str(_ROOT))
     from dagspaces.grpo_training.stages.deontic import flow_appropriateness
 
     universes = json.loads((UNIVERSE / "norm_universes.json").read_text())

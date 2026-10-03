@@ -130,7 +130,7 @@ def project_vocabulary() -> set[str]:
     vocabulary, so adding "unparseable" there silences it everywhere instead
     of only in the dictionary pass.
     """
-    accept = (Path("/share/pierson/matt/UAIR") / ".vale" / "styles" / "config" /
+    accept = (Path(__file__).resolve().parents[1] / ".vale" / "styles" / "config" /
               "vocabularies" / "NormSim" / "accept.txt")
     if not accept.is_file():
         return set()

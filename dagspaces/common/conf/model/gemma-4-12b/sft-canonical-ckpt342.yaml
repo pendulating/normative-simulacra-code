@@ -10,7 +10,7 @@
 model:
   model_source: /share/pierson/matt/zoo/models/gemma-4-12B-it
   model_family: gemma-4
-  lora_path: /share/pierson/matt/UAIR/multirun/2026-07-19_sft_canonical_gemma4_repair_oom/12-49-41/1/sft_only/outputs/sft/checkpoint/checkpoint-342
+  lora_path: ${project_root:}/multirun/2026-07-19_sft_canonical_gemma4_repair_oom/12-49-41/1/sft_only/outputs/sft/checkpoint/checkpoint-342
   thinking_mode: off
   engine_kwargs:
     max_model_len: 16384

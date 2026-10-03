@@ -57,6 +57,37 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 
 ---
 
+## `sae_ontology` — SAE width vs. normative ontology level
+
+**Purpose**: Fit SAELens sparse autoencoders to Gemma-4 and test whether SAE
+width controls the ontology level a feature encodes — contexts at low width,
+individual norms at high width. Not a benchmark: it reads the
+`historical_norms` extractions as a *measured* ontology to score features
+against. Design and status: [sae_ontology/README.md](sae_ontology/README.md).
+
+**Entrypoint**: `python -m dagspaces.sae_ontology.cli pipeline=phase_b model=gemma-4-12b/instruct`
+
+**Status (2026-08-16)**: phase B only. Stages `merge_checkpoint`,
+`ontology_build` and `activation_cache` exist; the SAE fitting and scoring
+stages are still design.
+
+**Two traps this dagspace records**:
+- **`chunk_id` is not unique** — it restarts per book, and 661 of 705 values
+  appear in more than one book. Join on `chunk_key` from
+  `dagspaces/sae_ontology/keys.py`. Getting this wrong cost 80 points of
+  locate rate with no error raised.
+- **Snippets need a fuzzy locator** — the extractor reflows whitespace, so an
+  exact substring search finds only ~6% of `norm_snippet` values. Canonical
+  plus a widening fuzzy retry reaches 99.9%.
+
+**Its own venv**: stages 4-6 use `.venv-sae-cu129` via the
+`slurm_sae_1x` launcher. SAELens pins `transformers < 6`, which cannot
+co-exist with the vLLM stack. Never install it into `.venv-vllm025cu129`.
+
+**W&B project**: `sae-ontology`.
+
+---
+
 ## `goldcoin_hipaa` — Healthcare CI benchmark
 
 **Purpose**: Evaluate CI applicability + compliance on 214 HIPAA / non-HIPAA court cases.

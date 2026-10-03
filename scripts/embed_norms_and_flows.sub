@@ -20,7 +20,7 @@ echo "=== Embed Norms & Flows ==="
 echo "HOST=$(hostname) DATE=$(date) JOB=${SLURM_JOB_ID}"
 
 # ----------------------------- CONFIGURATION ----------------------------- #
-REPO_DIR="/share/pierson/matt/UAIR"
+REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
 DATA_DIR="/share/pierson/matt/n2s4cir/data/fiction10"
 EMB_MODEL="${EMBEDDING_MODEL:-/share/pierson/matt/zoo/models/Qwen3-Embedding-8B}"
 EMB_PORT="${EMB_PORT:-8001}"

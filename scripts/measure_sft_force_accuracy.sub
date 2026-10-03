@@ -14,7 +14,7 @@
 
 set -euo pipefail
 
-REPO_DIR="/share/pierson/matt/UAIR"
+REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
 cd "$REPO_DIR"
 
 source .venv-vllm025cu129/bin/activate

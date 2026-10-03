@@ -15,7 +15,7 @@ date
 echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
-REPO_DIR="/share/pierson/matt/UAIR"
+REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
 BASE_MODEL="${BASE_MODEL:?ERROR: BASE_MODEL must be set (e.g. /share/pierson/matt/zoo/models/Qwen3.5-0.8B)}"
 LORA_PATH="${LORA_PATH:?ERROR: LORA_PATH must be set (path to LoRA checkpoint directory)}"
 PORT="${PORT:-8924}"

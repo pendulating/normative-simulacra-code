@@ -33,6 +33,7 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 from collections import defaultdict
 from typing import Any
 
@@ -40,13 +41,16 @@ from typing import Any
 # Constants — the canonical inputs and scoring axis.
 # ---------------------------------------------------------------------------
 
-REPO = "/share/pierson/matt/UAIR"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
+from dagspaces.common.stage_utils import project_root  # noqa: E402
+
+REPO = project_root()
 UNIVERSE_PATH = (
-    "/share/pierson/matt/UAIR/multirun/2026-07-23_universe_fiction10_gemma4/"
+    f"{REPO}/multirun/2026-07-23_universe_fiction10_gemma4/"
     "15-43-41/norm_universe_only/outputs/norm_universe/norm_universes.json"
 )
 OUTPUT_DIR = (
-    "/share/pierson/matt/UAIR/outputs/2026-07-23_mseries_premeasure/"
+    f"{REPO}/outputs/2026-07-23_mseries_premeasure/"
     "sft_force_accuracy"
 )
 

@@ -37,7 +37,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("/share/pierson/matt/UAIR")
+ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "papers" / "colm26_normative-simulacra"
 VALE = ROOT / ".venv" / "bin" / "vale"
 CONFIG = ROOT / ".vale.ini"

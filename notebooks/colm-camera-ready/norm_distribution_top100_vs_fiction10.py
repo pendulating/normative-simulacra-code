@@ -120,7 +120,7 @@ def _():
     import numpy as np
     import pandas as pd
 
-    PROJECT_ROOT = Path("/share/pierson/matt/UAIR")
+    from _paths import PROJECT_ROOT
     NB_DIR = PROJECT_ROOT / "notebooks/colm-camera-ready"
     FIG_DIR = NB_DIR / "figures/norm_distribution"
     TAB_DIR = NB_DIR / "tables/norm_distribution"
@@ -129,12 +129,12 @@ def _():
 
     # fiction10 — gemma-4-31b/instruct, fiction prompts (post 2026-07-12 fix)
     F10_STRUCTURED = Path(
-        "/share/pierson/matt/UAIR/outputs/2026-07-12_fiction10_norms_gemma4/18-36-28"
+        f"{PROJECT_ROOT}/outputs/2026-07-12_fiction10_norms_gemma4/18-36-28"
         "/COLM_norms_fiction_gemma4/outputs/extraction/structured_norms.parquet"
     )
     # top100 — gemma-4-31b/instruct, fiction prompts (post 2026-07-12 fix)
     TOP100_STRUCTURED = Path(
-        "/share/pierson/matt/UAIR/outputs/2026-07-13_top100_norms_extraction_gemma4"
+        f"{PROJECT_ROOT}/outputs/2026-07-13_top100_norms_extraction_gemma4"
         "/16-23-09/COLM_norms_fiction_gemma4/outputs/extraction/structured_norms.parquet"
     )
 

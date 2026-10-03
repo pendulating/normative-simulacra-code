@@ -32,7 +32,10 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ROOT = Path("/share/pierson/matt/UAIR")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
+from dagspaces.common.stage_utils import project_root  # noqa: E402
+
+ROOT = Path(project_root())
 sys.path.insert(0, str(ROOT))
 
 import numpy as np

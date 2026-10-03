@@ -101,7 +101,7 @@ hydra:
       - export HYDRA_FULL_ERROR=1
       - source ~/.bashrc
       # Same vLLM 0.25 pin as the canonical sweeps this row is a reference for.
-      - source /share/pierson/matt/UAIR/.venv-vllm025cu129/bin/activate
+      - source ${project_root:}/.venv-vllm025cu129/bin/activate
       - unset WANDB_DISABLED
       - if [ -n "$WANDB_MODE" ]; then export WANDB_MODE="$WANDB_MODE"; fi
       - if [ -n "$WANDB_BASE_URL" ]; then export WANDB_BASE_URL="$WANDB_BASE_URL"; fi
@@ -110,7 +110,7 @@ hydra:
       - export WANDB_DISABLE_SERVICE=true
       - export TOKENIZERS_PARALLELISM=false
       - export PYTHONUNBUFFERED=1
-      - export PYTHONPATH=${oc.env:TRAWLER_PROJECT_ROOT,/share/pierson/matt/UAIR}:$PYTHONPATH
+      - export PYTHONPATH=${project_root:}:$PYTHONPATH
       # TP=2 collectives are this model's bottleneck — keep SHM on, P2P off.
       - export NCCL_SHM_DISABLE=0
       - export NCCL_P2P_DISABLE=1

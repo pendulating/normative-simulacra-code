@@ -28,7 +28,10 @@ import os
 import sys
 from pathlib import Path
 
-REPO = "/share/pierson/matt/UAIR"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
+from dagspaces.common.stage_utils import project_root  # noqa: E402
+
+REPO = project_root()
 if REPO not in sys.path:
     sys.path.insert(0, REPO)
 

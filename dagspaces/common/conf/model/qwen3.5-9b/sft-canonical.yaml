@@ -4,11 +4,11 @@
 # qwen3.5-9b/instruct SFT'd on the 2026-07-12 Gemma-4-31B-teacher fiction10 flows
 # with the contentless-v6 recipe (sft/default.yaml + negative_selection=contentless).
 # Source run: 2026-07-15_sft_canonical_gemma4/00-07-44/2
-# Artifact:   /share/pierson/matt/UAIR/multirun/2026-07-15_sft_canonical_gemma4/00-07-44/2
+# Artifact:   ${project_root:}/multirun/2026-07-15_sft_canonical_gemma4/00-07-44/2
 model:
   model_source: /share/pierson/matt/zoo/models/Qwen3.5-9B
   model_family: qwen3.5
-  lora_path: /share/pierson/matt/UAIR/multirun/2026-07-15_sft_canonical_gemma4/00-07-44/2/sft_only/outputs/sft/checkpoint
+  lora_path: ${project_root:}/multirun/2026-07-15_sft_canonical_gemma4/00-07-44/2/sft_only/outputs/sft/checkpoint
   thinking_mode: off
   chat_template_kwargs:
     enable_thinking: false

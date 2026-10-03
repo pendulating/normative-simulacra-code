@@ -14,7 +14,7 @@
 # Run once per node:
 #   lisbeth:  bash scripts/sync_model_registry_to_scratch.sh
 #   klara:    sbatch -p pierson -w klara -c 4 --mem=8G \
-#               --wrap 'bash /share/pierson/matt/UAIR/scripts/sync_model_registry_to_scratch.sh'
+#               --wrap 'bash $TRAWLER_PROJECT_ROOT/scripts/sync_model_registry_to_scratch.sh'
 #
 # Zoo models are immutable once downloaded; if one IS ever replaced in place,
 # re-run this script on every node (mirrors do not check freshness).

@@ -14,7 +14,8 @@ from hydra import compose, initialize_config_dir
 from hydra.core.global_hydra import GlobalHydra
 from omegaconf import OmegaConf
 
-REPO = "/share/pierson/matt/UAIR"
+# This file is <repo>/tests/eval_all/; compose the configs of this checkout.
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EVAL_ALL_CONF = os.path.join(REPO, "dagspaces/eval_all/conf")
 PRIVACYLENS_CONF = os.path.join(REPO, "dagspaces/privacylens/conf")
 

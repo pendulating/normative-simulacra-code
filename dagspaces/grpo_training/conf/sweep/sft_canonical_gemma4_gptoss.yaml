@@ -16,7 +16,7 @@
 #
 # Usage (absolute cu129 venv python — submitit bakes the driver's
 # sys.executable into the monitor srun):
-#   /share/pierson/matt/UAIR/.venv-vllm025cu129/bin/python \
+#   ${project_root:}/.venv-vllm025cu129/bin/python \
 #     -m dagspaces.grpo_training.cli --multirun +sweep=sft_canonical_gemma4_gptoss
 
 defaults:
@@ -40,9 +40,9 @@ training:
 pipeline:
   sources:
     ci_reasoning:
-      path: /share/pierson/matt/UAIR/outputs/2026-07-12_fiction10_flows_gemma4/23-14-17/COLM_flows_fiction_gemma4/outputs/ci_reasoning/reasoning.parquet
+      path: ${project_root:}/outputs/2026-07-12_fiction10_flows_gemma4/23-14-17/COLM_flows_fiction_gemma4/outputs/ci_reasoning/reasoning.parquet
     ci_extraction:
-      path: /share/pierson/matt/UAIR/outputs/2026-07-12_fiction10_flows_gemma4/23-14-17/COLM_flows_fiction_gemma4/outputs/ci_extraction/ci_flows.parquet
+      path: ${project_root:}/outputs/2026-07-12_fiction10_flows_gemma4/23-14-17/COLM_flows_fiction_gemma4/outputs/ci_extraction/ci_flows.parquet
   graph:
     nodes:
       sft_training:

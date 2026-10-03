@@ -50,7 +50,7 @@ echo "SLURM_JOB_ID=${SLURM_JOB_ID}"
 echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
-REPO_DIR="/share/pierson/matt/UAIR"
+REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
 JUDGE_MODEL="${JUDGE_MODEL:-/share/pierson/matt/zoo/models/Gemma-4-31B-it}"
 # Node-local model registry: load weights from the /scratch mirror when one is
 # synced (scripts/sync_model_registry_to_scratch.sh) — this sidesteps the

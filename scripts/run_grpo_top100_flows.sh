@@ -38,7 +38,7 @@
 
 set -euo pipefail
 
-PROJECT_ROOT=/share/pierson/matt/UAIR
+PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 source "${TRAWLER_DRIVER_VENV:-$PROJECT_ROOT/.venv-vllm025cu129}/bin/activate"
 export PYTHONPATH="$PROJECT_ROOT:${PYTHONPATH:-}"
 cd "$PROJECT_ROOT"
@@ -153,5 +153,5 @@ python -m dagspaces.grpo_training.cli \
   training.grpo.rground_app_floor_prohibit=0.1 \
   training.grpo.rground_app_hedge_prohibit="$HEDGE_PROHIBIT" \
   training.grpo.num_epochs="$NUM_EPOCHS" \
-  training.grpo.prescreen.cache_path=/share/pierson/matt/UAIR/cache/grpo_prescreen_top100flows.json \
+  training.grpo.prescreen.cache_path=${PROJECT_ROOT}/cache/grpo_prescreen_top100flows.json \
   experiment.name=grpo_top100_flows

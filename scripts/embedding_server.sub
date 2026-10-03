@@ -34,7 +34,7 @@ echo "SLURM_JOB_ID=${SLURM_JOB_ID}"
 echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
-REPO_DIR="/share/pierson/matt/UAIR"
+REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
 EMB_MODEL="${EMBEDDING_MODEL:-/share/pierson/matt/zoo/models/Qwen3-Embedding-8B}"
 EMB_PORT="${EMB_PORT:-8001}"
 HF_HOME="${HF_HOME:-/share/pierson/matt/.cache/huggingface}"

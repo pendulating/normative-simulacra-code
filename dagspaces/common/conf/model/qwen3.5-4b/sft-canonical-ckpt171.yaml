@@ -10,7 +10,7 @@
 model:
   model_source: /share/pierson/matt/zoo/models/Qwen3.5-4B
   model_family: qwen3.5
-  lora_path: /share/pierson/matt/UAIR/multirun/2026-07-19_sft_canonical_gemma4/00-11-59/1/sft_only/outputs/sft/checkpoint/checkpoint-171
+  lora_path: ${project_root:}/multirun/2026-07-19_sft_canonical_gemma4/00-11-59/1/sft_only/outputs/sft/checkpoint/checkpoint-171
   chat_template_kwargs:
     enable_thinking: false
   engine_kwargs:

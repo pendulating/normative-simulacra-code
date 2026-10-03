@@ -34,7 +34,7 @@
 
 set -euo pipefail
 
-REPO_DIR="${REPO_DIR:-/share/pierson/matt/UAIR}"
+REPO_DIR="${REPO_DIR:-${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}}"
 cd "$REPO_DIR"
 
 if [[ -z "${RUN_DIR:-}" ]]; then
@@ -58,7 +58,7 @@ if [[ -f server.env ]]; then
     set +a
 fi
 # shellcheck source=/dev/null
-source "${TRAWLER_VENV_ACTIVATE:-/share/pierson/matt/UAIR/.venv-vllm025cu129/bin/activate}"
+source "${TRAWLER_VENV_ACTIVATE:-${REPO_DIR}/.venv-vllm025cu129/bin/activate}"
 
 export PYTHONPATH="${REPO_DIR}:${PYTHONPATH:-}"
 export PYTHONUNBUFFERED=1

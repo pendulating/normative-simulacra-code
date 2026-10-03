@@ -69,7 +69,7 @@ from scipy import stats
 # --------------------------------------------------------------------------
 # Provenance — canonical Gemma-4 lineage artifacts (see module docstring).
 # --------------------------------------------------------------------------
-ROOT = Path("/share/pierson/matt/UAIR")
+from _paths import PROJECT_ROOT as ROOT
 
 SOURCES = {
     "fiction10": {

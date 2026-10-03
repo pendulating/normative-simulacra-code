@@ -8,7 +8,7 @@
 model:
   model_source: /share/pierson/matt/zoo/models/Qwen3.5-9B
   model_family: qwen3.5
-  lora_path: /share/pierson/matt/UAIR/multirun/2026-06-19_sft_contentless_v6/17-40-37/sft_only/outputs/sft/checkpoint
+  lora_path: ${project_root:}/multirun/2026-06-19_sft_contentless_v6/17-40-37/sft_only/outputs/sft/checkpoint
   thinking_mode: off
   chat_template_kwargs:
     enable_thinking: false

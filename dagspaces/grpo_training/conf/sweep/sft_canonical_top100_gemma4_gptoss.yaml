@@ -31,9 +31,9 @@ training:
 pipeline:
   sources:
     ci_reasoning:
-      path: /share/pierson/matt/UAIR/outputs/2026-07-13_top100_flows_gemma4/16-23-09/COLM_flows_fiction_gemma4/outputs/ci_reasoning/reasoning.parquet
+      path: ${project_root:}/outputs/2026-07-13_top100_flows_gemma4/16-23-09/COLM_flows_fiction_gemma4/outputs/ci_reasoning/reasoning.parquet
     ci_extraction:
-      path: /share/pierson/matt/UAIR/outputs/2026-07-13_top100_flows_gemma4/16-23-09/COLM_flows_fiction_gemma4/outputs/ci_extraction/ci_flows.parquet
+      path: ${project_root:}/outputs/2026-07-13_top100_flows_gemma4/16-23-09/COLM_flows_fiction_gemma4/outputs/ci_extraction/ci_flows.parquet
   graph:
     nodes:
       sft_training:

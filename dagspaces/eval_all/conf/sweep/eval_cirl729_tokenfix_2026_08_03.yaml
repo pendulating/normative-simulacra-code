@@ -72,14 +72,14 @@
 # combination has NOT been run on this cluster. Launch ONE arm and confirm it
 # neither OOMs nor silently falls back before dispatching all four:
 #
-#   /share/pierson/matt/UAIR/.venv-vllm025cu129/bin/python \
+#   ${project_root:}/.venv-vllm025cu129/bin/python \
 #       -m dagspaces.eval_all.cli \
 #       +sweep=eval_cirl729_tokenfix_2026_08_03 \
 #       model=phi-4/sft-canonical runtime.debug=true runtime.sample_n=20
 #
 # Then the full sweep (ABSOLUTE venv python — the submitit driver bakes the
 # monitor srun python from sys.executable; see the sweep-driver-venv trap):
-#   /share/pierson/matt/UAIR/.venv-vllm025cu129/bin/python \
+#   ${project_root:}/.venv-vllm025cu129/bin/python \
 #       -m dagspaces.eval_all.cli --multirun \
 #       +sweep=eval_cirl729_tokenfix_2026_08_03
 #
@@ -125,7 +125,7 @@ hydra:
       - source ~/.bashrc
       # vLLM 0.25 pin, matching every other camera-ready CIRL sweep so these
       # rows compose with the rest of the table under one engine version.
-      - source /share/pierson/matt/UAIR/.venv-vllm025cu129/bin/activate
+      - source ${project_root:}/.venv-vllm025cu129/bin/activate
       - unset WANDB_DISABLED
       - if [ -n "$WANDB_MODE" ]; then export WANDB_MODE="$WANDB_MODE"; fi
       - if [ -n "$WANDB_BASE_URL" ]; then export WANDB_BASE_URL="$WANDB_BASE_URL"; fi
@@ -134,7 +134,7 @@ hydra:
       - export WANDB_DISABLE_SERVICE=true
       - export TOKENIZERS_PARALLELISM=false
       - export PYTHONUNBUFFERED=1
-      - export PYTHONPATH=${oc.env:TRAWLER_PROJECT_ROOT,/share/pierson/matt/UAIR}:$PYTHONPATH
+      - export PYTHONPATH=${project_root:}:$PYTHONPATH
   sweeper:
     params:
       # Both conditions of both truncating families — see PAIRING above.

@@ -72,7 +72,7 @@ def _():
     import torch
     from safetensors import safe_open
 
-    PROJECT_ROOT = Path("/share/pierson/matt/UAIR")
+    from _paths import PROJECT_ROOT
     NB_DIR = PROJECT_ROOT / "notebooks/colm-camera-ready"
     TAB_DIR = NB_DIR / "tables/stage_weight_deltas"
     FIG_DIR = NB_DIR / "figures/stage_weight_deltas"

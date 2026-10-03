@@ -18,7 +18,7 @@ pipeline:
           dataset: outputs/load_dataset_applicability/dataset.parquet
         overrides:
           data:
-            csv_path: ${oc.env:GOLDCOIN_DATA,/share/pierson/matt/UAIR/data/ci_benchmarks/GoldCoin/cases/train_val_test}/test_real_cases_hipaa_applicability.csv
+            csv_path: ${oc.env:GOLDCOIN_DATA,${project_root:}/data/ci_benchmarks/GoldCoin/cases/train_val_test}/test_real_cases_hipaa_applicability.csv
           prompt:
             task: applicability
 
@@ -65,7 +65,7 @@ pipeline:
           dataset: outputs/load_dataset_compliance/dataset.parquet
         overrides:
           data:
-            csv_path: ${oc.env:GOLDCOIN_DATA,/share/pierson/matt/UAIR/data/ci_benchmarks/GoldCoin/cases/train_val_test}/test_real_cases_hipaa_compliance.csv
+            csv_path: ${oc.env:GOLDCOIN_DATA,${project_root:}/data/ci_benchmarks/GoldCoin/cases/train_val_test}/test_real_cases_hipaa_compliance.csv
           prompt:
             task: compliance
 

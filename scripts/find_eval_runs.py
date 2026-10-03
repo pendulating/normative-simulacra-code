@@ -41,7 +41,7 @@ from typing import Any
 
 # ── Constants ─────────────────────────────────────────────────────────────
 
-DEFAULT_MULTIRUN_ROOT = "/share/pierson/matt/UAIR/multirun"
+DEFAULT_MULTIRUN_ROOT = str(Path(__file__).resolve().parents[1] / "multirun")
 EVAL_ALL_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}_eval_all$")
 TIMESTAMP_PATTERN = re.compile(r"^\d{2}-\d{2}-\d{2}$")
 

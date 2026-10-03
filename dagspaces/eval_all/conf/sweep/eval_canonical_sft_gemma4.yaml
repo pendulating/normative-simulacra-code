@@ -68,7 +68,7 @@ hydra:
       # not contain at all (see gemma-4-12b/instruct.yaml) — that cell cannot
       # load on the default venv. Pinned for the whole sweep so all 11 cells are
       # compared under one engine version rather than a per-model mix.
-      - source /share/pierson/matt/UAIR/.venv-vllm025cu129/bin/activate
+      - source ${project_root:}/.venv-vllm025cu129/bin/activate
       - unset WANDB_DISABLED
       - if [ -n "$WANDB_MODE" ]; then export WANDB_MODE="$WANDB_MODE"; fi
       - if [ -n "$WANDB_BASE_URL" ]; then export WANDB_BASE_URL="$WANDB_BASE_URL"; fi
@@ -77,7 +77,7 @@ hydra:
       - export WANDB_DISABLE_SERVICE=true
       - export TOKENIZERS_PARALLELISM=false
       - export PYTHONUNBUFFERED=1
-      - export PYTHONPATH=${oc.env:TRAWLER_PROJECT_ROOT,/share/pierson/matt/UAIR}:$PYTHONPATH
+      - export PYTHONPATH=${project_root:}:$PYTHONPATH
       - export JUDGE_SERVER_URL=http://klara.tech.cornell.edu:8002
   sweeper:
     params:

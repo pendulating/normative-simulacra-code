@@ -182,7 +182,7 @@ def main() -> int:
     )
     ap.add_argument(
         "--driver",
-        default="/share/pierson/matt/UAIR/.venv-vllm025cu129/bin/python",
+        default=str(Path(__file__).resolve().parents[1] / ".venv-vllm025cu129/bin/python"),
         help="Driver python for --emit-cmds (absolute; submitit bakes it in)",
     )
     args = ap.parse_args()

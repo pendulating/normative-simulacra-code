@@ -3,7 +3,7 @@
 model:
   model_source: /share/pierson/matt/zoo/models/Qwen3.5-2B
   model_family: qwen3.5
-  lora_path: /share/pierson/matt/UAIR/multirun/2026-03-24_grpo_training/22-45-39/sft_only/outputs/sft/checkpoint
+  lora_path: ${project_root:}/multirun/2026-03-24_grpo_training/22-45-39/sft_only/outputs/sft/checkpoint
   chat_template_kwargs:
     enable_thinking: false
   engine_kwargs:

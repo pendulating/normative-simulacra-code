@@ -23,12 +23,13 @@ import json
 import os
 import random
 import sys
+from pathlib import Path
 from collections import Counter
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, "/share/pierson/matt/UAIR")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
 from dagspaces.common.stage_utils import ensure_dotenv  # noqa: E402
 from dagspaces.grpo_training.stages.clients import EmbeddingClient  # noqa: E402
 from dagspaces.grpo_training.stages.deontic import (  # noqa: E402

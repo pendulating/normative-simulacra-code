@@ -5,7 +5,7 @@ model:
   model_family: qwen3.5
   single_book: true
   book_id: "1984"
-  lora_path: /share/pierson/matt/UAIR/multirun/2026-03-25_grpo_training/21-38-21/sft_only/outputs/sft/checkpoint
+  lora_path: ${project_root:}/multirun/2026-03-25_grpo_training/21-38-21/sft_only/outputs/sft/checkpoint
   chat_template_kwargs:
     enable_thinking: false
   engine_kwargs:

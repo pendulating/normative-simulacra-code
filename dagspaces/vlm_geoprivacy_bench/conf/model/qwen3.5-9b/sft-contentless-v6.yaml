@@ -6,7 +6,7 @@
 # v9-ckpt100 on the judge-free MCQ benchmark. VLM engine/mm config mirrors
 # dagspaces/vlm_geoprivacy_bench/conf/model/qwen3.5-9b/{base,sft-ci}.yaml.
 model:
-  model_source: /share/pierson/matt/UAIR/multirun/2026-06-23_grpo_redesign_full_v9/20-09-18/0/grpo_only_online_external/outputs/grpo/checkpoint/_merged_sft
+  model_source: ${project_root:}/multirun/2026-06-23_grpo_redesign_full_v9/20-09-18/0/grpo_only_online_external/outputs/grpo/checkpoint/_merged_sft
   model_family: qwen3.5
   thinking_mode: off
   chat_template_kwargs:

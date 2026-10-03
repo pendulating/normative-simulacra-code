@@ -46,7 +46,10 @@ import numpy as np
 import pandas as pd
 import requests
 
-ROOT = Path("/share/pierson/matt/UAIR")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
+from dagspaces.common.stage_utils import project_root  # noqa: E402
+
+ROOT = Path(project_root())
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 

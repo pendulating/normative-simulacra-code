@@ -22,8 +22,7 @@
 set -euo pipefail
 
 CORPUS="${1:?usage: $0 fiction10|top100}"
-PROJECT_ROOT=/share/pierson/matt/UAIR
-
+PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 # Load site env (TRAWLER_DRIVER_VENV, SLURM_PARTITION, ...). ensure_dotenv() loads
 # these inside the python CLI, but the driver *shell* needs TRAWLER_DRIVER_VENV
 # here to pick the venv it runs from. The stage jobs do NOT rely on this shell's

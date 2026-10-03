@@ -31,6 +31,8 @@ from typing import Any
 
 __all__ = [
     "ensure_dotenv",
+    "project_root",
+    "register_project_root_resolver",
     "maybe_silence_vllm_logs",
     "to_json_str",
     "serialize_arrow_unfriendly_in_row",
@@ -74,6 +76,53 @@ def ensure_dotenv() -> None:
     except ImportError:
         pass
     _DOTENV_LOADED = True
+
+
+# This file is <root>/dagspaces/common/stage_utils.py.
+_CHECKOUT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def project_root() -> str:
+    """The repo root: ``TRAWLER_PROJECT_ROOT``, else this checkout's location.
+
+    Same precedence as ``ensure_dotenv`` (process env, then ``.env``, then
+    ``server.env``), but reads only this one key and exports nothing, so it
+    is safe to call from a config resolver in the launch driver, before
+    ``ensure_dotenv`` has run. Backs the ``${project_root:}`` resolver that
+    every config uses in place of a literal path (the repo moved 2026-09-29).
+
+    Raises:
+        RuntimeError: if the configured root is not a directory. Launching
+            jobs against a missing tree is worse than a hard failure here.
+    """
+    root = os.environ.get("TRAWLER_PROJECT_ROOT")
+    if not root:
+        try:
+            from dotenv import dotenv_values
+        except ImportError:
+            dotenv_values = None
+        if dotenv_values is not None:
+            for name in (".env", "server.env"):
+                env_file = os.path.join(_CHECKOUT_ROOT, name)
+                if os.path.isfile(env_file):
+                    root = dotenv_values(env_file).get("TRAWLER_PROJECT_ROOT")
+                    if root:
+                        break
+    root = root or _CHECKOUT_ROOT
+    if not os.path.isdir(root):
+        raise RuntimeError(
+            f"TRAWLER_PROJECT_ROOT={root} is not a directory; set it in "
+            f"{os.path.join(_CHECKOUT_ROOT, '.env')}"
+        )
+    return root
+
+
+def register_project_root_resolver() -> None:
+    """Register ``${project_root:}`` with OmegaConf. Idempotent."""
+    from omegaconf import OmegaConf
+
+    if not OmegaConf.has_resolver("project_root"):
+        OmegaConf.register_new_resolver("project_root", project_root)
 
 
 def ensure_importable_sentence_transformers() -> None:

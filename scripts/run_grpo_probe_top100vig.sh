@@ -24,7 +24,7 @@
 
 set -euo pipefail
 
-PROJECT_ROOT=/share/pierson/matt/UAIR
+PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 source "${TRAWLER_DRIVER_VENV:-$PROJECT_ROOT/.venv-vllm025cu129}/bin/activate"
 export PYTHONPATH="$PROJECT_ROOT:${PYTHONPATH:-}"
 cd "$PROJECT_ROOT"
@@ -50,5 +50,5 @@ python -m dagspaces.grpo_training.cli \
   pipeline=grpo_only_online_external \
   training/grpo=online_rground_external \
   model=qwen3.5-9b/sft-contentless-v6 \
-  training.grpo.prescreen.cache_path=/share/pierson/matt/UAIR/cache/grpo_prescreen_probe_top100vig.json \
+  training.grpo.prescreen.cache_path=${PROJECT_ROOT}/cache/grpo_prescreen_probe_top100vig.json \
   experiment.name=grpo_probe_top100_vignettes

@@ -15,7 +15,7 @@ date
 echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
-REPO_DIR="/share/pierson/matt/UAIR"
+REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
 MODEL_PATH="${MODEL_PATH:-/share/pierson/matt/zoo/models/Qwen2.5-72B-Instruct-AWQ}"
 PORT="${PORT:-8924}"
 HOST="${HOST:-0.0.0.0}"

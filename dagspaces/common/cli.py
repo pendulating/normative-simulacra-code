@@ -48,7 +48,7 @@ caller's ``__file__``, joins ``config_path`` to that directory, and hands
 Hydra an ABSOLUTE path. The resulting search path is byte-identical to the
 one the hand-written entry points produced::
 
-    | main | file:///share/pierson/matt/UAIR/dagspaces/mmlu/conf |
+    | main | file://<project root>/dagspaces/mmlu/conf |
 
 One behavior improves. The old form resolved through the decorated function's
 identity, so ``main()`` failed with "Primary config module not found" if a

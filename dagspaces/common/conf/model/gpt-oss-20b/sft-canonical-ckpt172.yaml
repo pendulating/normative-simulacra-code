@@ -10,7 +10,7 @@
 model:
   model_source: /share/pierson/matt/zoo/models/GPT-OSS-20B
   model_family: gpt-oss
-  lora_path: /share/pierson/matt/UAIR/multirun/2026-07-19_sft_canonical_gemma4_gptoss/00-11-59/0/sft_only/outputs/sft/checkpoint/checkpoint-172
+  lora_path: ${project_root:}/multirun/2026-07-19_sft_canonical_gemma4_gptoss/00-11-59/0/sft_only/outputs/sft/checkpoint/checkpoint-172
   chat_template_kwargs: {}
   engine_kwargs:
     max_model_len: 8192

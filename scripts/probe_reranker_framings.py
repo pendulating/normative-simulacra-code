@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 from dagspaces.grpo_training.stages.clients import (
@@ -25,7 +26,7 @@ from scripts.validate_reranker_judge import _spearman, _pearson
 
 TRACES = ("multirun/2026-06-17_grpo_redesign_full_v4/13-42-30/0/"
           "grpo_only_online_external/outputs/grpo/checkpoint/reward_traces.jsonl")
-UNIVERSE = ("/share/pierson/matt/UAIR/multirun/2026-03-23_grpo_training/"
+UNIVERSE = (f"{Path(__file__).resolve().parents[1]}/multirun/2026-03-23_grpo_training/"
             "12-17-43/norm_universe_and_reward_prep/outputs/norm_universe/"
             "norm_universes.json")
 NF = "NO information flows"

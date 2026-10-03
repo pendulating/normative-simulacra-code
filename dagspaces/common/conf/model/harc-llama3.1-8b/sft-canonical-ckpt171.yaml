@@ -10,7 +10,7 @@
 model:
   model_source: /share/pierson/matt/zoo/models/HARC-Llama-3.1-8B-Instruct
   model_family: llama3
-  lora_path: /share/pierson/matt/UAIR/multirun/2026-07-19_sft_canonical_gemma4/00-11-59/8/sft_only/outputs/sft/checkpoint/checkpoint-171
+  lora_path: ${project_root:}/multirun/2026-07-19_sft_canonical_gemma4/00-11-59/8/sft_only/outputs/sft/checkpoint/checkpoint-171
   engine_kwargs:
     max_model_len: 16384
     max_num_seqs: 16

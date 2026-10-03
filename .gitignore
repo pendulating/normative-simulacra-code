@@ -312,3 +312,7 @@ notebooks/colm-camera-ready/RUN_DONE
 /.vale/styles/*
 !/.vale/styles/NormSim/
 !/.vale/styles/config/
+
+# Cluster-only artifacts (large; never commit)
+/output/
+/colm_artifacts_repo/

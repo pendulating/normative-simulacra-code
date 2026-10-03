@@ -4,7 +4,7 @@
 # base (contentless-v6, qwen-teacher era), so K3 arms must be compared against
 # THIS cell in THIS sweep, never against the v9 numbers in the paper.
 model:
-  model_source: /share/pierson/matt/UAIR/multirun/2026-07-28_grpo_m2_core/21-31-11/cell=core/grpo_only_online_external/outputs/grpo/checkpoint/_merged_sft
+  model_source: ${project_root:}/multirun/2026-07-28_grpo_m2_core/21-31-11/cell=core/grpo_only_online_external/outputs/grpo/checkpoint/_merged_sft
   model_family: qwen3.5
   thinking_mode: off
   chat_template_kwargs:

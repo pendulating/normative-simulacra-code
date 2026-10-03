@@ -172,7 +172,12 @@ def scan_model_configs(model_dir: str) -> list[tuple[str, str, str]]:
             continue
         model_source = model_cfg.get("model_source", "")
         label = Path(yaml_path).stem
-        results.append((label, str(lora_path), str(model_source)))
+        # Raw yaml.safe_load leaves ${project_root:} (the configs' repo-root
+        # resolver, dagspaces/common/stage_utils.py) unexpanded.
+        root = os.environ.get("TRAWLER_PROJECT_ROOT") or str(Path(__file__).resolve().parents[1])
+        lora_path, model_source = (str(v).replace("${project_root:}", root)
+                                   for v in (lora_path, model_source))
+        results.append((label, lora_path, model_source))
     return results
 
 

@@ -22,7 +22,7 @@
 
 set -euo pipefail
 
-PROJECT_ROOT="${PROJECT_ROOT:-/share/pierson/matt/UAIR}"
+PROJECT_ROOT="${PROJECT_ROOT:-${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
 cd "$PROJECT_ROOT"
 
 SAMPLE_N="${SAMPLE_N:-200}"

@@ -11,12 +11,12 @@ arm: citation                 # §7: K-CITATION is the primary arm
 # stage refuses to train if the recomputed composition fingerprint or the
 # realized per-arm class counts disagree with the metadata (K1-review
 # carry-forward #3).
-dataset_path: /share/pierson/matt/UAIR/outputs/2026-07-31_k1_full/kto_rows.parquet
+dataset_path: ${project_root:}/outputs/2026-07-31_k1_full/kto_rows.parquet
 metadata_path: null
 
 # Same starting policy as m2 (the arms compare): the pre-GRPO base+adapter
 # merge. §6 "base" row.
-base_model: /share/pierson/matt/UAIR/multirun/2026-07-28_grpo_m2_core/21-31-11/cell=core/grpo_only_online_external/outputs/grpo/checkpoint/_merged_sft
+base_model: ${project_root:}/multirun/2026-07-28_grpo_m2_core/21-31-11/cell=core/grpo_only_online_external/outputs/grpo/checkpoint/_merged_sft
 
 beta: 0.1                     # TRL default; §6 — sweep {0.05, 0.3} only if k1 moves
 # desirable_weight/undesirable_weight are NOT set here: they come from the

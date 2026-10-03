@@ -1,6 +1,6 @@
 """Guard: each dagspace's W&B identity and shim contract.
 
-``dagspaces/common/wandb_shim.py`` builds all eleven logger pairs. The values
+``dagspaces/common/wandb_shim.py`` builds all twelve logger pairs. The values
 below are the ones the hand-written shims carried before the 2026-08-12
 migration. They are pinned because a wrong project or experiment name does
 not fail — it silently files a benchmark's runs under a second name and
@@ -27,6 +27,7 @@ IDENTITY = {
     "historical_norms":     ("historical-norms-extraction", "historical_norms",    "HISTORICAL_NORMS"),
     "mmlu":                 ("mmlu",                        "MMLU",                ""),
     "privacylens":          ("privacylens-eval",            "privacylens",         ""),
+    "sae_ontology":         ("sae-ontology",                "SAE-Ontology",        ""),
     "simpleqa_verified":    ("simpleqa-verified",           "SimpleQA-Verified",   ""),
     "vlm_geoprivacy_aug":   ("vlm-geoprivacy-bench",        "VLM-GeoPrivacyBench", ""),
     "vlm_geoprivacy_bench": ("vlm-geoprivacy-bench",        "VLM-GeoPrivacyBench", ""),
@@ -44,6 +45,9 @@ FULL_COLUMN_STAGES = {
     "mmlu":                 {"llm_inference"},
     "privacylens":          {"qa_probe_inference", "agent_action_inference",
                              "leakage_judge_inference", "compute_metrics"},
+    # Deliberately empty. This dagspace's only large output is the activation
+    # cache, which is billions of floats — there is no table worth logging.
+    "sae_ontology":         set(),
     "simpleqa_verified":    {"llm_inference"},
     "vlm_geoprivacy_aug":   {"vlm_mcq_inference", "vlm_freeform_inference",
                              "granularity_judge"},

@@ -23,7 +23,7 @@
 
 set -uo pipefail
 
-PROJECT_ROOT=/share/pierson/matt/UAIR
+PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 export PYTHONPATH="$PROJECT_ROOT:${PYTHONPATH:-}"
 cd "$PROJECT_ROOT"
 
@@ -58,7 +58,7 @@ from pathlib import Path
 THRESHOLD = float(os.environ.get("GC_RANGE_THRESHOLD", "2.0"))
 FORCE = os.environ.get("FORCE_INCOMPLETE", "") == "1"
 
-MULTIRUN = Path("/share/pierson/matt/UAIR/multirun")
+MULTIRUN = Path.cwd() / "multirun"  # the script cd's into PROJECT_ROOT
 GC_METRICS = [
     ("appl", "compute_metrics_applicability"),
     ("comp", "compute_metrics_compliance"),

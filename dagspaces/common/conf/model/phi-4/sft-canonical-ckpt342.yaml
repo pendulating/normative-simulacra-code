@@ -10,7 +10,7 @@
 model:
   model_source: /share/pierson/matt/zoo/models/Phi-4
   model_family: phi-4
-  lora_path: /share/pierson/matt/UAIR/multirun/2026-07-19_sft_canonical_gemma4/00-11-59/9/sft_only/outputs/sft/checkpoint/checkpoint-342
+  lora_path: ${project_root:}/multirun/2026-07-19_sft_canonical_gemma4/00-11-59/9/sft_only/outputs/sft/checkpoint/checkpoint-342
   force_answer_format: true
   engine_kwargs:
     max_model_len: 8192

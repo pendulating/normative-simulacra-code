@@ -4,7 +4,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
 #SBATCH --time=7-00:00:00
-#SBATCH --output=/share/pierson/matt/UAIR/.bench/top100_resume_2026_07_13/flows_%j.log
+#SBATCH --output=/share/ju/matt/normative-simulacra/.bench/top100_resume_2026_07_13/flows_%j.log
 #
 # top100 FLOWS (ci_reasoning + ci_extraction), Gemma-4 gold labels.
 #
@@ -49,7 +49,7 @@ if ! command -v srun >/dev/null; then
 fi
 command -v squeue >/dev/null || { echo "FATAL: squeue not on PATH" >&2; exit 1; }
 
-PROJECT_ROOT=/share/pierson/matt/UAIR
+PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
 source "${TRAWLER_DRIVER_VENV:-$PROJECT_ROOT/.venv-vllm025cu129}/bin/activate"
 export PYTHONPATH="$PROJECT_ROOT:${PYTHONPATH:-}"
 cd "$PROJECT_ROOT"

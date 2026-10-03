@@ -37,7 +37,7 @@ PIPELINE_DIR = CONF_DIR / "pipeline"
 POLICY = "COLM_flows_fiction_policy"
 TEACHER = "COLM_flows_fiction_prefetched_gemma4"
 
-ROOT = Path("/share/pierson/matt/UAIR")
+ROOT = Path(__file__).resolve().parents[2]
 M2_TRACES = ROOT / (
     "multirun/2026-07-28_grpo_m2_full/21-31-11/cell=full/"
     "grpo_only_online_external/outputs/grpo/checkpoint/reward_traces.jsonl"

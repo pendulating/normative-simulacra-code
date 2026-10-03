@@ -215,7 +215,9 @@ def _():
     import re
     import datetime as dt
 
-    MULTIRUN_GLOB_ROOT = Path("/share/pierson/matt/UAIR/multirun")
+    from _paths import PROJECT_ROOT as _ROOT
+
+    MULTIRUN_GLOB_ROOT = _ROOT / "multirun"
     REPORT_DIR = Path(__file__).resolve().parent / "tables" / "benchmark_results"
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
 

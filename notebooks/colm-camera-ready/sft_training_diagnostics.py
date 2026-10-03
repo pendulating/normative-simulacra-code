@@ -79,7 +79,7 @@ def _():
     import pandas as pd
     import yaml
 
-    PROJECT_ROOT = Path("/share/pierson/matt/UAIR")
+    from _paths import PROJECT_ROOT
     NB_DIR = PROJECT_ROOT / "notebooks/colm-camera-ready"
     FIG_DIR = NB_DIR / "figures/sft_diagnostics"
     TAB_DIR = NB_DIR / "tables/sft_diagnostics"

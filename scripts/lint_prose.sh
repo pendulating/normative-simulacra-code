@@ -12,5 +12,5 @@
 # Exits non-zero when anything is found, so this is safe to wire into CI.
 set -uo pipefail
 
-PROJECT_ROOT=/share/pierson/matt/UAIR
+PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 exec "$PROJECT_ROOT/.venv/bin/python" "$PROJECT_ROOT/scripts/prose_lint.py" "$@"

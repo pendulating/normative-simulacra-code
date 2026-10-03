@@ -49,7 +49,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tex_plain import strip_comments  # noqa: E402
 
-ROOT = Path("/share/pierson/matt/UAIR")
+ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "papers" / "colm26_normative-simulacra"
 MAIN = "00_main.tex"
 

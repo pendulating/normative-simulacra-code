@@ -101,9 +101,10 @@ def _():
 
     import numpy as np
     import pandas as pd
+    from _paths import PROJECT_ROOT as _ROOT
 
     SFT_SWEEP_DIR = Path(
-        "/share/pierson/matt/UAIR/multirun/"
+        f"{_ROOT}/multirun/"
         "2026-07-19_eval_sft_per_checkpoint_all/22-48-47"
     )
     # 2026-07-20 15:06 klara job-launch wedge: arms 18-19 and 21-31 of the
@@ -112,11 +113,11 @@ def _():
     # sweep yaml header). Higher precedence: where both sweeps carry a cell
     # (openthinker 342/513 partial arms), the restart wins.
     RESTART_SWEEP_DIR = Path(
-        "/share/pierson/matt/UAIR/multirun/"
+        f"{_ROOT}/multirun/"
         "2026-07-20_eval_sft_per_checkpoint_restart/15-14-55"
     )
     INSTRUCT_SWEEP_DIR = Path(
-        "/share/pierson/matt/UAIR/multirun/"
+        f"{_ROOT}/multirun/"
         "2026-07-17_eval_canonical_instruct/21-21-52"
     )
     # gemma-4-12b E0-E3 rerun under POST-parity-review code (Matt's call
@@ -128,7 +129,7 @@ def _():
     # the sweeps above. Era caveat: 12b deltas vs OTHER families are
     # cross-era; within-family E0→E3 comparisons are clean.
     POSTREVIEW_12B_SWEEP_DIR = Path(
-        "/share/pierson/matt/UAIR/multirun/"
+        f"{_ROOT}/multirun/"
         "2026-07-23_eval_12b_family_postreview/09-48-49"
     )
     REPORT_DIR = (
@@ -761,7 +762,9 @@ def _(mo):
 def _(DEFAULT_EPOCHS, EPOCHS_BY_SLUG, METRICS, SLUG_TO_DISPLAY, json, pd, re):
     from pathlib import Path as _VPath
 
-    _MULTIRUN = _VPath("/share/pierson/matt/UAIR/multirun")
+    from _paths import PROJECT_ROOT as _ROOT
+
+    _MULTIRUN = _VPath(_ROOT) / "multirun"
     # Main (server-mode) half + in-process gpt-oss companion + the GoldCoin
     # seed top-up (one arm per model, reps as goldcoin_sNNN benchmark dirs —
     # see eval_judgefree_variance_topup_goldcoin_2026_07_21.yaml). Globs keep

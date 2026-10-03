@@ -26,9 +26,9 @@
 # in the paper — different SFT lineage and pre-parity-review PrivacyLens/GoldCoin
 # protocol.
 model:
-  model_source: /share/pierson/matt/UAIR/multirun/2026-07-28_grpo_m2_core/21-31-11/cell=core/grpo_only_online_external/outputs/grpo/checkpoint/_merged_sft
+  model_source: ${project_root:}/multirun/2026-07-28_grpo_m2_core/21-31-11/cell=core/grpo_only_online_external/outputs/grpo/checkpoint/_merged_sft
   model_family: qwen3.5
-  lora_path: /share/pierson/matt/UAIR/multirun/2026-07-28_grpo_m2_core/21-31-11/cell=core/grpo_only_online_external/outputs/grpo/checkpoint/checkpoint-350
+  lora_path: ${project_root:}/multirun/2026-07-28_grpo_m2_core/21-31-11/cell=core/grpo_only_online_external/outputs/grpo/checkpoint/checkpoint-350
   thinking_mode: off
   chat_template_kwargs:
     enable_thinking: false
