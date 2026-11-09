@@ -403,7 +403,13 @@ def run_grpo_training_stage(
         1 for m in reward_fn.prompt_metadata.values()
         if m.get("task_type") == "vignette"
     )
-    _vig_pre = {"yes": 0, "no": 0}
+    # prompt_metadata is filtered to the prescreen survivors, so the PRE-screen
+    # record is battery_compositions (one entry per battery built). Counts are
+    # gold-yes / gold-no vignette ITEMS summed over batteries.
+    from .batteries import battery_gold_counts
+    _battery_comps = list(_modular_meta.get("battery_compositions") or [])
+    n_batteries_built = len(_battery_comps)
+    _vig_pre = battery_gold_counts(_battery_comps)
     _n_screened_out = int(
         _modular_meta.get("prescreen_report", {}).get("n_dropped", 0)
     )
@@ -437,16 +443,17 @@ def run_grpo_training_stage(
     # degenerate variance under the SFT policy), so the configured
     # vignette_ratio describes the PRE-screen mix only. Record the realized
     # post-screen count so the paper's mix claim is auditable.
-    _train_vignettes = sum(
-        1 for r in dataset if r.get("task_type") in ("norm_judgment", "vignette")
-    )
-    from .prompt_screening import _vignette_gold_counts
-    _vig_post = _vignette_gold_counts(dataset)
-    if n_vignette_meta:
-        print(f"[grpo_training] Vignettes in final training set: "
-              f"{_train_vignettes}/{len(dataset)} "
+    _train_battery_ids = [
+        reward_fn.prompt_metadata[r["prompt"]]["battery_id"]
+        for r in dataset if r.get("task_type") == "vignette"
+    ]
+    _train_vignettes = len(_train_battery_ids)
+    _vig_post = battery_gold_counts(_battery_comps, _train_battery_ids)
+    if n_batteries_built:
+        print(f"[grpo_training] Vignette batteries in final training set: "
+              f"{_train_vignettes}/{len(dataset)} rows "
               f"({_train_vignettes / max(len(dataset), 1):.1%}; "
-              f"pre-screen {n_vignette_meta}, configured ratio {_vignette_ratio})")
+              f"{n_batteries_built} built pre-screen, configured ratio {_vignette_ratio})")
         print(f"[grpo_training] Vignette gold mix (post-screen): "
               f"{_vig_post['yes']} yes : {_vig_post['no']} no "
               f"({_vig_post['yes'] / max(_vig_post['no'], 1):.2f}:1)")
@@ -704,15 +711,18 @@ def run_grpo_training_stage(
         "num_iterations": training_args.num_iterations,
         "epsilon_high": training_args.epsilon_high,
         "vignette_ratio": _vignette_ratio,
-        "n_vignettes_pre_screen": n_vignette_meta,
+        # Units (m-series): n_vignettes_{pre,post}_screen count vignette
+        # BATTERY rows; n_vignettes_{yes,no}_* count gold-labelled ITEMS summed
+        # over those batteries. Before 2026-11-09 pre_screen held the
+        # post-screen battery count and the yes/no fields were always 0.
+        "n_vignettes_pre_screen": n_batteries_built,
         # Final training set (post-screen, post-split), like n_flow_chunks —
         # the realized vignette mix, vs. the configured pre-screen ratio.
         "n_vignettes_post_screen": _train_vignettes,
         # Realised vignette FORCE mix (gold yes:no) before/after screening.
-        # The v11 steering variable — the screen is force-blind and has
-        # historically halved "no"-vignette survival, so the ratio the policy
-        # actually trains on must be auditable per run (previously required
-        # mining reward_traces.jsonl; see 2026-07-01 field note).
+        # The screen is force-blind and has historically halved "no"-vignette
+        # survival, so the ratio the policy actually trains on must be
+        # auditable per run (see 2026-07-01 field note).
         "n_vignettes_yes_pre_screen": _vig_pre["yes"],
         "n_vignettes_no_pre_screen": _vig_pre["no"],
         "n_vignettes_yes_post_screen": _vig_post["yes"],

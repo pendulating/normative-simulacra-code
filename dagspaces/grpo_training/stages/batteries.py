@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import random
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 
 import numpy as np
 
@@ -398,6 +398,32 @@ def build_batteries(
 
     return batteries
 
+
+def battery_gold_counts(
+    compositions: Iterable[dict], battery_ids: Iterable[str] | None = None
+) -> dict[str, int]:
+    """Total gold-yes / gold-no vignette ITEMS over battery compositions.
+
+    ``compositions`` are the ``{"battery_id", "n", "n_gold_no", "n_gold_yes"}``
+    records ``build_modular_dataset`` writes to ``battery_compositions`` (one per
+    battery built, i.e. pre-screen). Without ``battery_ids`` every composition
+    counts. With ``battery_ids`` each listed battery counts once per occurrence,
+    so a post-screen tally follows the rows the policy actually trains on.
+    Raises ``KeyError`` for an id with no composition: that means the dataset and
+    its build record disagree, and a silent zero is how this tally was wrong
+    before (it matched the v-era ``norm_judgment`` task type, which the m-series
+    never emits).
+    """
+    comps = list(compositions)
+    if battery_ids is None:
+        selected = comps
+    else:
+        by_id = {c["battery_id"]: c for c in comps}
+        selected = [by_id[b] for b in battery_ids]
+    return {
+        "yes": sum(int(c["n_gold_yes"]) for c in selected),
+        "no": sum(int(c["n_gold_no"]) for c in selected),
+    }
 
 def _render_prompt(items: Sequence[dict]) -> str:
     """Assemble the battery prompt: instruction + numbered scenarios + schema."""

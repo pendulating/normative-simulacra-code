@@ -381,3 +381,40 @@ def test_permitted_item_keeps_permitted_as_its_gold_force():
 
 def test_unknown_force_still_excluded():
     assert not B._is_eligible(_norm(normative_force="gently frowned upon"))
+
+
+# --------------------------------------------------------------------------- #
+# battery_gold_counts (training_metadata n_vignettes_{yes,no}_* accounting)   #
+# --------------------------------------------------------------------------- #
+
+_COMPS = [
+    {"battery_id": "a", "n": 4, "n_gold_no": 1, "n_gold_yes": 3},
+    {"battery_id": "b", "n": 5, "n_gold_no": 3, "n_gold_yes": 2},
+    {"battery_id": "c", "n": 4, "n_gold_no": 2, "n_gold_yes": 2},
+]
+
+
+def test_gold_counts_sum_items_over_all_built_batteries():
+    assert B.battery_gold_counts(_COMPS) == {"yes": 7, "no": 6}
+
+
+def test_gold_counts_follow_selected_rows_per_occurrence():
+    assert B.battery_gold_counts(_COMPS, ["b", "b", "c"]) == {"yes": 6, "no": 8}
+    assert B.battery_gold_counts(_COMPS, []) == {"yes": 0, "no": 0}
+
+
+def test_gold_counts_reject_a_row_with_no_build_record():
+    with pytest.raises(KeyError):
+        B.battery_gold_counts(_COMPS, ["a", "missing"])
+
+
+def test_gold_counts_match_build_batteries_composition():
+    built = B.build_batteries(
+        [_norm(context="ctx", normative_force=f)
+         for f in ("obligatory", "prohibited", "recommended", "discouraged")],
+        "g1", [0, 0, 0, 0], k=4, min_k=4,
+    )
+    comps = [{"battery_id": b["battery_id"], **b["composition"]} for b in built]
+    total = B.battery_gold_counts(comps)
+    assert total == {"yes": 2, "no": 2}
+    assert total["yes"] + total["no"] == sum(b["composition"]["n"] for b in built)
