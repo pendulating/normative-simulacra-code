@@ -1,6 +1,6 @@
 """SFT data preparation: format CI extraction outputs into training pairs.
 
-Takes CI reasoning and CI extraction parquets from historical_norms,
+Takes CI reasoning and CI extraction parquets from structured_extraction,
 groups extraction rows back to chunk level, and produces combined
 reasoning-then-extraction completions in chat messages format for TRL SFTTrainer.
 

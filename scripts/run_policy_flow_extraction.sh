@@ -40,7 +40,7 @@
 #     A silently-empty lora_path turns three arms into three copies of the base.
 #   * output parquets carry prompt_name == 'ci_{reasoning,extraction}_fiction'
 #
-# W&B: project historical-norms-extraction, run policy_flows_fiction10_<suffix>.
+# W&B: project structured-extraction, run policy_flows_fiction10_<suffix>.
 
 set -euo pipefail
 
@@ -107,7 +107,7 @@ echo "[policy-flows] pipeline: COLM_flows_fiction_policy (serial, array_parallel
 # srun python from the driver sys.executable, and shell activation does not
 # survive the hop. (Recorded in the m2 grid header; cost a launch once.)
 "$PROJECT_ROOT/.venv-vllm025cu129/bin/python" \
-  -m dagspaces.historical_norms.cli --multirun \
+  -m dagspaces.structured_extraction.cli --multirun \
   pipeline=COLM_flows_fiction_policy \
   model="$ARMS" \
   "$CHUNKS_OVERRIDE" \

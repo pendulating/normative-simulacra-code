@@ -1,6 +1,6 @@
 """Logging filters for throttling verbose library output.
 
-Canonical location — previously duplicated in ``.uair``, ``historical_norms``,
+Canonical location — previously duplicated in ``.uair``, ``structured_extraction``,
 and ``privacylens`` (Finding 4, wiki/jul19_refactoring.md).
 """
 

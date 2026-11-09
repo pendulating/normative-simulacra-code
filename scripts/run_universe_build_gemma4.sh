@@ -93,7 +93,7 @@ python -m dagspaces.grpo_training.cli \
   experiment.name=universe_${CORPUS}_gemma4
 
 # grpo_training's hydra run dir defaults to multirun/ (not outputs/ like
-# historical_norms); check both roots in case HYDRA_RUN_DIR overrides it.
+# structured_extraction); check both roots in case HYDRA_RUN_DIR overrides it.
 UNIVERSE=$(ls -t \
   "$PROJECT_ROOT"/{outputs,multirun}/*_universe_${CORPUS}_gemma4/*/norm_universe_only/outputs/norm_universe/norm_universes.json \
   2>/dev/null | head -1 || true)

@@ -3,10 +3,10 @@
 The `dagspaces.common.gutenberg` module pulls books from Project Gutenberg
 **once** into a durable on-disk cache, then materializes arbitrary subsets
 (top-K by popularity, top-K authors × N books each, or explicit ID lists)
-as a `chunks.parquet` ready for the historical_norms pipelines.
+as a `chunks.parquet` ready for the structured_extraction pipelines.
 
 It replaces the per-run HTTP fetch in
-`dagspaces/historical_norms/stages/fetch_gutenberg.py` for any new corpus
+`dagspaces/structured_extraction/stages/fetch_gutenberg.py` for any new corpus
 work. The legacy stage still works for the curated 10-book COLM list.
 
 ## Cache layout
@@ -92,14 +92,14 @@ python -m dagspaces.common.gutenberg.cli materialize \
   --out $GUTENBERG_CACHE_ROOT/chunks_top10authors_5books.parquet
 ```
 
-### Wire into the historical_norms pipeline
+### Wire into the structured_extraction pipeline
 
 Point `FICTION_CHUNKS_PATH` at the materialized parquet, then run the
 prefetched pipeline:
 
 ```bash
 export FICTION_CHUNKS_PATH=$GUTENBERG_CACHE_ROOT/chunks_top50_en.parquet
-python -m dagspaces.historical_norms.cli pipeline=COLM_norms_fiction_prefetched
+python -m dagspaces.structured_extraction.cli pipeline=COLM_norms_fiction_prefetched
 ```
 
 The output schema is a superset of the legacy `chunks.parquet` —

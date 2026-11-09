@@ -27,7 +27,7 @@ def _(mo):
     our fine-tuning moved a *policy's* ungrounded judgment toward the grounded
     one.
 
-    So we re-ran the same two-stage `historical_norms` flow pipeline — **same
+    So we re-ran the same two-stage `structured_extraction` flow pipeline — **same
     fiction prompts, same 2,993 chunks** — with each fine-tuned checkpoint
     substituted for the teacher, and recomputed the rate per arm. Only the
     weights change, which is what makes each arm's number comparable to 30.9%.

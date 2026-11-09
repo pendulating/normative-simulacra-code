@@ -1,4 +1,4 @@
-# 2026-06-09 — W&B logging rationalization (grpo_training + historical_norms)
+# 2026-06-09 — W&B logging rationalization (grpo_training + structured_extraction)
 
 **Status:** in working tree. Follows the same-day code review
 (`2026-06-09_code_review_norms_grpo.md`). Goal: every number needed to
@@ -13,7 +13,7 @@ cadence — and stale/dead logging paths are gone.
 | `prescreen/*` | Screen outcome: n_in/kept/dropped, SFT no-flow rate, cache_hit | summary + full report in `config.prescreen` | once |
 | `gates/*` | Promotion verdict: per-gate status + numbers, `gates/promote` | summary | once, end of training |
 | `grpo_runtime` (config) | THE full `training_metadata.json` dict | config | once |
-| `data_quality/*` | historical_norms per-stage QA: parse-error rates, label distributions, chunk-length stats | metrics | once per stage |
+| `data_quality/*` | structured_extraction per-stage QA: parse-error rates, label distributions, chunk-length stats | metrics | once per stage |
 | `norm_universe/*` | Universe shape: books, total norms, dropped invalid/duplicate | metrics + `norm_universes` artifact | once |
 
 ## What changed
@@ -48,7 +48,7 @@ cadence — and stale/dead logging paths are gone.
   (`orchestrator.py`) — this activates the previously dead
   `full_column_log_stages` config for `sft_data_prep` / `reward_prep`.
 
-### historical_norms
+### structured_extraction
 
 - **New `stage_metrics.py` → `data_quality/*` scalars per stage**, logged
   by the orchestrator next to the existing sampled table:
@@ -80,7 +80,7 @@ attaches to the already-active run. All `rground/*`, `prescreen/*`,
 
 ## Tests
 
-`tests/historical_norms/test_stage_metrics.py` (9),
+`tests/structured_extraction/test_stage_metrics.py` (9),
 `tests/grpo_training/test_trace_cap.py` (2), plus `rground/*` health
 assertions in `test_reward_improvements.py::TestRankedOnlineRGround`.
 Full suite: 428 passed.

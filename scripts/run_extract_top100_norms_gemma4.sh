@@ -4,7 +4,7 @@
 # (fiction10/top100 x norms/flows) after the prompt-wiring fix: every prior
 # fiction extraction run had silently used the prescriptive prompts (group
 # defaults in config.yaml clobbered pipeline prompt selections; guarded now
-# by tests/historical_norms/test_prompt_wiring.py).
+# by tests/structured_extraction/test_prompt_wiring.py).
 #
 # Judge: gemma-4-31b/instruct (dense). The 26B-A4B MoE was tried first and ran
 # ~25x slower under vLLM 0.19's Triton MoE path on Ampere (2026-07-12) — the
@@ -17,7 +17,7 @@
 #   PROMPT PROVENANCE: norm_reasoning_fiction
 # and that output parquets carry prompt_name == 'norm_reasoning_fiction'.
 #
-# W&B: project historical-norms-extraction, run top100_norms_gemma4_<stage suffixes>.
+# W&B: project structured-extraction, run top100_norms_gemma4_<stage suffixes>.
 
 set -euo pipefail
 
@@ -35,7 +35,7 @@ export FICTION_CHUNKS_PATH
 echo "[top100_norms_gemma4] chunks : $FICTION_CHUNKS_PATH"
 echo "[top100_norms_gemma4] model  : gemma-4-31b/instruct | pipeline: COLM_norms_fiction_prefetched_gemma4"
 
-python -m dagspaces.historical_norms.cli \
+python -m dagspaces.structured_extraction.cli \
   pipeline=COLM_norms_fiction_prefetched_gemma4 \
   model=gemma-4-31b/instruct \
   experiment.name=top100_norms_gemma4

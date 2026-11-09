@@ -70,7 +70,7 @@ echo "[top100_flows] NOTE: flow_quality_passed was REMOVED 2026-07-13 (it enforc
 echo "[top100_flows]       a role requirement the CI prompt never stated). Do not"
 echo "[top100_flows]       expect those columns in the output."
 
-python -m dagspaces.historical_norms.cli \
+python -m dagspaces.structured_extraction.cli \
   pipeline=COLM_flows_fiction_prefetched_gemma4 \
   model=gemma-4-31b/instruct \
   experiment.name=top100_flows_gemma4

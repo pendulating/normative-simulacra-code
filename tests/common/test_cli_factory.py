@@ -21,7 +21,7 @@ DAGSPACES = [
     "eval_all",
     "goldcoin_hipaa",
     "grpo_training",
-    "historical_norms",
+    "structured_extraction",
     "mmlu",
     "privacylens",
     "simpleqa_verified",

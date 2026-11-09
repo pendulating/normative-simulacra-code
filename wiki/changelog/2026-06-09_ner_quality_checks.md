@@ -51,7 +51,7 @@ the 10-novel corpus. Three problems:
 
 ## What changed
 
-**New `dagspaces/historical_norms/name_detection.py`** — layered
+**New `dagspaces/structured_extraction/name_detection.py`** — layered
 `PersonNameDetector`:
 
 1. *blocklist* — `cfg.norm_quality.character_blocklist` + the built-in
@@ -98,7 +98,7 @@ Rows are still flagged, never dropped (S9 policy unchanged).
 
 ## Tests
 
-`tests/historical_norms/test_name_detection.py` (16 tests: NER layer with
+`tests/structured_extraction/test_name_detection.py` (16 tests: NER layer with
 the real model, precision filter, pattern layers, norm-validation and
 flow-validation integration, post-abstraction revalidation). Full suite:
 442 passed.

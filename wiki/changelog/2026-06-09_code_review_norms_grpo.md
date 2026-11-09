@@ -1,4 +1,4 @@
-# 2026-06-09 — Code review: `historical_norms` + `grpo_training` vs. COLM paper claims
+# 2026-06-09 — Code review: `structured_extraction` + `grpo_training` vs. COLM paper claims
 
 **Status:** ALL items closed 2026-06-09 — F1–F7 and S1–S6, S11 resolved in
 the working tree; S12 verified (TRL 0.29.1 logs the gate key); S7–S9
@@ -75,7 +75,7 @@ whole group to 0.5).
 ### F3. CRITICAL-ish — Chunks can exceed 6000 chars by up to ~1000 (~17%)
 
 > **RESOLVED 2026-06-09 (code); paper data unaffected in practice.** Both
-> chunkers (`historical_norms/stages/fetch_gutenberg.py` and
+> chunkers (`structured_extraction/stages/fetch_gutenberg.py` and
 > `common/gutenberg/chunking.py`) now enforce a hard invariant: no chunk
 > exceeds `chunk_size`. Oversize content is packed sentence-by-sentence and
 > unbreakable sentences are hard-split; duplicate-only (pure overlap-seed)
@@ -93,7 +93,7 @@ whole group to 0.5).
 > NOT required for the 10-novel corpus; the fix matters for the planned
 > 100-novel run.
 
-`dagspaces/historical_norms/stages/fetch_gutenberg.py:82-104` (independently
+`dagspaces/structured_extraction/stages/fetch_gutenberg.py:82-104` (independently
 confirmed); same logic lifted into `dagspaces/common/gutenberg/chunking.py:62-76`.
 After flushing a full chunk, the next chunk is seeded with the 1000-char
 overlap and the next paragraph is appended **without a size check**, so
@@ -213,14 +213,14 @@ inaccurate for 30% of them.
 | S1 | `contrastive_ratio` Python fallback default was **0.1**, not 0.0 | `grpo_training/stages/grpo_training.py:481` | **RESOLVED 2026-06-09** — fallback changed to 0.0 (production YAMLs all set it explicitly; only direct invocation was at risk). |
 | S2 | Zero-embeddings on server failure → R_ground silently 0 for the batch | `grpo_training/stages/clients.py` | **RESOLVED 2026-06-09** — `EmbeddingClient` now counts consecutive fully-failed `encode_batch` calls and raises `RuntimeError` after `fail_after` (default 3); transient blips still degrade gracefully, persistent outages abort instead of training on zeroed R_ground. Counts true server failures (not zero scores), so legitimate all-zero reward batches can't false-positive. Tests: `tests/grpo_training/test_embedding_client_failure.py`. |
 | S3 | `reward_trend` promotion gate read *training* reward, not `eval_reward` | `grpo_training/gates.py` | **RESOLVED 2026-06-09** — the trend gate now prefers the held-out `eval_reward` curve when ≥3 points are logged (dev_fraction > 0), falling back to the training-batch reward otherwise; result records `source`. Tests added in `test_reward_improvements.py::TestPromotionGates`. |
-| S4 | Stage fallback chunking defaults 2000/200 diverged from paper 6000/1000 | `historical_norms/stages/fetch_gutenberg.py` | **RESOLVED 2026-06-09** with the F3 fix — stage defaults now 6000/1000, matching `common/gutenberg/chunking.py`. |
+| S4 | Stage fallback chunking defaults 2000/200 diverged from paper 6000/1000 | `structured_extraction/stages/fetch_gutenberg.py` | **RESOLVED 2026-06-09** with the F3 fix — stage defaults now 6000/1000, matching `common/gutenberg/chunking.py`. |
 | S5 | qwen36 pipeline comments claim DP=2×TP=2 but set no engine overrides | `COLM_flows_fiction_prefetched_qwen36.yaml`, `COLM_norms_fiction_prefetched_qwen36.yaml`, `role_abstraction_standalone_qwen36.yaml` | **RESOLVED 2026-06-09** — all five GPU nodes across the three yamls now set `model.engine_kwargs.data_parallel_size: 2` / `tensor_parallel_size: 2`, matching their headers and the non-qwen36 counterpart. |
 | S6 | Stale corpus comments listed 5 books incl. **Frankenstein** (not in corpus) | `COLM_norms_fiction.yaml`, `COLM_flows_fiction.yaml` | **RESOLVED 2026-06-09** — both headers now list the actual 10 novels from `data/fiction_sample_for_colm.yaml`. |
-| S7 | Terminology drift: code says `information_type`, paper says "attribute" | `historical_norms/ci_schema.py:103` | **MANUSCRIPT ACTION** — prompts also say "Information Type"; the paper should match the implementation. No code change. |
-| S8 | Terminology drift: Raz fields are `prescriptive_element/norm_subject/norm_act/condition_of_application`, paper says `(deontic, subject, act, condition)` | `historical_norms/ci_schema.py:172-211` | **MANUSCRIPT ACTION** — semantically equivalent; paper should map or match names. No code change. |
-| S9 | `norm_quality_passed` (character-name contamination flag) is advisory only | `historical_norms/stages/norm_extraction.py` | **ACCEPTED (by design)** — still flag-only, but detection upgraded same day to layered spaCy NER, extended to the flows track, and recomputed post-abstraction (see `2026-06-09_ner_quality_checks.md`). The paper must not claim character-specific norms were "removed". |
+| S7 | Terminology drift: code says `information_type`, paper says "attribute" | `structured_extraction/ci_schema.py:103` | **MANUSCRIPT ACTION** — prompts also say "Information Type"; the paper should match the implementation. No code change. |
+| S8 | Terminology drift: Raz fields are `prescriptive_element/norm_subject/norm_act/condition_of_application`, paper says `(deontic, subject, act, condition)` | `structured_extraction/ci_schema.py:172-211` | **MANUSCRIPT ACTION** — semantically equivalent; paper should map or match names. No code change. |
+| S9 | `norm_quality_passed` (character-name contamination flag) is advisory only | `structured_extraction/stages/norm_extraction.py` | **ACCEPTED (by design)** — still flag-only, but detection upgraded same day to layered spaCy NER, extended to the flows track, and recomputed post-abstraction (see `2026-06-09_ner_quality_checks.md`). The paper must not claim character-specific norms were "removed". |
 | S10 | qwen36 norms pipeline omits role abstraction; model pinning depends on caller passing `model=` | `COLM_norms_fiction_prefetched_qwen36.yaml` | **ACCEPTED (known Hydra limitation)** — documented in the yaml itself; forgetting `model=` on the standalone role-abstraction run mixes qwen2.5-72b into a qwen3.6-27b pipeline. Double-check the CLI invocation when running it. |
-| S11 | `has_information_exchange` fallback (`len(flows) > 0`) is dead code under guided decoding | `historical_norms/stages/ci_reasoning.py:100` | **RESOLVED 2026-06-09** — `wiki/normative-simulacra.md` rewritten to describe it as a guarded edge case, not a routine silent fallback. |
+| S11 | `has_information_exchange` fallback (`len(flows) > 0`) is dead code under guided decoding | `structured_extraction/stages/ci_reasoning.py:100` | **RESOLVED 2026-06-09** — `wiki/normative-simulacra.md` rewritten to describe it as a guarded edge case, not a routine silent fallback. |
 | S12 | `frac_reward_zero_std` gate skips silently if the TRL version doesn't log that key | `grpo_training/gates.py` | **VERIFIED 2026-06-09** — installed TRL 0.29.1 logs `frac_reward_zero_std` (`trl/trainer/grpo_trainer.py:1946`); the gate is operative on this cluster. Re-verify if TRL is upgraded. |
 
 ---
@@ -245,7 +245,7 @@ inaccurate for 30% of them.
 | Promotion gate thresholds: gain>0, zero-std<0.2, KL<1.0 (skip if β=0), no-flow ±0.15; metadata fields written from post-screen post-split training set | `gates.py:32-37`; `grpo_training.py:1069-1070` |
 | Norm-universe JSON keys and training-time lookups both stringify `source_id` consistently | `norm_universe.py`; `grpo_training.py` |
 
-### historical_norms
+### structured_extraction
 
 | Claim | Evidence |
 |---|---|

@@ -42,7 +42,7 @@ score distributions seen in the May λ sweep.
 - `common/vllm_inference.py` `_sp_to_openai_kwargs`: the server-mode
   `guided_decoding` translation emitted the same dead `guided_*` params —
   now emits `structured_outputs` (verified live). Affects
-  `historical_norms` stages when run against an external vLLM server.
+  `structured_extraction` stages when run against an external vLLM server.
 - New tests: `tests/grpo_training/test_judge_structured_output.py` (6) pin
   the `response_format` envelope on all three endpoints, the
   `candidate_id` alias, and the partial-coverage → `None` contract.

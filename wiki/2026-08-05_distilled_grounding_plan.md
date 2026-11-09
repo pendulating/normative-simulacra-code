@@ -99,7 +99,7 @@ inappropriate against 9.8% the other way.
 That number describes the *teacher*. It says nothing about whether our
 fine-tuning moved a model's ungrounded judgment toward the grounded one.
 
-The proposal: re-run the **same two-stage `historical_norms` flow pipeline**
+The proposal: re-run the **same two-stage `structured_extraction` flow pipeline**
 (`ci_reasoning` → `ci_extraction`), with the **same fiction prompts** and the
 **same chunks**, substituting each fine-tuned checkpoint for Gemma-4-31B-it as
 the extractor. Each arm then emits its own `ci_appropriateness` and
@@ -123,7 +123,7 @@ Three properties of the existing code make this a config change, not a build:
 
 1. **`ci_extraction` uses guided decoding** against
    `CIExtractionResult.model_json_schema()`
-   (`dagspaces/historical_norms/stages/ci_extraction.py:126-129`). Every arm is
+   (`dagspaces/structured_extraction/stages/ci_extraction.py:126-129`). Every arm is
    *constrained* to emit the same schema, so there is no parse-rate confound and
    `ci_appropriateness` / `ci_norms_invoked` are guaranteed present. A weaker
    model cannot degrade into unparseable output and silently drop rows.
@@ -315,7 +315,7 @@ Additive only — no edits to the m-series or keeper surfaces.
 
 ### 5.1 New pipeline config
 
-`dagspaces/historical_norms/conf/pipeline/COLM_flows_fiction_policy.yaml` —
+`dagspaces/structured_extraction/conf/pipeline/COLM_flows_fiction_policy.yaml` —
 a copy of `COLM_flows_fiction_prefetched_gemma4.yaml` with the Gemma-shaped
 engine overrides replaced:
 
@@ -332,7 +332,7 @@ engine overrides replaced:
 - Keep `prompt_ci_reasoning: ${prompt_ci_reasoning_fiction}` and
   `prompt_ci_extraction: ${prompt_ci_extraction_fiction}` byte-identical to the
   teacher run. Confirm the `PROMPT PROVENANCE: ci_reasoning_fiction` banner and
-  `prompt_name` column, per `tests/historical_norms/test_prompt_wiring.py`.
+  `prompt_name` column, per `tests/structured_extraction/test_prompt_wiring.py`.
 
 **Open risk:** `data_parallel_size > 1` combined with `enable_lora` and
 `enforce_eager` is an untested combination in this stack. Smoke it at
@@ -349,7 +349,7 @@ multirun over the model group:
 FICTION_CHUNKS_PATH=/share/ju/matt/normative-simulacra/outputs/2026-03-20_historical_norms/\
 23-05-10/COLM_fetch_fiction/outputs/fetch/chunks.parquet \
 /share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/python \
-  -m dagspaces.historical_norms.cli --multirun \
+  -m dagspaces.structured_extraction.cli --multirun \
   pipeline=COLM_flows_fiction_policy \
   model=qwen3.5-9b/instruct,qwen3.5-9b/sft-canonical,\
 qwen3.5-9b/m2-full-ckpt450,qwen3.5-9b/k3-verdict \
@@ -390,7 +390,7 @@ sample.
 
 ### 5.5 Tests
 
-New `tests/historical_norms/test_policy_flow_extraction.py` plus additions:
+New `tests/structured_extraction/test_policy_flow_extraction.py` plus additions:
 
 - the policy pipeline's prompt selections are byte-identical to the gemma4
   pipeline's (extends the existing prompt-wiring guard);
@@ -418,7 +418,7 @@ Status as of 2026-08-05.
   (teacher) inputs after the generalization: 16,200 flows, 15,493 dual-labelled,
   all six §17 guard stats inside tolerance (κ 0.0527 vs 0.0532, agreement 0.7059
   vs 0.7057, margin median 0.0136). The refactor did not move the teacher number.
-- **P3 — `import dagspaces.historical_norms.cli` was broken at HEAD. ✅ FIXED.**
+- **P3 — `import dagspaces.structured_extraction.cli` was broken at HEAD. ✅ FIXED.**
   See §6.1 — this blocked the entire dagspace, not just this experiment.
 - **P4 — confirm `sft-canonical`'s exact chunk coverage** of fiction-10
   (positives + contentless-v6 negatives). §3.1 assumes all 2,993; if the
@@ -458,12 +458,12 @@ Status as of 2026-08-05.
 
 ### 6.1 A pre-existing break found en route
 
-`dagspaces/historical_norms/runners/fetch_gutenberg.py` imported
+`dagspaces/structured_extraction/runners/fetch_gutenberg.py` imported
 `_collect_outputs` / `_save_stage_outputs` from `..orchestrator`, but those
 helpers had moved to `dagspaces.common.orchestrator` and the local re-export was
-dropped. Because `historical_norms/orchestrator.py` builds `_STAGE_REGISTRY` at
+dropped. Because `structured_extraction/orchestrator.py` builds `_STAGE_REGISTRY` at
 **module scope** (line 80), the failed import took down `import
-dagspaces.historical_norms.cli` entirely — so *every* historical_norms pipeline
+dagspaces.structured_extraction.cli` entirely — so *every* structured_extraction pipeline
 was unrunnable at HEAD, not just this one. It surfaced as a misleading
 "circular import" message, because Python guesses that cause when a name is
 missing from a partially-initialized module.
@@ -474,7 +474,7 @@ importing from `dagspaces.common.orchestrator`, matching what the
 `grpo_training` runners already do. `grpo_training`, `privacylens`, and
 `goldcoin_hipaa` were unaffected.
 
-Worth knowing because it means **no historical_norms extraction has run since
+Worth knowing because it means **no structured_extraction extraction has run since
 that refactor landed**, and anything that would have caught it (a CLI smoke
 test) is missing from the suite.
 
@@ -546,11 +546,11 @@ arms is ~6h — one night.
 
 | artifact | state |
 |---|---|
-| `dagspaces/historical_norms/conf/pipeline/COLM_flows_fiction_policy.yaml` | new — prompt-identical to the teacher pipeline, engine re-shaped for a 9B + LoRA |
+| `dagspaces/structured_extraction/conf/pipeline/COLM_flows_fiction_policy.yaml` | new — prompt-identical to the teacher pipeline, engine re-shaped for a 9B + LoRA |
 | `scripts/run_policy_flow_extraction.sh` | new — serial 4-arm sweep, `SMOKE=1` mode |
 | `scripts/build_grounding_disagreement.py` | generalized: `--arm` / `--flows` / `--universe`; guard auto-disarms off-default and records why; teacher path regression-verified |
-| `tests/historical_norms/test_policy_flow_extraction.py` | new — prompt parity, generation budget, 24576 override, LoRA survival, base-arm-has-no-adapter, and the 503-chunk contamination bookkeeping |
-| `dagspaces/historical_norms/runners/fetch_gutenberg.py` | fixed (§6.1) |
+| `tests/structured_extraction/test_policy_flow_extraction.py` | new — prompt parity, generation budget, 24576 override, LoRA survival, base-arm-has-no-adapter, and the 503-chunk contamination bookkeeping |
+| `dagspaces/structured_extraction/runners/fetch_gutenberg.py` | fixed (§6.1) |
 
 Still to write, after the flows land: `scripts/analyze_norms_invoked.py` (§4.2)
 and `notebooks/colm-camera-ready/distilled_grounding.py` (§5.4).

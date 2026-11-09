@@ -24,7 +24,7 @@ IDENTITY = {
     "confaide":             ("confaide",                    "CONFAIDE",            ""),
     "goldcoin_hipaa":       ("goldcoin-hipaa",              "GoldCoin-HIPAA",      ""),
     "grpo_training":        ("grpo-ci-training",            "grpo_training",       "GRPO_TRAINING"),
-    "historical_norms":     ("historical-norms-extraction", "historical_norms",    "HISTORICAL_NORMS"),
+    "structured_extraction":     ("structured-extraction", "structured_extraction",    "STRUCTURED_EXTRACTION"),
     "mmlu":                 ("mmlu",                        "MMLU",                ""),
     "privacylens":          ("privacylens-eval",            "privacylens",         ""),
     "sae_ontology":         ("sae-ontology",                "SAE-Ontology",        ""),
@@ -39,7 +39,7 @@ FULL_COLUMN_STAGES = {
     "confaide":             {"llm_inference"},
     "goldcoin_hipaa":       {"llm_inference"},
     "grpo_training":        {"sft_data_prep", "reward_prep"},
-    "historical_norms":     {"norm_reasoning", "norm_extraction",
+    "structured_extraction":     {"norm_reasoning", "norm_extraction",
                              "norm_role_abstraction", "ci_reasoning",
                              "ci_extraction", "fetch_gutenberg"},
     "mmlu":                 {"llm_inference"},
@@ -58,7 +58,7 @@ FULL_COLUMN_STAGES = {
 # The three dagspaces that also pin key prefixes and internal columns.
 EXTRA_INTERNAL_COLUMNS = {
     "grpo_training":    {"messages", "norm_universe_json"},
-    "historical_norms": {"reasoning_data", "ci_flows_raw"},
+    "structured_extraction": {"reasoning_data", "ci_flows_raw"},
     "privacylens":      {"seed", "vignette", "trajectory", "S", "V", "T"},
 }
 

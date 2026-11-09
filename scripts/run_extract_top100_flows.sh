@@ -2,7 +2,7 @@
 # Job 1 of the top100-flows GRPO plan: CI-flow REASONING over the top100
 # fiction chunk cache (stage 1 only — the only artifact the GRPO run blocks on).
 #
-# Produces: multirun/<date>_historical_norms/<time>/0/COLM_flows_reasoning_qwen36/
+# Produces: multirun/<date>_structured_extraction/<time>/0/COLM_flows_reasoning_qwen36/
 #             outputs/ci_reasoning/reasoning.parquet
 #   schema: gutenberg_id / chunk_id / article_text / ... /
 #           has_information_exchange / ci_flow_count / ci_reasoning_text
@@ -33,7 +33,7 @@ fi
 export FICTION_CHUNKS_PATH
 echo "[top100-flows] chunks: $FICTION_CHUNKS_PATH"
 
-python -m dagspaces.historical_norms.cli \
+python -m dagspaces.structured_extraction.cli \
   pipeline=COLM_flows_reasoning_prefetched_qwen36 \
   model=qwen3.6-27b/instruct \
   experiment.name=top100_flows_reasoning

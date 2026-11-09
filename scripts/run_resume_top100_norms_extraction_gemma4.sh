@@ -71,7 +71,7 @@ echo "[top100_norms_ext]       (name_detection.AMBIGUOUS_NAMES, 2026-07-13), so"
 echo "[top100_norms_ext]       norm_quality_passed is trustworthy here where"
 echo "[top100_norms_ext]       fiction10's was ~85% modal-verb false positives."
 
-python -m dagspaces.historical_norms.cli \
+python -m dagspaces.structured_extraction.cli \
   pipeline=COLM_norms_extraction_from_reasoning_gemma4 \
   model=gemma-4-31b/instruct \
   experiment.name=top100_norms_extraction_gemma4

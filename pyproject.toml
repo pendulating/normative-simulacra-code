@@ -389,13 +389,13 @@ select = ["BLE001", "S110"]
 "dagspaces/eval_all/server.py" = ["BLE001", "S110"]
 
 # norm extraction — result paths reviewed 2026-08-12 — 7 files, 30 violations
-"dagspaces/historical_norms/config_schema.py" = ["BLE001"]
-"dagspaces/historical_norms/name_detection.py" = ["BLE001"]
-"dagspaces/historical_norms/orchestrator.py" = ["BLE001", "S110"]
-"dagspaces/historical_norms/schema_builders.py" = ["BLE001"]
-"dagspaces/historical_norms/stages/_utils.py" = ["BLE001", "S110"]
-"dagspaces/historical_norms/stages/fetch_gutenberg.py" = ["BLE001"]
-"dagspaces/historical_norms/stages/norm_extraction.py" = ["BLE001", "S110"]
+"dagspaces/structured_extraction/config_schema.py" = ["BLE001"]
+"dagspaces/structured_extraction/name_detection.py" = ["BLE001"]
+"dagspaces/structured_extraction/orchestrator.py" = ["BLE001", "S110"]
+"dagspaces/structured_extraction/schema_builders.py" = ["BLE001"]
+"dagspaces/structured_extraction/stages/_utils.py" = ["BLE001", "S110"]
+"dagspaces/structured_extraction/stages/fetch_gutenberg.py" = ["BLE001"]
+"dagspaces/structured_extraction/stages/norm_extraction.py" = ["BLE001", "S110"]
 
 # PrivacyLens — result paths reviewed 2026-08-12 — 6 files, 12 violations
 "dagspaces/privacylens/config_schema.py" = ["BLE001"]

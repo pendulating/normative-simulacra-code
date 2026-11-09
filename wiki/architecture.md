@@ -24,7 +24,7 @@ The orchestrator loads a pipeline YAML → topologically sorts nodes → resolve
 
 | Dagspace | Role |
 |---|---|
-| `historical_norms` | Extract CI tuples + Raz norms from fiction → normative simulacra |
+| `structured_extraction` | Extract CI tuples + Raz norms from fiction → normative simulacra |
 | `grpo_training` | SFT + GRPO with composite reward (includes norm-universe build) |
 | `goldcoin_hipaa` | Healthcare CI benchmark (HIPAA court cases) |
 | `privacylens` | Agent action / QA leakage benchmark |

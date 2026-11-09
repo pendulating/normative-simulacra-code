@@ -13,7 +13,7 @@ Algorithm
 3. **Optional repair** — when *repair* is ``True`` and ``json_repair`` is
    installed, a failed parse is retried through
    ``repair_json(…, return_objects=True)``.  Previously only available in
-   the ``historical_norms`` variant.
+   the ``structured_extraction`` variant.
 
 Return convention
 -----------------

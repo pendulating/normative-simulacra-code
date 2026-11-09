@@ -26,7 +26,7 @@ benchmark dagspace CANNOT use it. It loads through
   ``df.sample(random_state=777)``. A benchmark samples one time, in its load
   stage, so a second application would reshuffle the rows mid-pipeline.
 
-``historical_norms`` is the only current user because novel chunks carry
+``structured_extraction`` is the only current user because novel chunks carry
 ``chunk_text``. The two runner families therefore stay separate: this module
 reads with a plain ``pd.read_parquet`` and never re-samples.
 

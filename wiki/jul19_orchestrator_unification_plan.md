@@ -3,7 +3,7 @@
 **Date:** 2026-07-19 · **Addresses:** `jul19_refactoring.md` Finding 1 (and, as a
 by-product, Finding 2 and Finding 10) · **Status:** ✅ **Phase 1 COMPLETE
 (2026-07-19)** — all nine eval dagspaces migrated · **Phase 2 DECLINED
-(2026-07-19)** — `historical_norms` + `grpo_training` deliberately left as-is
+(2026-07-19)** — `structured_extraction` + `grpo_training` deliberately left as-is
 
 > **Completion note.** Nine eval dagspaces (the seven named below **plus**
 > `vlm_geoprivacy_aug` and `ci_heuristic`, which the survey missed) now run on
@@ -32,7 +32,7 @@ which the original survey missed):
 `goldcoin_hipaa`, `vlm_geoprivacy_bench`, `vlm_geoprivacy_aug`, `privacylens`,
 `confaide`, `cirl_vignettes`, `mmlu`, `simpleqa_verified`, `ci_heuristic`.
 
-**Declined (Phase 2): `historical_norms` and `grpo_training`.** Decision
+**Declined (Phase 2): `structured_extraction` and `grpo_training`.** Decision
 2026-07-19 (Matt): these two are *different in purpose* — norm extraction from
 fiction vs. policy training — and consolidating them does not make sense.
 Technical investigation confirmed it: they are **not** copies of the eval loop
@@ -278,7 +278,7 @@ diff the post-refactor baseline against the golden files from step 1.
 | privacylens perturb-culture `wandb_dagspace` or `privacylens_eval` subdir regresses | Migrate privacylens last; add a focused test for `_perturb_qualified_dagspace` and assert `output_subdir` independently of `dagspace_name`. |
 | W&B run-id collision change alters resume behavior | `wandb_dagspace` callable reproduces today's exact `pipeline_run_id` argument; parity check compares W&B run configs. |
 | Hidden per-dagspace divergence we didn't diff | The byte-identical baseline diff (§6 step 1/3) catches anything the inventory missed. |
-| grpo/historical_norms look tempting to fold in | **Declined (2026-07-19).** They are a distinct "training loop" shape, different in purpose, with divergent result-wait algorithms; consolidating risks the frozen training pipeline for a 2-file payoff. Left as-is by design. |
+| grpo/structured_extraction look tempting to fold in | **Declined (2026-07-19).** They are a distinct "training loop" shape, different in purpose, with divergent result-wait algorithms; consolidating risks the frozen training pipeline for a 2-file payoff. Left as-is by design. |
 
 ---
 
@@ -288,7 +288,7 @@ diff the post-refactor baseline against the golden files from step 1.
 - **Finding 10** is done as part of this (the new test file).
 - **Finding 3** (`DataFrameStage` runner base) becomes safe to attempt *after*
   this lands, because the runner↔orchestrator contract is now stable and single.
-- **Phase 2 — DECLINED (2026-07-19):** `historical_norms` and `grpo_training`
+- **Phase 2 — DECLINED (2026-07-19):** `structured_extraction` and `grpo_training`
   are deliberately *not* migrated. They differ in purpose (norm extraction vs.
   policy training) and in orchestration shape (WANDB_GROUP propagation,
   per-stage GPU sanitization, bespoke table logging, and NFS result-wait

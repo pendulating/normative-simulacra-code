@@ -12,7 +12,7 @@ mem_gb: 128
 partition: ${oc.env:SLURM_PARTITION,pierson}
 array_parallelism: 1
 gpus_per_node: 2
-name: historical_norms
+name: structured_extraction
 additional_parameters:
   gres: gpu:2
 setup:

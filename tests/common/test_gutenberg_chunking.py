@@ -11,7 +11,7 @@ tests.
 import pytest
 
 from dagspaces.common.gutenberg.chunking import chunk_text as common_chunk_text
-from dagspaces.historical_norms.stages.fetch_gutenberg import (
+from dagspaces.structured_extraction.stages.fetch_gutenberg import (
     chunk_text as legacy_chunk_text,
 )
 
@@ -22,7 +22,7 @@ OVERLAP = 1000
 @pytest.mark.parametrize(
     "chunk_text",
     [common_chunk_text, legacy_chunk_text],
-    ids=["common_gutenberg", "historical_norms_stage"],
+    ids=["common_gutenberg", "structured_extraction_stage"],
 )
 class TestChunkSizeInvariant:
     def test_overlap_seed_plus_paragraph_respects_budget(self, chunk_text):

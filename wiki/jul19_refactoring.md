@@ -22,7 +22,7 @@ Effort: S (<1 day) · M (1–3 days) · L (>3 days)
 | --- | --------- | ---------- | -------- |
 | 1 | 9 eval dagspaces each re-implemented the same run loop (~95% copy-paste; ~3000 duplicated lines) — **DONE 2026-07-19**, see plan | ✅ | M |
 | 2 | The SLURM/NFS result-waiting block (~120 lines) duplicated verbatim across the eval orchestrators — **DONE 2026-07-19** (folded into Finding 1 as `await_slurm_result`) | ✅ | S |
-| 3 | Runner boilerplate: every runner is "read parquet → call fn → write parquet → StageResult" — **DONE 2026-07-19** (`DataFrameStageRunner` base; 7 historical_norms runners migrated, -251 lines) | ✅ | M |
+| 3 | Runner boilerplate: every runner is "read parquet → call fn → write parquet → StageResult" — **DONE 2026-07-19** (`DataFrameStageRunner` base; 7 structured_extraction runners migrated, -251 lines) | ✅ | M |
 | 4 | Deprecated dagspaces (`.uair`, `.rule_tuples`) still in tree, ~12k lines — **DONE 2026-07-19** (deleted ~19.7k lines; `PatternModuloFilter` relocated to `common/logging_filters.py`) | ✅ | S |
 | 5 | Pervasive bare `except Exception: pass` swallows errors silently — **PARTIAL 2026-07-19** (orchestrator.py: 21→6 bare passes; ruff BLE001/S110 added; remaining audit in vllm_inference.py + eval dagspaces deferred) | 🟡 | M |
 | 6 | `CompositeRewardFunction`: nested, not composed — tracked via `grpo_redesign/`, keeper frozen | 🟡 | L |
@@ -48,7 +48,7 @@ Effort: S (<1 day) · M (1–3 days) · L (>3 days)
 >
 > **Plan:** [jul19_orchestrator_unification_plan.md](jul19_orchestrator_unification_plan.md).
 >
-> **Phase 2 declined (2026-07-19):** `historical_norms` and `grpo_training`
+> **Phase 2 declined (2026-07-19):** `structured_extraction` and `grpo_training`
 > are deliberately *not* consolidated. They differ in purpose (norm extraction
 > vs. policy training) and are a distinct "training loop" shape — WANDB_GROUP
 > propagation, per-stage GPU sanitization, bespoke table logging, and NFS
@@ -59,7 +59,7 @@ Effort: S (<1 day) · M (1–3 days) · L (>3 days)
 
 **Evidence.** Nine dagspaces ship their own `orchestrator.py` with a `run_experiment`
 loop. Seven of them (the eval benchmarks) are 441–501 lines explicitly
-documented as copies of one another; `historical_norms` and `grpo_training`
+documented as copies of one another; `structured_extraction` and `grpo_training`
 carry their own near-identical copies of the same loop (with thin
 `_CONF_DIR`-binding wrappers):
 
@@ -85,7 +85,7 @@ differences reduce to three things:
 
 Everything else — `run_experiment()`, `_serialize_context_data()`,
 `execute_stage_job()`, `_get_wandb_logger()`, `_resolve_hydra_output_dir()` —
-is byte-identical or trivially renamed. `historical_norms/orchestrator.py`
+is byte-identical or trivially renamed. `structured_extraction/orchestrator.py`
 even re-wraps the shared `_inject_prompt_from_file` / `_load_launcher_config`
 just to bind `_CONF_DIR` — exactly the parameter a hooks dataclass should carry.
 
@@ -130,11 +130,11 @@ makes the eval harnesses provably identical.
 > (`dagspaces/common/orchestrator.py`), called once by the generic
 > `run_experiment`. All nine eval dagspaces now use it; none retain a local
 > copy (`grep result_pickle dagspaces/*/orchestrator.py` → only `common`,
-> `grpo_training`, `historical_norms`). Covered by
+> `grpo_training`, `structured_extraction`). Covered by
 > `tests/common/test_run_experiment.py::TestAwaitSlurmResult` (happy path,
 > tuple unpack ok/error, pickle recovery, squeue fallback, all-fail re-raise).
 >
-> **Remaining (out of scope):** `grpo_training` and `historical_norms` each
+> **Remaining (out of scope):** `grpo_training` and `structured_extraction` each
 > still carry their *own* result-wait block, but those are **different
 > algorithms** — not verbatim copies of the eval block nor of each other — in
 > the two dagspace whose consolidation was declined (Phase 2). So the
@@ -365,13 +365,13 @@ divergent implementations** in the active tree:
 | --- | --- |
 | `common/stage_utils.py:extract_last_json` | regex `findall(r"\{[\s\S]*\}")`, try each **from the last backwards** |
 | `grpo_training/stages/rewards.py:_parse_completion` | `re.search(r"\{[\s\S]*\}")` — **first / greedy** match, then schema-normalise |
-| `historical_norms/stages/_utils.py:extract_json` | **outermost** `{`…`}` via `find`/`rfind`, + `json_repair` fallback |
+| `structured_extraction/stages/_utils.py:extract_json` | **outermost** `{`…`}` via `find`/`rfind`, + `json_repair` fallback |
 
 Plus narrower cousins: `privacylens/prompts.py:_parse_json_like_payload`,
 `privacylens/stages/parse_responses.py:_extract_yes_no_json`,
 `goldcoin_hipaa/stages/parse_responses.py:_try_json_classification`,
 `mmlu/stages/parse_responses.py:_try_json_answer`,
-`historical_norms/stages/ci_extraction.py:_parse_reasoning_json`, and
+`structured_extraction/stages/ci_extraction.py:_parse_reasoning_json`, and
 `toolemu/utils/tool.py:get_first_json_object_str`.
 
 **Why it matters.** "Last", "first/greedy", and "outermost" return *different
@@ -383,7 +383,7 @@ the Jane Street style forbids once the right abstraction is known.
 
 **Proposed fix.** Consolidate on one canonical, well-tested extractor in
 `common/stage_utils.py` (keep the `json_repair` fallback from the
-historical_norms version; make last-vs-first a named parameter). Have
+structured_extraction version; make last-vs-first a named parameter). Have
 `_parse_completion` and the per-benchmark parsers *delegate* to it for the
 extraction step and keep only their schema-specific normalisation. Add a
 property test pinning behavior on adversarial inputs (echoed schema, multiple
@@ -475,7 +475,7 @@ Ordered by leverage (lines deleted / correctness risk per unit effort):
    **Remaining:** extract `gpu_env.py`, `engine.py`, `server_client.py`, `dp_worker.py`,
    `transformers_fb.py` per the original proposal.
 6. ~~**Finding 3: declarative `DataFrameStage` base**~~ ✅ **DONE (2026-07-19).**
-   `DataFrameStageRunner` in `common/runners/base.py`; 7 historical_norms runners
+   `DataFrameStageRunner` in `common/runners/base.py`; 7 structured_extraction runners
    migrated (469→218 lines, -53%). Eval dagspace multi-runner files left explicit.
 7. ~~**Finding 9: root cleanup**~~ ✅ **DONE (2026-07-19).**
    `.bench/`, `.debug/`, `.viz/` gitignored; reference papers moved to `papers/references/`;

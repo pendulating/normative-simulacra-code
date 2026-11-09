@@ -15,11 +15,11 @@ Quick-reference cheat sheet. Full matrix in `EXPERIMENTS.md`.
 
 ```bash
 # Fetch + chunk novels
-python -m dagspaces.historical_norms.cli -m pipeline=COLM_fetch_fiction
+python -m dagspaces.structured_extraction.cli -m pipeline=COLM_fetch_fiction
 # → set FICTION_CHUNKS_PATH in server.env
 
 # Extract norms (Raz + role abstraction)
-python -m dagspaces.historical_norms.cli -m pipeline=COLM_norms_fiction_prefetched
+python -m dagspaces.structured_extraction.cli -m pipeline=COLM_norms_fiction_prefetched
 # → set ABSTRACTED_NORMS_PATH, CI_REASONING_PATH, CI_EXTRACTION_PATH
 ```
 

@@ -1,6 +1,6 @@
 """Boilerplate stripping + paragraph-aware chunking.
 
-Lifted from ``dagspaces/historical_norms/stages/fetch_gutenberg.py`` so the
+Lifted from ``dagspaces/structured_extraction/stages/fetch_gutenberg.py`` so the
 Gutenberg cache and the legacy fetch stage can share one implementation.
 """
 

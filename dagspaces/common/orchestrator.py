@@ -1,6 +1,6 @@
 """Shared orchestrator utilities for all dagspace pipelines.
 
-Functions and classes extracted from uair, historical_norms, and
+Functions and classes extracted from uair, structured_extraction, and
 privacylens orchestrators. Each orchestrator imports from
 this module and re-exports the symbols for backward-compatibility with
 runner files that do ``from ..orchestrator import X``.
@@ -964,10 +964,10 @@ def sanitize_cuda_visible_devices(
         ``"stage_start"`` or ``"node:my_stage"``.
     env_prefix:
         Prefix for the sanitisation book-keeping env vars
-        (e.g. ``"UAIR"`` or ``"HISTORICAL_NORMS"``).
+        (e.g. ``"UAIR"`` or ``"STRUCTURED_EXTRACTION"``).
     cfg:
         Optional Hydra config.  When provided, ``model.engine_kwargs.tensor_parallel_size``
-        is clamped to the number of valid GPUs via OmegaConf (historical_norms behaviour).
+        is clamped to the number of valid GPUs via OmegaConf (structured_extraction behaviour).
         When ``None``, only the env-var-based adjustment is applied.
     """
     skip_env = f"{env_prefix}_SKIP_GPU_SANITIZE"
@@ -1037,7 +1037,7 @@ def sanitize_cuda_visible_devices(
     # Clamp tensor-parallel env var
     _adjust_tensor_parallel_env(len(valid), env_prefix=env_prefix)
 
-    # Clamp tensor-parallel in cfg when provided (historical_norms style)
+    # Clamp tensor-parallel in cfg when provided (structured_extraction style)
     if cfg is not None:
         try:
             current_tp = OmegaConf.select(

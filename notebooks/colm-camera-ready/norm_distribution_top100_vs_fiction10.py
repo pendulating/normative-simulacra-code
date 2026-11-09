@@ -66,7 +66,7 @@ def _(mo):
       fiction extraction — fiction10 *and* top100, norms *and* flows — ran the
       **prescriptive** prompts because the fiction prompt overrides were dead
       Hydra code (defaults-ordering, since 2026-03-09). Fixed 2026-07-12
-      (guarded by `tests/historical_norms/test_prompt_wiring.py`; stages now
+      (guarded by `tests/structured_extraction/test_prompt_wiring.py`; stages now
       stamp `prompt_name` into output parquets). Both artifacts above
       **post-date the fix**: every row carries
       `prompt_name = "norm_extraction_fiction"`, and their `.hydra/config.yaml`
@@ -89,7 +89,7 @@ def _(mo):
       `norm_quality_passed`). Consequences: (1) the comparison is
       like-for-like; (2) `norm_quality_passed` here is the **extraction-stage**
       name-leakage gate (blocklist + titled-name regex + spaCy PERSON NER over
-      the norm fields, `dagspaces/historical_norms/stages/norm_extraction.py`),
+      the norm fields, `dagspaces/structured_extraction/stages/norm_extraction.py`),
       *before* any role abstraction — do not compare its level against the
       post-abstraction pass rates quoted in the 2026-06 notebook. A
       role-abstraction-stage comparison is **blocked** until those runs finish.

@@ -61,7 +61,7 @@ def ensure_local_tmpdir(dagspace_name: str) -> None:
 
     Args:
         dagspace_name: Sub-directory name placed under the local base
-                       (e.g. "historical_norms", "privacylens").
+                       (e.g. "structured_extraction", "privacylens").
     """
     current_tmp = os.environ.get("TMPDIR", "")
     if not current_tmp or current_tmp.startswith("/share"):
@@ -155,7 +155,7 @@ class WandbConfig:
         table_sample_seed: Random seed for table row sampling.
         default_experiment_name: Fallback for cfg.experiment.name in run names.
         env_var_prefix: Prefix for dagspace-specific sanitizer env vars
-                        (e.g. "UAIR", "HISTORICAL_NORMS").  Empty string means
+                        (e.g. "UAIR", "STRUCTURED_EXTRACTION").  Empty string means
                         no sanitizer vars are read.
         full_column_stages: Stage names for which all DataFrame columns are
                             logged (not just the first 12).

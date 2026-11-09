@@ -4,11 +4,11 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 
 ---
 
-## `historical_norms` — Norm extraction from fiction
+## `structured_extraction` — Norm extraction from fiction
 
 **Purpose**: Extract CI information flow tuples + Raz norms from 10 Gutenberg novels.
 
-**Entrypoint**: `python -m dagspaces.historical_norms.cli`
+**Entrypoint**: `python -m dagspaces.structured_extraction.cli`
 
 **Primary pipelines**:
 | Pipeline | Purpose |
@@ -62,7 +62,7 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 **Purpose**: Fit SAELens sparse autoencoders to Gemma-4 and test whether SAE
 width controls the ontology level a feature encodes — contexts at low width,
 individual norms at high width. Not a benchmark: it reads the
-`historical_norms` extractions as a *measured* ontology to score features
+`structured_extraction` extractions as a *measured* ontology to score features
 against. Design and status: [sae_ontology/README.md](sae_ontology/README.md).
 
 **Entrypoint**: `python -m dagspaces.sae_ontology.cli pipeline=phase_b model=gemma-4-12b/instruct`

@@ -50,9 +50,9 @@ This distinction is verifiable and becomes a reward signal during GRPO.
 
 ## Schemas
 
-- `dagspaces/historical_norms/schema.py` — base schemas
-- `dagspaces/historical_norms/ci_schema.py` — CI IFT schema
-- `dagspaces/historical_norms/schema_builders.py` — per-stage guided-decoding schema builders
+- `dagspaces/structured_extraction/schema.py` — base schemas
+- `dagspaces/structured_extraction/ci_schema.py` — CI IFT schema
+- `dagspaces/structured_extraction/schema_builders.py` — per-stage guided-decoding schema builders
 
 ## Normative universe
 

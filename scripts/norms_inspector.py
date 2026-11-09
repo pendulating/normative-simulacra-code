@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Norms Inspector — static HTML browser for extracted norms and CI flows.
 
-Reads the parquet outputs from the historical_norms dagspace (abstracted_norms,
+Reads the parquet outputs from the structured_extraction dagspace (abstracted_norms,
 ci_flows) and generates a self-contained HTML file for interactive browsing.
 
 `--corpus` resolves the canonical Gemma-4 artifacts from
@@ -199,7 +199,7 @@ FLOWS_SCHEMA: list[tuple[str, list[tuple[str, str]]]] = [
         # role-abstraction rule the CI prompt never states — it measured name
         # *formatting* ("Mrs. Bennet" fails, "Elizabeth" passes) and flagged
         # 37.6% of fiction10 flows for doing what the prompt asked. See the NOTE
-        # in historical_norms/stages/ci_extraction.py. The 2026-07-12 parquets
+        # in structured_extraction/stages/ci_extraction.py. The 2026-07-12 parquets
         # predate the removal by a day, so the columns linger as stale residue;
         # rendering them would resurrect a signal the pipeline deliberately
         # killed.

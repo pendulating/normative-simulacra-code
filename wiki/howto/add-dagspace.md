@@ -116,4 +116,4 @@ python -m dagspaces.<name>.cli pipeline=default \
 
 ## Parallels
 
-All existing dagspaces share identical scaffolding. The fastest path is: **copy the closest existing dagspace and rename**. For eval work → copy `goldcoin_hipaa`. For training work → copy `grpo_training`. For extraction work → copy `historical_norms`.
+All existing dagspaces share identical scaffolding. The fastest path is: **copy the closest existing dagspace and rename**. For eval work → copy `goldcoin_hipaa`. For training work → copy `grpo_training`. For extraction work → copy `structured_extraction`.

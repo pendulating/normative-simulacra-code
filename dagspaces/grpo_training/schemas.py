@@ -1,6 +1,6 @@
 """Pydantic schemas for GRPO reward validation.
 
-These schemas mirror the CI extraction schemas from historical_norms/ci_schema.py
+These schemas mirror the CI extraction schemas from structured_extraction/ci_schema.py
 and are used by the reward functions to validate GRPO completions.
 """
 
@@ -11,7 +11,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 # ---------------------------------------------------------------------------
-# CI information flow schemas (matches historical_norms/ci_schema.py)
+# CI information flow schemas (matches structured_extraction/ci_schema.py)
 # ---------------------------------------------------------------------------
 
 class CIReasoningEntry(BaseModel):

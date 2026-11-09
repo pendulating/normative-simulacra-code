@@ -45,7 +45,7 @@ Schema: `gutenberg_id, chunk_id, article_text, chunk_size, book_title, book_auth
 
 Two integrated DAGs plus one standalone — all consume `$FICTION_CHUNKS_PATH`.
 The model **must be passed on the CLI** as `model=qwen3.6-27b/instruct`
-(Hydra defaults order in `historical_norms/conf/config.yaml` loads
+(Hydra defaults order in `structured_extraction/conf/config.yaml` loads
 `pipeline` before `model`, so the pipeline yamls can't pin the model).
 
 | Pipeline | Stages | Per-stage launcher | Output dir |
@@ -105,13 +105,13 @@ assert len(df) == 15875 and df['gutenberg_id'].nunique() == 100, 'corpus mismatc
 #    NOTE: local smoke test still loads the full model — needs 4 GPUs
 #    accessible on the login/dev box. If you only have CPU/1-GPU dev access,
 #    skip the smoke test and submit a small SLURM job with sample_n=20 instead.
-python -m dagspaces.historical_norms.cli \
+python -m dagspaces.structured_extraction.cli \
   pipeline=COLM_norms_fiction_prefetched_qwen36 \
   model=qwen3.6-27b/instruct \
   runtime.debug=true runtime.sample_n=20 \
   hydra/launcher=null
 
-python -m dagspaces.historical_norms.cli \
+python -m dagspaces.structured_extraction.cli \
   pipeline=COLM_flows_fiction_prefetched_qwen36 \
   model=qwen3.6-27b/instruct \
   runtime.debug=true runtime.sample_n=20 \
@@ -131,19 +131,19 @@ active, for a peak of 8 A6000s allocated.
 
 ```bash
 # Terminal 1 — norms (reasoning + extraction)
-python -m dagspaces.historical_norms.cli \
+python -m dagspaces.structured_extraction.cli \
   pipeline=COLM_norms_fiction_prefetched_qwen36 \
   model=qwen3.6-27b/instruct
 
 # Terminal 2 — flows (ci_reasoning + ci_extraction)
-python -m dagspaces.historical_norms.cli \
+python -m dagspaces.structured_extraction.cli \
   pipeline=COLM_flows_fiction_prefetched_qwen36 \
   model=qwen3.6-27b/instruct
 ```
 
 Each invocation submits its stages sequentially to SLURM via `slurm_monitor`.
 Outputs land in
-`/share/ju/matt/normative-simulacra/outputs/YYYY-MM-DD_historical_norms/HH-MM-SS/`.
+`/share/ju/matt/normative-simulacra/outputs/YYYY-MM-DD_structured_extraction/HH-MM-SS/`.
 
 After **norms** finishes extraction (look for
 `…/COLM_norms_fiction_qwen36/outputs/extraction/structured_norms.parquet`),
@@ -151,9 +151,9 @@ kick off role abstraction:
 
 ```bash
 # Terminal 3 — role abstraction on the extraction output
-export EXTRACTION_PARQUET=/share/ju/matt/normative-simulacra/outputs/<DATE>_historical_norms/<TIME>/COLM_norms_fiction_qwen36/outputs/extraction/structured_norms.parquet
+export EXTRACTION_PARQUET=/share/ju/matt/normative-simulacra/outputs/<DATE>_structured_extraction/<TIME>/COLM_norms_fiction_qwen36/outputs/extraction/structured_norms.parquet
 
-python -m dagspaces.historical_norms.cli \
+python -m dagspaces.structured_extraction.cli \
   pipeline=role_abstraction_standalone_qwen36 \
   model=qwen3.6-27b/instruct
 ```
@@ -194,18 +194,18 @@ throughput before committing to the projection.
 # SLURM queue for our jobs
 squeue -u $USER
 
-# Per-stage W&B runs (project: historical-norms-extraction)
+# Per-stage W&B runs (project: structured-extraction)
 # Each stage emits a child run tagged with wandb_suffix
 #   reasoning / extraction / role_abstraction / ci_reasoning / ci_extraction
 
 # Tail the live submitit log of an in-flight stage
-tail -f outputs/<DATE>_historical_norms/<TIME>/.slurm_jobs/<stage>/*.out
+tail -f outputs/<DATE>_structured_extraction/<TIME>/.slurm_jobs/<stage>/*.out
 ```
 
 ## Post-run verification
 
 ```bash
-RUN_DIR=outputs/<DATE>_historical_norms/<TIME>
+RUN_DIR=outputs/<DATE>_structured_extraction/<TIME>
 
 # 1. Pipeline manifests show every stage completed
 jq '.nodes | map({name: .name, status: .status})' \

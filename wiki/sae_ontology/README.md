@@ -94,7 +94,7 @@ Feature splitting is a known SAE effect (Bricken et al. 2023). Matryoshka SAEs
 is that nobody has a ground-truth hierarchy to score the features against. The
 scorer is an LLM, and the "levels" are a judgment call.
 
-This project **already holds a labelled hierarchy**. The `historical_norms`
+This project **already holds a labelled hierarchy**. The `structured_extraction`
 extractions give, per text chunk:
 
 | Source column | What it names |

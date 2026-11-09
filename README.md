@@ -46,7 +46,7 @@ Fiction novels (10 texts from Project Gutenberg)
     │
     ▼
 ┌──────────────────────┐
-│  Norm Extraction      │  historical_norms dagspace
+│  Norm Extraction      │  structured_extraction dagspace
 │  (Gemma-4-31B-it)    │  Chunk → Reason → Extract → Cluster → Normative Universe
 └──────────┬───────────┘
            │  normative simulacra (N̂_b per text)
@@ -89,7 +89,7 @@ dagspaces/
 │   ├── config_schema.py         # Pipeline/node dataclasses
 │   └── runners/base.py          # StageRunner protocol
 │
-├── historical_norms/            # Norm extraction from fiction
+├── structured_extraction/            # Norm extraction from fiction
 ├── grpo_training/               # SFT + GRPO fine-tuning
 │
 ├── goldcoin_hipaa/              # GoldCoin-HIPAA evaluation
@@ -156,7 +156,7 @@ See `EXPERIMENTS.md` (local only, not tracked in repo) for the full COLM executi
 
 ```bash
 # Extract norms from fiction novels
-python -m dagspaces.historical_norms.cli pipeline=COLM_norms_fiction
+python -m dagspaces.structured_extraction.cli pipeline=COLM_norms_fiction
 
 # Train (SFT → GRPO with online normative grounding)
 python -m dagspaces.grpo_training.cli pipeline=grpo_only_online_external model=qwen3.5-9b/base

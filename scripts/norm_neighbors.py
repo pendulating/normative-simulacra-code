@@ -2,7 +2,7 @@
 """Per-book nearest-norm retrieval for CI flows.
 
 Given a norms frame and a CI-flows frame (the parquet outputs of the
-`historical_norms` dagspace), embed both sides against the standing
+`structured_extraction` dagspace), embed both sides against the standing
 Qwen3-Embedding-8B vLLM server and return, for each flow, its top-K nearest
 norms **from the same source text**. Stratifying by book is not a nicety: the
 normative universe R-GROUND retrieves against is per-source, so a cross-book
