@@ -140,9 +140,11 @@ def level_messages(item: dict) -> list[dict[str, str]]:
 
 
 def parse(raw: str, key: str, default):
+    # Malformed JSON (JSONDecodeError is a ValueError), a missing key, or a
+    # non-object payload / None reply (TypeError) all mean "judge gave no answer".
     try:
         return json.loads(raw)[key]
-    except Exception:
+    except (ValueError, KeyError, TypeError):
         return default
 
 
