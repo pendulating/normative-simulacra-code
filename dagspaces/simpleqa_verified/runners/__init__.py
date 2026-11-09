@@ -1,3 +1,8 @@
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from dagspaces.common.runners.base import StageRunner
+
 _STAGE_REGISTRY: dict[str, "StageRunner"] | None = None
 
 
