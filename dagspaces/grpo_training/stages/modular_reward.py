@@ -27,8 +27,8 @@ contracts and never reimplements them:
 The listwise judge auxiliaries (``R-GROUND`` / ``R-CONTRAST``) are supplied to
 :class:`ModularReward` as *injected callables* so the reward core stays
 judge-free and unit-testable; the production adapters in
-:func:`make_modular_reward_from_cfg` reuse the keeper's ``OnlineRGround`` client
-without editing it.
+:func:`make_modular_reward_from_cfg` are built by :mod:`aux_scorers` on the
+shared ``JudgeClient.judge_ranking_batch`` transport.
 """
 
 from __future__ import annotations
@@ -126,9 +126,9 @@ _AUX_NAMES: tuple[str, ...] = ("ground", "contrast")
 def is_modular_composition(composition: Any) -> bool:
     """Whether a ``reward_composition`` value selects the modular stack.
 
-    The keeper's ``directional`` (and legacy ``additive`` / ``gated``) values
-    return ``False`` and must keep selecting the frozen ``CompositeRewardFunction``
-    path — the config-dispatch invariant asserted by the keeper guard tests.
+    Every other value (the removed v9 ``directional`` / ``additive`` /
+    ``gated`` compositions) returns ``False``, and ``run_grpo_training_stage``
+    raises on it: the modular stack is the only reward path.
     """
     return str(composition).strip().lower() == _MODULAR
 
@@ -1233,10 +1233,9 @@ def make_modular_reward_from_cfg(
     probes}`` (m_series.yaml). The ``answerer`` node is still read, but only by
     :func:`aux_scorers._resolve_judge_url` as a base-URL fallback — the frozen
     answerer client itself was removed with the outcome core. The
-    ground/contrast auxiliaries, when active, are wired to the keeper's
-    ``OnlineRGround`` listwise judge through thin adapters
-    (:func:`_make_aux_scorers`) — importing that client, never editing it. Tests
-    inject mock scorers and bypass this factory.
+    ground/contrast auxiliaries, when active, are wired to the listwise judge
+    through thin adapters (:func:`_make_aux_scorers`). Tests inject mock scorers
+    and bypass this factory.
     """
     auxiliaries = list(grpo_cfg.get("reward_auxiliaries", []) or [])
     reward_core = bool(grpo_cfg.get("reward_core", True))
@@ -1326,8 +1325,8 @@ def build_modular_dataset(
 
     NOTE (item-7 execution surface): the stratified prescreen ranks *within
     strata by SFT-group reward variance*; that variance requires sampling the
-    merged policy under this exact reward (the keeper does this in
-    ``prompt_screening.prescreen_dataset``). Until that policy-sampling pass is
+    merged policy under this exact reward (the removed v-era
+    ``prompt_screening.prescreen_dataset`` did this). Until that policy-sampling pass is
     wired for the modular reward, rows carry a constant variance and the screen
     degenerates to mix-preserving allocation of ``target_n`` — the composition is
     still correct and reported; only the *within-stratum ranking* is inert.

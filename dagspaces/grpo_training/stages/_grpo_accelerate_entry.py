@@ -30,9 +30,6 @@ def main():
     parser.add_argument("--norm_universes_path", default="")
     parser.add_argument("--output_dir", required=True)
     parser.add_argument("--cfg_path", required=True)
-    parser.add_argument("--embeddings_dir", default="")
-    parser.add_argument("--reward_cache_path", default="")
-    parser.add_argument("--vignette_norm_universes_path", default="")
     args = parser.parse_args()
 
     with open(args.cfg_path) as f:
@@ -47,9 +44,6 @@ def main():
         norm_universes_path=args.norm_universes_path,
         output_dir=args.output_dir,
         cfg=cfg,
-        embeddings_dir=args.embeddings_dir,
-        reward_cache_path=args.reward_cache_path,
-        vignette_norm_universes_path=args.vignette_norm_universes_path,
     )
 
 

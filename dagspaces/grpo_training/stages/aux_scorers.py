@@ -18,7 +18,7 @@ Design (wiki/grpo_redesign/reward-ground.md, reward-contrast.md):
   ``w_r = 0.5``), exactly the v9 lineage's correct-universe pass. The rubric is
   **slimmed to grounding only** (norm awareness + flow governance); the
   appropriateness criterion is deleted — direction is scored verifiably by
-  R-OUTCOME, and keeping it here would double-count it.
+  the R-DIRECT core, and keeping it here would double-count it.
 
 * **R-CONTRAST** — score the completion's flows against ONE **wrong book's**
   universe (retrieval + absolute grounding, **no ranking**) and reward the
@@ -166,8 +166,8 @@ def _parse_flows(text: str) -> list[dict]:
 def _candidate_block(flows_by_completion: list[list[dict]]) -> tuple[str, list[str]]:
     """Build the judge's ``### Candidate {i}`` block + aligned per-candidate list.
 
-    Mirrors OnlineRGround's block construction so the keeper's judge/reranker
-    clients parse it unchanged. Candidate ``i`` is completion ``i`` (order
+    Same ``### Candidate {i}`` layout the v-era judge used, so
+    ``JudgeClient.judge_ranking_batch`` parses it unchanged. Candidate ``i`` is completion ``i`` (order
     preserved), which is the alignment ``_rankings_to_scores`` assumes.
     """
     candidate_texts: list[str] = []

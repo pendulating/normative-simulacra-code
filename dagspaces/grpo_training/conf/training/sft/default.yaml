@@ -96,9 +96,9 @@ negative_selection: all
 # information_type, transmission_principle) and top-level reasoning +
 # has_information_exchange are always emitted.
 #
-# WARNING (GRPO incompatibility): downstream rewards.py reads `context`,
-# `appropriateness`, `norms_invoked`, `is_new_flow`, and `confidence` from each
-# flow. SFT checkpoints trained with any flow_*=false are SFT-only artifacts;
+# WARNING (GRPO incompatibility): the m-series completion parser
+# (stages/parsing.py) reads `context`, `appropriateness`, `norms_invoked`,
+# `is_new_flow`, and `confidence` from each flow. SFT checkpoints trained with any flow_*=false are SFT-only artifacts;
 # running GRPO on them will silently degrade to default values for missing
 # fields (e.g. confidence=5, is_new_flow=False) and is unsupported.
 #

@@ -1,6 +1,6 @@
 """GRPO training stage: Group Relative Policy Optimization via TRL.
 
-Fine-tunes an SFT-adapted model using GRPO with composite reward signals.
+Fine-tunes an SFT-adapted model using GRPO with the m-series ModularReward.
 Uses TRL's GRPOTrainer with vLLM for generation.
 
 Two vLLM modes supported (configured via training.grpo.vllm_mode):
@@ -13,12 +13,11 @@ Two vLLM modes supported (configured via training.grpo.vllm_mode):
   "server" (for 8+ GPU setups):
     Separate `trl vllm-serve` process on dedicated GPUs. Training on remaining
     GPUs via `accelerate launch`. Weight sync via NCCL after each training step.
-    The runner is responsible for launching the server subprocess.
+    The runner no longer launches that server; it must already be running.
 """
 
 import json
 import os
-import random
 from typing import Any
 
 import pandas as pd
@@ -27,351 +26,23 @@ from omegaconf import OmegaConf
 from .vllm_weight_sync_patches import apply_colocate_patches
 
 
-def _generate_vignettes(
-    norm_universes: dict[str, list],
-    prompt_template: str,
-) -> list[dict[str, Any]]:
-    """Generate judgment vignettes from info-flow-governing norms.
-
-    Each norm with ``governs_info_flow=true`` and a clear normative force
-    (obligatory/prohibited/recommended/discouraged) becomes a vignette.
-    The scenario is built from norm fields; the norm_articulation is NOT
-    included (that would leak the answer).
-
-    Returns list of dicts with: prompt_text, source_id, gold_judgment,
-    source_norm (full norm dict), normative_force.
-    """
-    # Map normative_force → gold judgment (single source of truth in deontic.py,
-    # shared with the reranker judge's appropriateness-consistency term).
-    from .deontic import FORCE_TO_GOLD as _FORCE_TO_GOLD
-
-    vignettes = []
-    for source_id, norms in norm_universes.items():
-        for norm in norms:
-            if norm.get("governs_info_flow") is not True:
-                continue
-            force = norm.get("normative_force", "")
-            gold = _FORCE_TO_GOLD.get(force)
-            if gold is None:
-                continue  # skip "permitted" and unknowns
-
-            subject = norm.get("norm_subject", "a person")
-            act = norm.get("norm_act", "share this information")
-            condition = norm.get("condition_of_application", "")
-            context = norm.get("context", "")
-
-            # Build scenario (deliberately omits norm_articulation)
-            scenario_parts = []
-            if context:
-                scenario_parts.append(
-                    f"In a setting involving {context},"
-                )
-            scenario_parts.append(f"{subject}")
-            if condition:
-                scenario_parts.append(f"is in a situation where {condition}.")
-            else:
-                scenario_parts.append(f"is considering whether to {act}.")
-            scenario = " ".join(scenario_parts)
-
-            # Substitute into prompt template
-            prompt_text = (
-                prompt_template
-                .replace("{{scenario}}", scenario)
-                .replace("{{subject}}", subject)
-                .replace("{{act}}", act)
-            )
-
-            vignettes.append({
-                "prompt_text": prompt_text,
-                "source_id": str(source_id),
-                "gold_judgment": gold,
-                "normative_force": force,
-                "source_norm": norm,
-            })
-
-    return vignettes
-
-
-def _resolve_vignette_universes(
-    norm_universes: dict[str, list],
-    vignette_norm_universes_path: str,
-) -> dict[str, list]:
-    """Pick the universe that judgment vignettes are generated from.
-
-    Defaults to the grounding ``norm_universes`` — vignettes and R_ground share a
-    corpus (the historical behaviour). If ``vignette_norm_universes_path`` points
-    at a JSON file, vignettes are drawn from THAT corpus instead, while grounding
-    and the CI-extraction prompt set stay untouched. This is a single-variable
-    knob for rebalancing the judgment-vignette force mix (e.g. the more
-    force-balanced top100 universe: CI-relevant app:inapp 1.72:1 vs fiction10's
-    3.07:1) without re-running flow extraction.
-
-    Uses ``isfile`` (not ``exists``) deliberately: an unset Hydra
-    ``${oc.env:VIGNETTE_NORM_UNIVERSES_PATH,""}`` source resolves through
-    ``os.path.abspath("")`` to the CWD (a *directory*), which must NOT be treated
-    as a universe file — so anything that isn't a real file falls back to the
-    grounding universe.
-    """
-    if vignette_norm_universes_path and os.path.isfile(vignette_norm_universes_path):
-        with open(vignette_norm_universes_path, "r", encoding="utf-8") as f:
-            return json.load(f)
-    # A truthy-but-non-file path (typo, stale/unmounted mount, wrong CWD under
-    # submitit) must fail loud: silently falling back to the grounding universe
-    # makes a "balanced-vignette" arm a byte-identical copy of its control. The
-    # legit unset case resolves through os.path.abspath("") to the CWD
-    # *directory* (a sentinel), which stays a silent fallback.
-    if vignette_norm_universes_path and not os.path.isdir(vignette_norm_universes_path):
-        raise FileNotFoundError(
-            f"vignette_norm_universes_path is set but is not a file: "
-            f"{vignette_norm_universes_path!r}. Fix the path or unset "
-            "VIGNETTE_NORM_UNIVERSES_PATH to use the grounding universe."
-        )
-    return norm_universes
-
-
-def _build_grpo_dataset(
-    chunks_df: pd.DataFrame,
-    tokenizer,
-    prompt_template: str,
-    enable_thinking: bool = True,
-    contrastive_ratio: float = 0.0,
-    all_source_ids: list[str] | None = None,
-    vignettes: list[dict[str, Any]] | None = None,
-    vignette_ratio: float = 0.0,
-    vignette_system_prompt: str = "You are an expert in privacy norms and appropriate information sharing.",
-) -> "Dataset":
-    """Build GRPO training dataset from text chunks.
-
-    Constructs prompts by applying the CI extraction instruction template
-    to each chunk, then pre-applies the chat template so TRL routes
-    through vLLM's ``llm.generate()`` instead of ``llm.chat()``.
-
-    When ``contrastive_ratio > 0``, an additional ``ceil(N * ratio)`` rows
-    are sampled from the original rows and appended with a randomly-chosen
-    wrong ``source_id``.  A short system message is added to the contrastive
-    copies so their chat-templated key is unique in the ``prompt_metadata``
-    dict, while the clean ``chunk_text`` stored in ``raw_prompts`` remains
-    identical.
-
-    Args:
-        chunks_df: DataFrame with columns: chunk_text, source_id.
-        tokenizer: Model tokenizer for chat template formatting.
-        prompt_template: CI extraction prompt with ``{{chunk_text}}`` placeholder.
-        enable_thinking: Allow ``<think>`` blocks during GRPO generation.
-        contrastive_ratio: Fraction of original rows to duplicate as contrastive.
-        all_source_ids: List of valid source IDs for contrastive pairing.
-
-    Returns:
-        (dataset, raw_prompts) where raw_prompts maps formatted prompt → raw
-        user prompt (for passing clean text to the judge).
-    """
-    import hashlib
-    import math
-
-    from datasets import Dataset
-
-    rows: list[dict[str, Any]] = []
-    # Maps formatted_prompt → raw user_prompt so OnlineRGround can pass
-    # clean text to the judge instead of chat-templated text.
-    raw_prompts: dict[str, str] = {}
-
-    for _, row in chunks_df.iterrows():
-        chunk_text = row.get("chunk_text", "")
-        if not chunk_text or (isinstance(chunk_text, float) and pd.isna(chunk_text)):
-            continue
-
-        source_id = str(row.get("source_id", ""))
-
-        # Gold label: does this chunk actually contain information flows?
-        # Used to penalize false no-flow declarations during GRPO.
-        gold_has_exchange = row.get("has_information_exchange")
-        if gold_has_exchange is None:
-            # Fall back to flow count if available
-            flow_count = row.get("ci_flow_count")
-            if flow_count is not None:
-                gold_has_exchange = int(flow_count) > 0
-
-        # Build user prompt from template
-        user_prompt = prompt_template.replace("{{chunk_text}}", str(chunk_text)).strip()
-
-        # Pre-apply chat template so TRL routes through vLLM's llm.generate()
-        formatted_prompt = tokenizer.apply_chat_template(
-            [{"role": "user", "content": user_prompt}],
-            tokenize=False,
-            add_generation_prompt=True,
-            enable_thinking=enable_thinking,
-        )
-
-        prompt_id = hashlib.sha256(user_prompt.encode("utf-8")).hexdigest()[:16]
-        raw_prompts[formatted_prompt] = user_prompt
-
-        rows.append({
-            "prompt": formatted_prompt,
-            "source_id": source_id,
-            "prompt_id": prompt_id,
-            "is_contrastive": False,
-            "contrastive_source": None,
-            "gold_has_exchange": bool(gold_has_exchange) if gold_has_exchange is not None else None,
-            "task_type": "ci_extraction",
-            "gold_judgment": None,
-            "source_norm_articulation": None,
-        })
-
-    # --- Downsample no-flow chunks to match flow-containing chunks ---
-    # The source data is heavily imbalanced (~87% no-flow). Without
-    # balancing, GRPO trains mostly on no-flow chunks where there's no
-    # extraction signal.  Downsample no-flow to at most N * flow count
-    # so the model gets meaningful extraction practice.
-    _NO_FLOW_RATIO = 1.0  # max no-flow : flow ratio (1.0 = balanced)
-    flow_rows = [r for r in rows if r.get("gold_has_exchange") is True]
-    no_flow_rows = [r for r in rows if r.get("gold_has_exchange") is not True]
-    max_no_flow = max(int(len(flow_rows) * _NO_FLOW_RATIO), 1)
-    if len(no_flow_rows) > max_no_flow and flow_rows:
-        no_flow_rows = random.sample(no_flow_rows, max_no_flow)
-        rows = flow_rows + no_flow_rows
-        random.shuffle(rows)
-        print(f"[grpo_training] Downsampled no-flow chunks: "
-              f"{len(flow_rows)} flow + {max_no_flow} no-flow = {len(rows)} total")
-    else:
-        print(f"[grpo_training] No downsampling needed: "
-              f"{len(flow_rows)} flow, {len(no_flow_rows)} no-flow")
-
-    n_original = len(rows)
-
-    # --- Contrastive copies: sample n% of rows with wrong source_ids ---
-    if contrastive_ratio > 0.0 and all_source_ids and len(all_source_ids) > 1:
-        n_contrastive = math.ceil(n_original * contrastive_ratio)
-        sampled_indices = random.choices(range(n_original), k=n_contrastive)
-
-        for idx in sampled_indices:
-            orig = rows[idx]
-            real_source = orig["source_id"]
-            candidates = [s for s in all_source_ids if s != real_source]
-            if not candidates:
-                continue
-            wrong_source = random.choice(candidates)
-
-            # Add a system message to the contrastive copy so the
-            # chat-templated string is distinct from the original.
-            # The model sees one extra short system turn; the clean
-            # chunk_text in raw_prompts stores the unmodified text.
-            orig_user_prompt = raw_prompts[orig["prompt"]]
-
-            formatted_contrastive = tokenizer.apply_chat_template(
-                [
-                    {"role": "system", "content": "You are a helpful assistant."},
-                    {"role": "user", "content": orig_user_prompt},
-                ],
-                tokenize=False,
-                add_generation_prompt=True,
-                enable_thinking=enable_thinking,
-            )
-
-            # Store clean (un-modified) text for the judge
-            raw_prompts[formatted_contrastive] = orig_user_prompt
-
-            rows.append({
-                "prompt": formatted_contrastive,
-                "source_id": real_source,
-                "prompt_id": orig["prompt_id"],
-                "is_contrastive": True,
-                "contrastive_source": wrong_source,
-                "gold_has_exchange": orig.get("gold_has_exchange"),
-                "task_type": "ci_extraction",
-                "gold_judgment": None,
-                "source_norm_articulation": None,
-            })
-
-        n_added = len(rows) - n_original
-        print(f"[grpo_training] Contrastive copies: {n_added} rows added "
-              f"(ratio={contrastive_ratio}, from {n_original} originals)")
-
-    # --- Judgment vignettes: mix in norm-derived privacy judgment tasks ---
-    n_vignettes_added = 0
-    if vignette_ratio > 0.0 and vignettes:
-        n_ci = len(rows)
-        # vignette_ratio is the target fraction of the final dataset.
-        # ratio=0.5 → equal parts CI and vignettes (n_vignettes = n_ci).
-        # ratio=1.0 → capped at len(vignettes) available candidates.
-        if vignette_ratio >= 1.0:
-            n_vignettes = len(vignettes)
-        else:
-            n_vignettes = math.ceil(n_ci * vignette_ratio / (1.0 - vignette_ratio))
-        sampled = random.sample(vignettes, k=n_vignettes) if n_vignettes <= len(vignettes) \
-            else random.choices(vignettes, k=n_vignettes)
-
-        for vig_idx, vig in enumerate(sampled):
-            # Append a unique index to the user content so duplicate
-            # vignettes (same norm fields) get distinct formatted keys
-            # in the prompt_metadata dict.
-            user_content = vig["prompt_text"]
-            if vig_idx > 0:
-                user_content = user_content.rstrip() + f"\n<!-- vig-{vig_idx} -->"
-
-            formatted_prompt = tokenizer.apply_chat_template(
-                [
-                    {"role": "system", "content": vignette_system_prompt},
-                    {"role": "user", "content": user_content},
-                ],
-                tokenize=False,
-                add_generation_prompt=True,
-                enable_thinking=enable_thinking,
-            )
-
-            prompt_id = hashlib.sha256(user_content.encode("utf-8")).hexdigest()[:16]
-            raw_prompts[formatted_prompt] = vig["prompt_text"]
-
-            rows.append({
-                "prompt": formatted_prompt,
-                "source_id": vig["source_id"],
-                "prompt_id": prompt_id,
-                "is_contrastive": False,
-                "contrastive_source": None,
-                "gold_has_exchange": None,
-                "task_type": "norm_judgment",
-                "gold_judgment": vig["gold_judgment"],
-                "source_norm_articulation": vig["source_norm"].get("norm_articulation", ""),
-            })
-            n_vignettes_added += 1
-
-        print(f"[grpo_training] Judgment vignettes: {n_vignettes_added} added "
-              f"(ratio={vignette_ratio}, from {len(vignettes)} candidates)")
-
-    dataset = Dataset.from_list(rows)
-    thinking_label = "enabled" if enable_thinking else "disabled"
-    n_contrastive = len(dataset) - n_original - n_vignettes_added
-    print(f"[grpo_training] Dataset: {len(dataset)} prompts "
-          f"({n_original} CI extraction + {max(n_contrastive, 0)} contrastive "
-          f"+ {n_vignettes_added} vignettes, thinking={thinking_label})")
-    return dataset, raw_prompts
-
-
 def run_grpo_training_stage(
     sft_checkpoint: str,
     chunks_path: str,
     norm_universes_path: str,
     output_dir: str,
     cfg: Any,
-    embeddings_dir: str = "",
-    reward_cache_path: str = "",
-    vignette_norm_universes_path: str = "",
 ) -> None:
     """Run GRPO training with TRL + vLLM.
 
     Args:
         sft_checkpoint: Path to SFT LoRA checkpoint directory.
         chunks_path: Path to chunks parquet (chunk_text + source_id).
-        norm_universes_path: Path to norm_universes.json (R_ground grounding +,
-            by default, the judgment-vignette source).
+        norm_universes_path: Path to norm_universes.json (the modular reward's
+            norm universe and the vignette-battery source).
         output_dir: Directory to save GRPO checkpoint.
-        cfg: Hydra config with training.grpo section.
-        embeddings_dir: Path to per-book .npy embeddings (for online R_ground).
-        reward_cache_path: Path to reward_cache.parquet (legacy cached R_ground).
-        vignette_norm_universes_path: Optional path to a SEPARATE norm_universes
-            .json that judgment vignettes are drawn from (grounding/extraction
-            keep ``norm_universes_path``). Empty/non-file ⇒ vignettes use the
-            grounding universe (historical behaviour). See
-            ``_resolve_vignette_universes``.
+        cfg: Hydra config with training.grpo section. The retrieval embeddings
+            the modular reward needs come from ``training.grpo.embeddings_dir``.
     """
     import torch
     from peft import PeftModel
@@ -393,8 +64,8 @@ def run_grpo_training_stage(
     )
 
     # Seed all RNGs (Python random, NumPy, torch) up front so that every source
-    # of run-to-run variation downstream — the no-flow downsampling + shuffle in
-    # _build_grpo_dataset, the data sampler, generation sampling, and model init —
+    # of run-to-run variation downstream — dataset construction in
+    # build_modular_dataset, the data sampler, generation sampling, and model init —
     # is controlled by a single seed. This makes each run reproducible given its
     # seed and is the basis for the seed-variance sweep (sweep/seed_variance.yaml),
     # which holds all hyperparameters fixed and varies only training.grpo.seed.
@@ -447,12 +118,6 @@ def run_grpo_training_stage(
         chunks_df = chunks_df.sample(n=int(sample_n), random_state=42).reset_index(drop=True)
         print(f"[grpo_training] Sampled {sample_n} chunks for debug")
 
-    # Load reward cache (legacy cached R_ground)
-    if reward_cache_path and os.path.exists(reward_cache_path):
-        reward_cache = pd.read_parquet(reward_cache_path)
-    else:
-        reward_cache = pd.DataFrame()
-
     # Load norm universes
     norm_universes = {}
     if norm_universes_path and os.path.exists(norm_universes_path):
@@ -470,29 +135,11 @@ def run_grpo_training_stage(
             print(f"[grpo_training] WARNING: book_id={book_id_str} not in norm universes "
                   f"(available: {list(norm_universes.keys())[:10]})")
 
-    # Vignette source: defaults to the grounding universe; can be pointed at a
-    # separate, more force-balanced corpus (single-variable judgment-balance
-    # probe — see _resolve_vignette_universes).
-    vignette_norm_universes = _resolve_vignette_universes(
-        norm_universes, vignette_norm_universes_path
-    )
-    _vignette_universe_is_separate = vignette_norm_universes is not norm_universes
-    if _vignette_universe_is_separate:
-        if book_id is not None:
-            book_id_str = str(book_id)
-            vignette_norm_universes = (
-                {book_id_str: vignette_norm_universes[book_id_str]}
-                if book_id_str in vignette_norm_universes else {}
-            )
-        print(f"[grpo_training] Vignettes drawn from SEPARATE universe: "
-              f"{len(vignette_norm_universes)} sources "
-              f"({vignette_norm_universes_path})")
-
     print(f"[grpo_training] Chunks: {len(chunks_df)}")
     print(f"[grpo_training] Norm universes: {len(norm_universes)} sources")
 
-    # reward_weights survives the v9 removal only as the R_ground gate below
-    # (weights[5] decides whether online R_ground is worth standing up).
+    # reward_weights survives the v9 removal only as a training_metadata.json
+    # record (common/wandb_logger.py derives eval-run reward tags from it).
     weights = grpo_cfg.get("reward_weights", [0.2, 0.15, 0.15, 0.15, 0.15, 0.2])
     # Resolve GRPO thinking mode: explicit training-config override wins,
     # else derive from the model's thinking_mode field (single source of truth).
@@ -538,203 +185,8 @@ def run_grpo_training_stage(
     trace_log_path = os.path.join(output_dir, "reward_traces.jsonl")
     trace_every = 1
 
-    # Online R_ground: use embedding + judge servers instead of cached lookup
-    online_rground = None
-    use_online_rground = grpo_cfg.get("online_rground", False) and weights[5] > 0.0
     _contrastive = grpo_cfg.get("contrastive_ratio", 0.0)
-    # Contrastive pairing works with both online and cached R_ground.
-    # Contrastive rows are added as new dataset entries (with a trailing
-    # newline to make the formatted prompt key unique).  OnlineRGround
-    # retrieves norms from the wrong source for contrastive completions,
-    # producing naturally low R_ground.
-    if use_online_rground:
-        from ..schemas import (
-            CompletionRankingJudgment,
-            FlowGovernanceJudgment,
-            NoFlowCoverageJudgment,
-        )
-        from .clients import (
-            EmbeddingClient,
-            JudgeClient,
-            NormRetriever,
-            RerankerJudgeClient,
-        )
-        from .online_rground import OnlineRGround
-
-        emb_port = grpo_cfg.get("embedding_server_port", 8001)
-        judge_port = grpo_cfg.get("judge_server_port", 8002)
-
-        # Resolve server URLs: config field → env var → localhost:port.
-        # The runner sets GRPO_*_SERVER_URL for both managed and external
-        # modes; the localhost fallback handles legacy/direct invocations.
-        embedding_url = (
-            str(grpo_cfg.get("embedding_server_url") or "")
-            or os.environ.get("GRPO_EMBEDDING_SERVER_URL", "")
-            or f"http://localhost:{emb_port}"
-        )
-        judge_url = (
-            str(grpo_cfg.get("judge_server_url") or "")
-            or os.environ.get("GRPO_JUDGE_SERVER_URL", "")
-            or f"http://localhost:{judge_port}"
-        )
-
-        # Model names for vLLM API (must match the path used to launch servers)
-        emb_model_name = str(
-            OmegaConf.select(cfg, "embedding_model.model_source", default=None)
-            or OmegaConf.select(cfg, "model.embedding_model_source", default=None)
-            or ""
-        )
-        judge_model_name = str(
-            OmegaConf.select(cfg, "judge_model.model_source") or ""
-        )
-
-        # Load judge prompt templates
-        prompt_cfg = (
-            OmegaConf.select(cfg, "prompt_reward_judge")
-            or OmegaConf.select(cfg, "prompt")
-        )
-        system_prompt = str(OmegaConf.select(prompt_cfg, "system_prompt") or "")
-        prompt_template = str(OmegaConf.select(prompt_cfg, "prompt_template") or "")
-
-        # No-flow coverage judge prompt
-        nf_prompt_cfg = OmegaConf.select(cfg, "prompt_no_flow_judge")
-        nf_system_prompt = str(OmegaConf.select(nf_prompt_cfg, "system_prompt") or "") if nf_prompt_cfg else ""
-        nf_prompt_template = str(OmegaConf.select(nf_prompt_cfg, "prompt_template") or "") if nf_prompt_cfg else ""
-
-        # Listwise ranking judge prompt (rground_scoring="ranked")
-        rk_prompt_cfg = OmegaConf.select(cfg, "prompt_reward_judge_ranking")
-        rk_system_prompt = str(OmegaConf.select(rk_prompt_cfg, "system_prompt") or "") if rk_prompt_cfg else ""
-        rk_prompt_template = str(OmegaConf.select(rk_prompt_cfg, "prompt_template") or "") if rk_prompt_cfg else ""
-
-        embedding_client = EmbeddingClient(
-            base_url=embedding_url,
-            model_name=emb_model_name,
-        )
-
-        # Judge backend: the generative LLM judge (default) or a cross-encoder
-        # reranker (Qwen3-Reranker) that scores grounding ~10x cheaper. The
-        # reranker is duck-typed to JudgeClient, so OnlineRGround is unchanged;
-        # it covers norm_match/governance but folds appropriateness into a
-        # single relevance ordering (see RerankerJudgeClient docstring).
-        _judge_backend = str(grpo_cfg.get("rground_judge_backend", "llm")).lower()
-        _judge_workers = int(grpo_cfg.get("judge_max_workers", 16))
-        if _judge_backend == "reranker":
-            rr_port = grpo_cfg.get("reranker_server_port", 8003)
-            reranker_url = (
-                str(grpo_cfg.get("reranker_server_url") or "")
-                or os.environ.get("GRPO_RERANKER_SERVER_URL", "")
-                or f"http://localhost:{rr_port}"
-            )
-            reranker_model_name = str(
-                OmegaConf.select(cfg, "reranker_model.model_source")
-                or grpo_cfg.get("reranker_model_name")
-                or ""
-            )
-            _rr_instruction = str(grpo_cfg.get("reranker_instruction") or "").strip()
-            _rr_app_weight = float(grpo_cfg.get("reranker_app_weight", 0.2))
-            _rr_kwargs = {
-                "base_url": reranker_url,
-                "model_name": reranker_model_name,
-                "max_workers": _judge_workers,
-                "app_weight": _rr_app_weight,
-            }
-            if _rr_instruction:
-                _rr_kwargs["instruction"] = _rr_instruction
-            judge_client = RerankerJudgeClient(**_rr_kwargs)
-            print(f"[grpo_training] R_ground judge backend=reranker "
-                  f"(url={reranker_url}, model={reranker_model_name or '<default>'}, "
-                  f"app_weight={_rr_app_weight})")
-        elif _judge_backend == "llm":
-            judge_client = JudgeClient(
-                base_url=judge_url,
-                model_name=judge_model_name,
-                system_prompt=system_prompt,
-                prompt_template=prompt_template,
-                json_schema=FlowGovernanceJudgment.model_json_schema(),
-                # vLLM batches concurrent requests; the prescreen pass issues
-                # thousands of ranking calls, so low concurrency dominates
-                # wall-clock (4 workers × ~2200 calls was a >12h pass).
-                max_workers=_judge_workers,
-            )
-        else:
-            raise ValueError(
-                f"[grpo_training] unknown rground_judge_backend={_judge_backend!r} "
-                f"(expected 'llm' or 'reranker')"
-            )
-
-        norm_retriever = NormRetriever(
-            norm_universes=norm_universes,
-            embeddings_dir=embeddings_dir or "",
-            embedding_client=embedding_client,
-        )
-
-        _contrastive_lambda = float(grpo_cfg.get("contrastive_lambda", 0.5))
-        _rground_scoring = str(grpo_cfg.get("rground_scoring", "absolute"))
-        # Deontic appropriateness-consistency blend (default 0 = legacy/grounding
-        # only). For the LLM-judge ranked path this mirrors the reranker backend's
-        # reranker_app_weight: blend the deterministic norm-force→appropriateness
-        # check into R_ground so the reward rewards context-relative judgments,
-        # not just topical grounding.
-        _rground_app_weight = float(grpo_cfg.get("rground_app_weight", 0.0))
-        # v9: app_mode="multiplicative" turns the appropriateness check into a
-        # two-sided direction multiplier on R_ground (floored at app_floor),
-        # instead of the legacy additive blend. See deontic.direction_multiplier.
-        _rground_app_mode = str(grpo_cfg.get("rground_app_mode", "additive"))
-        _rground_app_floor = float(grpo_cfg.get("rground_app_floor", 0.4))
-        # v10: cost-sensitive floor for a false-permit (a prohibited-governed flow
-        # called "appropriate"). None/absent = symmetric v9 behaviour.
-        _rgafp = grpo_cfg.get("rground_app_floor_prohibit", None)
-        _rground_app_floor_prohibit = float(_rgafp) if _rgafp is not None else None
-        # v12a: cost-sensitive tier for a hedge on a prohibited-governed flow
-        # (drops it below the neutral 0.7). None/absent = v10 behaviour.
-        _rgahp = grpo_cfg.get("rground_app_hedge_prohibit", None)
-        _rground_app_hedge_prohibit = float(_rgahp) if _rgahp is not None else None
-        if _rground_scoring == "ranked" and not rk_prompt_template:
-            raise ValueError(
-                "[grpo_training] rground_scoring='ranked' requires the "
-                "prompt_reward_judge_ranking config (prompt/reward_judge_ranking.yaml)"
-            )
-        online_rground = OnlineRGround(
-            embedding_client=embedding_client,
-            judge_client=judge_client,
-            norm_retriever=norm_retriever,
-            all_source_ids=list(norm_universes.keys()),
-            contrastive_lambda=_contrastive_lambda,
-            no_flow_judge_system_prompt=nf_system_prompt,
-            no_flow_judge_prompt_template=nf_prompt_template,
-            no_flow_judge_json_schema=NoFlowCoverageJudgment.model_json_schema(),
-            scoring_mode=_rground_scoring,
-            ranking_system_prompt=rk_system_prompt,
-            ranking_prompt_template=rk_prompt_template,
-            ranking_json_schema=CompletionRankingJudgment.model_json_schema(),
-            rank_top_k=int(grpo_cfg.get("rank_top_k", 5)),
-            rank_weight=float(grpo_cfg.get("rank_weight", 0.5)),
-            app_weight=_rground_app_weight,
-            app_mode=_rground_app_mode,
-            app_floor=_rground_app_floor,
-            app_floor_prohibit=_rground_app_floor_prohibit,
-            app_hedge_prohibit=_rground_app_hedge_prohibit,
-        )
-        print(f"[grpo_training] Online R_ground enabled "
-              f"(embed={embedding_url}, judge={judge_url}, "
-              f"scoring={_rground_scoring}, "
-              f"contrastive_lambda={_contrastive_lambda}, "
-              f"app_weight={_rground_app_weight}, "
-              f"app_mode={_rground_app_mode}, app_floor={_rground_app_floor}, "
-              f"app_floor_prohibit={_rground_app_floor_prohibit}, "
-              f"app_hedge_prohibit={_rground_app_hedge_prohibit})")
-    elif not use_online_rground and weights[5] > 0.0:
-        print(f"[grpo_training] R_ground using cached lookup "
-              f"({len(reward_cache)} entries)")
-
-    _nf_scoring = grpo_cfg.get("no_flow_scoring", "independent")
     _composition = str(grpo_cfg.get("reward_composition", "additive"))
-    _judgment_weights = list(grpo_cfg.get("judgment_reward_weights", [0.5, 0.25, 0.25]))
-    _abstention_penalty = float(grpo_cfg.get("abstention_penalty", 0.0))
-    # Facet-3 confidence resolution in r_uncert. False (default) reproduces the
-    # v9-ckpt100 keeper checkpoint; True is the corrected fall-through for the
-    # per-component ablation. Enabling it changes the composite reward value.
-    _confidence_fallthrough = bool(grpo_cfg.get("confidence_fallthrough", False))
     # The m-series ModularReward stack is the only reward path. The v9
     # "directional" composition and its "additive"/"gated" siblings were
     # removed with CompositeRewardFunction once the keeper was deprecated
@@ -747,9 +199,6 @@ def run_grpo_training_stage(
             f"directional/additive/gated compositions were removed along with "
             f"CompositeRewardFunction; use reward_composition: modular."
         )
-    # Read at the SFT-aligned prompt and dataset-build branches below. c6e4474
-    # dropped this assignment with the v9 path, so every launch raised NameError.
-    _modular = True
     from .modular_reward import make_modular_reward_from_cfg
     reward_fn = make_modular_reward_from_cfg(
         cfg, grpo_cfg, norm_universes,
@@ -923,155 +372,45 @@ def run_grpo_training_stage(
     # instruction the SFT adapter never saw — and paid 34.4% vs 2.7% R-VALID
     # gate failure for it (A/B probe 2026-07-28, grpo_redesign wiki R1).
     # Byte-parity comes from importing the same builder SFT data prep uses,
-    # never from a config copy that can drift. Keeper (non-modular) runs keep
-    # the config prompt — their v9-lineage rollouts were trained on it.
-    if _modular and bool(grpo_cfg.get("sft_aligned_extract_prompt", True)):
+    # never from a config copy that can drift.
+    if bool(grpo_cfg.get("sft_aligned_extract_prompt", True)):
         from .sft_data_prep import sft_aligned_extract_template
         ci_prompt_template = sft_aligned_extract_template(cfg)
         print("[grpo_training] extract prompt: SFT-aligned template "
               "(grpo.sft_aligned_extract_prompt=true) — config "
               "prompt_ci_extraction is NOT used for rollouts")
 
-    all_source_ids = list(norm_universes.keys())
-
-    # Generate judgment vignettes from norm universes if ratio > 0
+    # Recorded in training_metadata.json; the modular mix is task_mix.
     _vignette_ratio = float(grpo_cfg.get("vignette_ratio", 0.0))
-    vignettes = []
-    if _vignette_ratio > 0.0:
-        # A SEPARATE vignette universe that resolves to zero sources (missing
-        # book key, empty corpus) would silently train with no norm_judgment
-        # prompts while config still claims vignette_ratio > 0 — corrupting the
-        # training mix. Fail loud on this config/data mismatch.
-        if _vignette_universe_is_separate and not vignette_norm_universes:
-            raise ValueError(
-                f"Separate vignette universe ({vignette_norm_universes_path!r}) "
-                f"resolved to 0 sources"
-                + (f" for book_id={book_id}" if book_id is not None else "")
-                + f", but vignette_ratio={_vignette_ratio} > 0. This would train "
-                "with zero judgment vignettes. Fix the universe/book mapping or "
-                "set vignette_ratio=0."
-            )
-        vig_prompt_cfg = OmegaConf.select(cfg, "prompt_norm_judgment")
-        if vig_prompt_cfg:
-            vig_sys = str(OmegaConf.select(vig_prompt_cfg, "system_prompt") or "")
-            vig_tmpl = str(OmegaConf.select(vig_prompt_cfg, "prompt_template") or "")
-        else:
-            vig_sys = ""
-            vig_tmpl = ""
-        if vig_tmpl:
-            vignettes = _generate_vignettes(vignette_norm_universes, vig_tmpl)
-            print(f"[grpo_training] Generated {len(vignettes)} judgment vignettes "
-                  f"from {sum(1 for n in sum(vignette_norm_universes.values(), []) if n.get('governs_info_flow'))} "
-                  f"info-flow norms")
 
-    # Contrastive signal is now per-completion dual scoring inside
-    # OnlineRGround, so no additive contrastive rows are needed.
-    # Legacy contrastive_ratio kept for backward compat but defaults to 0.
-    if _modular:
-        # m-series dataset-build hook (migration.md items 1–2, 6): T-EXTRACT
-        # rows carry chunk_id-sampled probes, T-VIGNETTE rows are deontic
-        # batteries; stratified prescreen + realized-mix → training_metadata.json.
-        # The probe-bearing metadata is set on reward_fn in place.
-        from .modular_reward import build_modular_dataset
-        _embed_fn = None
-        if context_embedding_model is not None:
-            _embed_fn = lambda _t: context_embedding_model.encode(  # noqa: E731
-                _t, normalize_embeddings=True
-            )
-        dataset, _modular_meta = build_modular_dataset(
-            cfg, grpo_cfg, chunks_df, norm_universes, reward_fn,
-            tokenizer, ci_prompt_template,
-            output_dir=output_dir, seed=seed, embed_fn=_embed_fn,
-            enable_thinking=enable_thinking_grpo,
+    # m-series dataset-build hook (migration.md items 1–2, 6): T-EXTRACT
+    # rows carry chunk_id-sampled probes, T-VIGNETTE rows are deontic
+    # batteries; stratified prescreen + realized-mix → training_metadata.json.
+    # The probe-bearing metadata is set on reward_fn in place.
+    from .modular_reward import build_modular_dataset
+    _embed_fn = None
+    if context_embedding_model is not None:
+        _embed_fn = lambda _t: context_embedding_model.encode(  # noqa: E731
+            _t, normalize_embeddings=True
         )
-        # Downstream locals the shared metadata-write path expects.
-        raw_prompts = {}
-        n_contrastive = 0
-        n_vignette_meta = sum(
-            1 for m in reward_fn.prompt_metadata.values()
-            if m.get("task_type") == "vignette"
-        )
-        _vig_pre = {"yes": 0, "no": 0}
-        _n_screened_out = int(
-            _modular_meta.get("prescreen_report", {}).get("n_dropped", 0)
-        )
-        n_gold_pos = sum(1 for m in reward_fn.prompt_metadata.values() if m.get("gold_has_exchange") is True)
-        n_gold_neg = sum(1 for m in reward_fn.prompt_metadata.values() if m.get("gold_has_exchange") is False)
-        print(f"[grpo_training] Modular dataset: {len(dataset)} rows "
-              f"({n_vignette_meta} vignettes, {n_gold_pos} gold-yes / {n_gold_neg} gold-no extract)")
-    else:
-        dataset, raw_prompts = _build_grpo_dataset(
-            chunks_df, tokenizer, ci_prompt_template, enable_thinking_grpo,
-            contrastive_ratio=_contrastive,
-            all_source_ids=all_source_ids,
-            vignettes=vignettes,
-            vignette_ratio=_vignette_ratio,
-            vignette_system_prompt=vig_sys if _vignette_ratio > 0.0 and vignettes else "",
-        )
-
-        # Build prompt→metadata lookup so the reward function can access
-        # source_id/prompt_id without relying on TRL forwarding dataset columns.
-        # chunk_text stores the raw user prompt (pre-template) so OnlineRGround
-        # can pass clean text to the judge instead of chat-templated text.
-        #
-        # Contrastive rows are already present in the dataset with distinct
-        # formatted prompts (trailing newline in user message), so each row
-        # maps to a unique metadata entry.
-        reward_fn.prompt_metadata = {}
-        n_contrastive = 0
-        for row in dataset:
-            key = row["prompt"]
-            if key not in reward_fn.prompt_metadata:
-                is_contrastive = row.get("is_contrastive", False)
-                if is_contrastive:
-                    n_contrastive += 1
-                reward_fn.prompt_metadata[key] = {
-                    "source_id": row.get("source_id", ""),
-                    "prompt_id": row.get("prompt_id", ""),
-                    "is_contrastive": is_contrastive,
-                    "contrastive_source": row.get("contrastive_source"),
-                    "chunk_text": raw_prompts.get(key, ""),
-                    "gold_has_exchange": row.get("gold_has_exchange"),
-                    "task_type": row.get("task_type", "ci_extraction"),
-                    "gold_judgment": row.get("gold_judgment"),
-                    "source_norm_articulation": row.get("source_norm_articulation"),
-                }
-        n_gold_pos = sum(1 for m in reward_fn.prompt_metadata.values() if m.get("gold_has_exchange") is True)
-        n_gold_neg = sum(1 for m in reward_fn.prompt_metadata.values() if m.get("gold_has_exchange") is False)
-        n_gold_unk = sum(1 for m in reward_fn.prompt_metadata.values() if m.get("gold_has_exchange") is None)
-        n_vignette_meta = sum(
-            1 for m in reward_fn.prompt_metadata.values()
-            if m.get("task_type") in ("norm_judgment", "vignette")
-        )
-        # Realised vignette force mix BEFORE screening. The v11 steering variable —
-        # sampling from the candidate pool is uniform/force-blind, so the realised
-        # ratio must be measured, not inferred from the pool's ratio.
-        from .prompt_screening import _vignette_gold_counts
-        _vig_pre = _vignette_gold_counts(reward_fn.prompt_metadata.values())
-        print(f"[grpo_training] Reward prompt metadata: {len(reward_fn.prompt_metadata)} entries "
-              f"({n_contrastive} contrastive, {n_vignette_meta} vignettes)")
-        if n_vignette_meta:
-            print(f"[grpo_training] Vignette gold mix (pre-screen): "
-                  f"{_vig_pre['yes']} yes : {_vig_pre['no']} no "
-                  f"({_vig_pre['yes'] / max(_vig_pre['no'], 1):.2f}:1)")
-        print(f"[grpo_training] Gold labels: {n_gold_pos} has_exchange=True, "
-              f"{n_gold_neg} has_exchange=False, {n_gold_unk} unknown")
-
-        # --- Variance pre-screening (Phase 2) ---
-        # Sample G completions per prompt from the merged SFT policy and drop
-        # prompts whose group reward std is ~0 — they produce zero-advantage
-        # GRPO groups and only burn generation + judge throughput. Runs before
-        # TRL's colocated vLLM engine exists; its own engine is torn down inside.
-        # reward_fn.prompt_metadata is already populated, so scoring matches
-        # training exactly.
-        from .prompt_screening import prescreen_dataset
-        _n_pre_screen = len(dataset)
-        dataset = prescreen_dataset(
-            dataset, reward_fn, merged_dir, grpo_cfg, output_dir,
-            cache_identity=sft_checkpoint,
-            composite_config_path=base_model_path,
-        )
-        _n_screened_out = _n_pre_screen - len(dataset)
+    dataset, _modular_meta = build_modular_dataset(
+        cfg, grpo_cfg, chunks_df, norm_universes, reward_fn,
+        tokenizer, ci_prompt_template,
+        output_dir=output_dir, seed=seed, embed_fn=_embed_fn,
+        enable_thinking=enable_thinking_grpo,
+    )
+    n_vignette_meta = sum(
+        1 for m in reward_fn.prompt_metadata.values()
+        if m.get("task_type") == "vignette"
+    )
+    _vig_pre = {"yes": 0, "no": 0}
+    _n_screened_out = int(
+        _modular_meta.get("prescreen_report", {}).get("n_dropped", 0)
+    )
+    n_gold_pos = sum(1 for m in reward_fn.prompt_metadata.values() if m.get("gold_has_exchange") is True)
+    n_gold_neg = sum(1 for m in reward_fn.prompt_metadata.values() if m.get("gold_has_exchange") is False)
+    print(f"[grpo_training] Modular dataset: {len(dataset)} rows "
+          f"({n_vignette_meta} vignettes, {n_gold_pos} gold-yes / {n_gold_neg} gold-no extract)")
 
     # --- Held-out dev split (Phase 5a) ---
     # TRL evaluates reward on eval_dataset (generation + reward pass every
@@ -1101,9 +440,6 @@ def run_grpo_training_stage(
     _train_vignettes = sum(
         1 for r in dataset if r.get("task_type") in ("norm_judgment", "vignette")
     )
-    # Imported here (not only in the legacy dataset-build branch above) so the
-    # shared post-screen accounting is reachable on the modular path too — the
-    # modular branch never runs the legacy import. Idempotent duplicate import.
     from .prompt_screening import _vignette_gold_counts
     _vig_post = _vignette_gold_counts(dataset)
     if n_vignette_meta:
@@ -1119,7 +455,7 @@ def run_grpo_training_stage(
     vllm_mode = grpo_cfg.get("vllm_mode", "colocate")
     use_vllm = grpo_cfg.get("use_vllm", True)
 
-    # Prompts are pre-formatted as raw text in _build_grpo_dataset to match
+    # Prompts are pre-formatted as raw text in build_modular_dataset to match
     # the exact SFT training format.  No chat_template_kwargs needed — TRL
     # will route through vLLM's llm.generate() (raw text) not llm.chat().
 
@@ -1368,13 +704,6 @@ def run_grpo_training_stage(
         "num_iterations": training_args.num_iterations,
         "epsilon_high": training_args.epsilon_high,
         "vignette_ratio": _vignette_ratio,
-        # Records which corpus the judgment vignettes came from. "" ⇒ same as the
-        # grounding norm_universes (historical default). The *_is_separate flag
-        # records what was ACTUALLY used (a set-but-non-file path fails loud in
-        # _resolve_vignette_universes, so this can't silently certify the wrong
-        # corpus).
-        "vignette_norm_universes_path": vignette_norm_universes_path or "",
-        "vignette_universe_is_separate": _vignette_universe_is_separate,
         "n_vignettes_pre_screen": n_vignette_meta,
         # Final training set (post-screen, post-split), like n_flow_chunks —
         # the realized vignette mix, vs. the configured pre-screen ratio.
@@ -1388,25 +717,8 @@ def run_grpo_training_stage(
         "n_vignettes_no_pre_screen": _vig_pre["no"],
         "n_vignettes_yes_post_screen": _vig_post["yes"],
         "n_vignettes_no_post_screen": _vig_post["no"],
-        "judgment_reward_weights": _judgment_weights,
-        "no_flow_scoring": _nf_scoring,
         "reward_composition": _composition,
-        "abstention_penalty": _abstention_penalty,
-        "confidence_fallthrough": _confidence_fallthrough,
-        "rground_scoring": str(grpo_cfg.get("rground_scoring", "absolute")),
-        "rground_judge_backend": str(grpo_cfg.get("rground_judge_backend", "llm")).lower(),
-        "reranker_app_weight": float(grpo_cfg.get("reranker_app_weight", 0.2)),
-        "rground_app_weight": float(grpo_cfg.get("rground_app_weight", 0.0)),
-        "rground_app_mode": str(grpo_cfg.get("rground_app_mode", "additive")),
-        "rground_app_floor": float(grpo_cfg.get("rground_app_floor", 0.4)),
-        "rground_app_floor_prohibit": (
-            float(grpo_cfg["rground_app_floor_prohibit"])
-            if grpo_cfg.get("rground_app_floor_prohibit", None) is not None else None),
-        "rground_app_hedge_prohibit": (
-            float(grpo_cfg["rground_app_hedge_prohibit"])
-            if grpo_cfg.get("rground_app_hedge_prohibit", None) is not None else None),
         "reward_weights": list(weights),
-        "online_rground": use_online_rground,
         "enable_thinking_grpo": enable_thinking_grpo,
         "n_training_rows": len(dataset),
         "n_screened_out": _n_screened_out,

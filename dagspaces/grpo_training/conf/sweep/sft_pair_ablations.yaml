@@ -17,8 +17,8 @@
 # those keys in the W&B UI to compare ablation rows.
 #
 # WARNING (GRPO incompatibility): ablation checkpoints drop fields that
-# rewards.py reads (context, appropriateness, norms_invoked, is_new_flow,
-# confidence). Evaluate them directly on CI benchmarks (Phase 5); do not feed
+# stages/parsing.py reads (context, appropriateness, norms_invoked,
+# is_new_flow, confidence). Evaluate them directly on CI benchmarks (Phase 5); do not feed
 # them into Phase 4 GRPO — missing fields silently degrade to defaults.
 #
 # Usage:

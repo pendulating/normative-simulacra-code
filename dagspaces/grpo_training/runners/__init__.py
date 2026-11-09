@@ -20,7 +20,6 @@ def get_stage_registry() -> dict[str, "StageRunner"]:
         from .grpo_training import GRPOTrainingRunner
         from .kto_training import KTOTrainingRunner
         from .norm_universe import NormUniverseRunner
-        from .reward_prep import RewardPrepRunner
         from .sft_data_prep import SFTDataPrepRunner
         from .sft_training import SFTTrainingRunner
 
@@ -28,7 +27,6 @@ def get_stage_registry() -> dict[str, "StageRunner"]:
             "norm_universe": NormUniverseRunner(),
             "sft_data_prep": SFTDataPrepRunner(),
             "sft_training": SFTTrainingRunner(),
-            "reward_prep": RewardPrepRunner(),
             "grpo_training": GRPOTrainingRunner(),
             "kto_training": KTOTrainingRunner(),
         }

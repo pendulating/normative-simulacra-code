@@ -1,13 +1,9 @@
 defaults:
   - _self_
-  - pipeline: full_training
+  - pipeline: grpo_only_online_external
   - model: qwen3-8b/base
   - training/sft: default
-  - training/grpo: colocate_1gpu_prod
-  - prompt@prompt_reward_judge: reward_judge
-  - prompt@prompt_reward_judge_ranking: reward_judge_ranking
-  - prompt@prompt_no_flow_judge: no_flow_judge
-  - prompt@prompt_norm_judgment: norm_judgment
+  - training/grpo: m_series
   - prompt@prompt_ci_extraction: ci_extraction
 
 experiment:

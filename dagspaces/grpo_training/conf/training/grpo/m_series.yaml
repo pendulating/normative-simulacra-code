@@ -2,10 +2,10 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # m-series GRPO training config (the redesigned modular reward stack).
 #
-# Standalone by design: this file does NOT inherit from
-# online_rground_external.yaml. That file is the keeper-frozen v9-ckpt100 config
-# (byte-reproducible until camera-ready) and carries the legacy 6-weight reward
-# keys the m-series deletes. Per wiki/grpo_redesign/optimizer.md (§"The preset")
+# Standalone by design: this file does NOT inherit from the v9 keeper config
+# (online_rground_external.yaml, removed 2026-08-12 with the v9 stack), which
+# carried the legacy 6-weight reward keys the m-series deletes. Per
+# wiki/grpo_redesign/optimizer.md (§"The preset")
 # and migration.md (§"Old → new map"), the m-series is ADDITIVE code — a new
 # training-config group that copies the optimizer preset verbatim and swaps the
 # reward keys for the module schema below.
@@ -23,8 +23,8 @@
 # history; m1 metrics are NOT comparable to wave-2 metrics (new scales).
 # ─────────────────────────────────────────────────────────────────────────────
 
-# ══ OPTIMIZER PRESET — copied VERBATIM from the keeper (online_rground_external
-# ══ .yaml), fixed across every m-series grid cell. Source: optimizer.md §"The
+# ══ OPTIMIZER PRESET — copied VERBATIM from the v9 keeper (online_rground_external
+# ══ .yaml, since removed), fixed across every m-series grid cell. Source: optimizer.md §"The
 # ══ preset". Every value below was set by a falsified alternative, not taste.
 
 # Master RNG seed — seeds Python/NumPy/torch and is passed to GRPOConfig
