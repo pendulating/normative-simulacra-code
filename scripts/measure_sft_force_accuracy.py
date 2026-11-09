@@ -9,7 +9,8 @@ and reports per-force-class accuracy, per-polarity accuracy, hedge rate,
 antithesis rate, and mean deontic-distance score.
 
 Scenario templating mimics the legacy builder ``_generate_vignettes``
-(dagspaces/grpo_training/stages/grpo_training.py:28). ANTI-LEAK CONTRACT: the
+(formerly dagspaces/grpo_training/stages/grpo_training.py:28; deleted 2026-11-09
+in 3003c0a — ``probes.template_probe`` is its live counterpart). ANTI-LEAK CONTRACT: the
 scenario text derived from a norm must never contain the norm's
 ``norm_articulation`` nor any deontic force word — asserted programmatically for
 every prompt before inference.
@@ -108,7 +109,7 @@ INSTRUCTION = (
 
 
 # ---------------------------------------------------------------------------
-# Scenario templating — mirrors _generate_vignettes (grpo_training.py:28).
+# Scenario templating — mirrors the removed _generate_vignettes (grpo_training.py:28, deleted 3003c0a).
 # ---------------------------------------------------------------------------
 
 

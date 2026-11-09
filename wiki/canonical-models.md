@@ -236,10 +236,9 @@ wheel — it gets you the current release instead.
 
 2. **RAPIDS blocks resolution and must be dropped from `pyproject.toml`.** vLLM 0.25
    pulls `nvidia-cutlass-dsl` → `cuda-python>=12.8`, which cannot co-resolve with the
-   `cudf-cu12` / `cuml-cu12` / `dask-cuda` / `raft-dask-cu12` pins. RAPIDS is imported
-   in **exactly one file** — `dagspaces/.uair/stages/topic.py`, in the deprecated
-   `.uair` dagspace — behind lazy optional-GPU imports with CPU fallbacks. **No active
-   pipeline touches it.**
+   `cudf-cu12` / `cuml-cu12` / `dask-cuda` / `raft-dask-cu12` pins. RAPIDS was imported
+   only by the deprecated `.uair` dagspace (deleted in d02a520); the pins are no longer
+   in `pyproject.toml`.
 
 **What else the upgrade buys:** 0.25.0 declares `transformers>=5.5.3` with no upper
 bound, so the manual two-step install dance in [models.md](models.md) (vLLM 0.19.0
@@ -283,8 +282,9 @@ experiments should not add them:
 | `llama3.3-70b` | out of scope — no matched control |
 | `qwen3.6-27b`, `qwen3.5-27b` | not in the canonical ladders |
 
-`qwen2.5-72b/judge` and `gemma-4-31b/instruct` are **not task models** and are exempt:
-they are infrastructure (the reward judge and the gold-label generator respectively).
+`gemma-4-31b/instruct` is **not a task model** and is exempt: it is infrastructure (the
+gold-label generator; Gemma-4-31B-it is also the default GRPO judge model). The former `qwen2.5-72b/judge`
+reward-judge config was removed with `reward_prep` in 3003c0a.
 
 ---
 

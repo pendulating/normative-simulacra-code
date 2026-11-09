@@ -50,9 +50,9 @@ This distinction is verifiable and becomes a reward signal during GRPO.
 
 ## Schemas
 
-- `dagspaces/structured_extraction/schema.py` — base schemas
-- `dagspaces/structured_extraction/ci_schema.py` — CI IFT schema
-- `dagspaces/structured_extraction/schema_builders.py` — per-stage guided-decoding schema builders
+- `dagspaces/structured_extraction/ci_schema.py` — the Pydantic models used for guided decoding: CI reasoning (`CIReasoningList`), IFT extraction (`CIExtractionResult`), Raz norms (`RazNormTuple`), consolidation and role abstraction
+
+The IG 2.0 `schema.py` and the unused `schema_builders.py` were removed in e7b720b.
 
 ## Normative universe
 

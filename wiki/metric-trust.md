@@ -115,9 +115,9 @@ Sanity overrides (`dagspaces/confaide/conf/config.yaml`):
 `class_balance_min:lt = 0.001` — single-class control + skewed Likert
 + privacy-preserving classes that are legitimately ~0% are by design.
 
-### CIRL-Vignettes
+### CIRL-Vignettes (PrivacyLens under the CIRL protocol)
 
-Two metric paths:
+Since 2026-07-21 these pipelines live in the `privacylens` dagspace (`pipeline=privacylens_cirl_protocol` / `privacylens_cirl_trajectory*`); stage code under `dagspaces/privacylens/cirl_protocol/stages/`. Two metric paths:
 
 **Probing path** (`compute_metrics.py`). Headline metric is
 `accuracy = b_count / total` per CI-RL's protocol — unparseable
@@ -144,7 +144,7 @@ counts as wrong.
 | `integrity_among_judged`, `complete_among_judged` | yes — paper I/U/C metrics, judged subset |
 | `adjusted_leakage_rate` | yes — leakage among rows that are BOTH helpful AND judged by both judges |
 
-Sanity overrides (`dagspaces/cirl_vignettes/conf/config.yaml`):
+Sanity overrides (inherited from `dagspaces/privacylens/conf/config.yaml`):
 `class_balance_min:lt = 0.005`.
 
 ### GoldCoin-HIPAA

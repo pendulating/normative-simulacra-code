@@ -17,7 +17,8 @@ the neighbours differ:
     ``online_rground._flow_to_query`` — a bare concatenation of sender,
     recipient, information_type, context, transmission_principle, subject and
     any invoked norms. **Both** sides carry ``norm_universe.EMBED_INSTRUCTION``,
-    because that is what `reward_prep.py` and `online_rground.py` do: the query
+    because that is what `reward_prep.py` and `online_rground.py` did before the
+    v9-era reward code was removed (2026-11-09, 3003c0a): the query
     is embedded with the norm instruction, not with a flow instruction.
 
 ``shared``

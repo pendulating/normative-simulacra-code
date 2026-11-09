@@ -5,8 +5,8 @@
 Teaches LLMs Contextual Integrity (CI) privacy reasoning by:
 
 1. **Extract** — mine `(sender, recipient, subject, attribute, transmission-principle)` information flow tuples and `(deontic, subject, act, condition)` Raz norms from 10 public-domain fiction novels using Qwen2.5-72B-AWQ as the extractor.
-2. **Fine-tune** — SFT (LoRA) on `(chunk → reasoning + structured IFTs)` pairs, then GRPO with a 6-component composite reward anchored by a *normative grounding* judge that scores completions against the per-book normative universe. Per-completion contrastive scoring penalizes alignment with a wrong book's norms.
-3. **Evaluate** — five CI benchmarks: GoldCoin-HIPAA, VLM-GeoPrivacy, PrivacyLens, ConfAIde, CI-RL Vignettes.
+2. **Fine-tune** — SFT (LoRA) on `(chunk → reasoning + structured IFTs)` pairs, then GRPO with the m-series modular reward: a verifiable R-DIRECT core plus two removable listwise-judge auxiliaries, R-GROUND (grounding against the per-book normative universe) and R-CONTRAST (discrimination against a wrong book's universe). A KTO arm trains on binary desirability labels derived from the same reward stack. (The earlier 6-component `directional` reward was removed 2026-08-12.)
+3. **Evaluate** — five CI benchmarks: GoldCoin-HIPAA, VLM-GeoPrivacy, PrivacyLens, ConfAIde, CIRL-729.
 
 ## Source corpus (10 novels, Project Gutenberg)
 
@@ -25,17 +25,16 @@ Teaches LLMs Contextual Integrity (CI) privacy reasoning by:
       │                                      ▼  dagspaces/grpo_training
       │                              norm_universe + embeddings
       │                                      │
-      └──► sft_data_prep ──► sft_training ──► reward_prep
-                                                  │
-                                                  ▼
-                                          grpo_training (policy update)
+      └──► sft_data_prep ──► sft_training ───┤
+                                             ▼
+                              grpo_training (m-series) / kto_training
                                                   │
                                                   ▼
                                    dagspaces/{goldcoin_hipaa,
                                                privacylens,
                                                vlm_geoprivacy_bench,
                                                confaide,
-                                               cirl_vignettes}
+                                               cirl}
 ```
 
 ## Research questions (paper)

@@ -74,10 +74,9 @@ tool (catalog snapshots, raw texts, per-book chunks). See
 | `slurm_cpu_beefy` | 0 | Heavy CPU (8 cores, 64 GB) |
 | `slurm_gpu_1x` | 1 | 9B inference, LoRA serving |
 | `slurm_gpu_2x` | 2 | 72B inference |
-| `slurm_gpu_3x` | 3 | Large inference TP=2 |
 | `slurm_gpu_4x` | 4 | 4-GPU inference |
-| `slurm_gpu_5x` | 5 | — |
 | `slurm_train_1x`..`4x` | 1–4 | SFT / GRPO training |
+| `slurm_sae_1x` | 1 | `sae_ontology` stages on `.venv-sae-cu129` |
 
 Per-node override inside a pipeline YAML:
 ```yaml
@@ -165,8 +164,8 @@ stages silently run on the CPU.**
 export PATH="$HOME/.local/bin:$PATH:/usr/local/slurm/current/bin"
 ```
 
-Two independent traps, both hit on 2026-07-13 (see
-`scripts/run_resume_top100_norms_extraction_gemma4.sh`):
+Two independent traps, both hit on 2026-07-13 (in
+`scripts/run_resume_top100_norms_extraction_gemma4.sh`, since removed in 83ec18d):
 
 1. **The SLURM clients are ssh-forwarding shims.** Compute nodes have the binaries but
    no `slurm.conf`/munge, so `~/.local/bin/{sacct,sbatch,scancel,sinfo,squeue}` are

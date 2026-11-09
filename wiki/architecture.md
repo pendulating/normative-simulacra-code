@@ -20,19 +20,26 @@ dagspaces/{name}/
 
 The orchestrator loads a pipeline YAML → topologically sorts nodes → resolves inputs via the ArtifactRegistry → submits each node to SLURM (via hydra-submitit) or runs it locally.
 
-## Six active dagspaces
+## Dagspaces
+
+Thirteen dagspaces have a `cli.py` (`common/` holds shared code and the `make_cli` entry helper, not a pipeline).
 
 | Dagspace | Role |
 |---|---|
 | `structured_extraction` | Extract CI tuples + Raz norms from fiction → normative simulacra |
-| `grpo_training` | SFT + GRPO with composite reward (includes norm-universe build) |
+| `grpo_training` | SFT, m-series GRPO, and the KTO arm (includes norm-universe build) |
 | `goldcoin_hipaa` | Healthcare CI benchmark (HIPAA court cases) |
-| `privacylens` | Agent action / QA leakage benchmark |
+| `privacylens` | Agent action / QA leakage benchmark (also hosts the CIRL-protocol pipelines) |
 | `vlm_geoprivacy_bench` | Visual geolocation CI benchmark |
 | `confaide` | ConfAIde tiers 1–2 paired with crowdsourced humans |
 | `cirl` | CIRL-729 synthetic action benchmark (leakage/utility, judge-free) |
+| `mmlu`, `simpleqa_verified` | Capability controls |
+| `eval_all` | Sweep driver: runs a model set across every benchmark |
+| `vlm_geoprivacy_aug` | Hypothetical-augmented geoprivacy variant (CVPR 2027) |
+| `ci_heuristic` | CI decision-heuristic traversal (CVPR 2027) |
+| `sae_ontology` | SAE width vs. normative ontology level |
 
-Deprecated (dot-prefixed, ignore for COLM): `.uair`, `.rule_tuples`.
+The deprecated `.uair` and `.rule_tuples` dagspaces were deleted in d02a520.
 
 ## Shared modules (`dagspaces/common/`)
 

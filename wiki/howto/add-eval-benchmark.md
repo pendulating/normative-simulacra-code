@@ -53,7 +53,7 @@ If you want the benchmark to participate in cross-benchmark sweeps, register the
 ## Register in paper artifacts
 
 - Add an entry to the benchmark table in `papers/colm26_normative-simulacra/03_methods.tex`
-- Add run commands to `EXPERIMENTS.md` and the ablation matrix
+- Add run commands to `wiki/howto/run-experiments.md` and its ablation matrix
 - Add W&B project name to the inventory
 
 ## Guided decoding note

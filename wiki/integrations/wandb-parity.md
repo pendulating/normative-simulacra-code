@@ -70,7 +70,7 @@ local data loss.
 ## Scope and non-goals
 
 - Applies to the **shared eval loop** dagspaces (goldcoin_hipaa,
-  privacylens, confaide, cirl_vignettes, vlm_geoprivacy_bench, mmlu,
+  privacylens, confaide, cirl, vlm_geoprivacy_bench, mmlu,
   simpleqa_verified, …). `grpo_training` / `structured_extraction` don't emit
   benchmark metrics.json and are out of scope.
 - The mirror never *reads* W&B at eval time — disk stays the source of

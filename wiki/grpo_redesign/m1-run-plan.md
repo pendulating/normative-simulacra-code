@@ -1,5 +1,7 @@
 # m1 run plan — execution order, model scope, readiness gating
 
+> **Status (2026-11-09):** Executed and superseded: the m1 wave ran 2026-07-26 and the m2 re-run (`conf/sweep/grpo_m2_grid.yaml`) produced the shipped `full` cell. The R-OUTCOME answerer this plan budgets was removed 2026-08-12 in 8c1686f, and the keeper surfaces it protects (`online_rground_external.yaml`, `rewards.py`) in c6e4474. Kept as a historical record.
+
 **Parent:** [README.md](README.md) · **Date:** 2026-07-24 · **Revised:**
 2026-07-24 (rewritten for 4× training concurrency; 6-GPU budget = 4 policy
 lanes + 2 judge/answerer) · **Status:** active plan · Cell definitions,

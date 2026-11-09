@@ -1,5 +1,5 @@
 # 4-GPU SLURM launcher for TRL training stages (SFT/GRPO).
-# Based on slurm_gpu_4x_16cpu but with training-specific settings.
+# Derived from the since-removed slurm_gpu_4x_16cpu, with training-specific settings.
 _target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
 submitit_folder: ${hydra.sweep.dir}/.submitit/%j
 timeout_min: 4320

@@ -1,5 +1,7 @@
 # GRPO field notes — external RL-paper synthesis → v13a plan (μ=2 / Clip-Higher activation)
 
+> **Status (2026-11-09):** The staged v13a launcher `scripts/run_grpo_v13a_mu2.sh` and the old stack it targets were removed in c6e4474. Kept as a historical record.
+
 **Date:** 2026-07-16 · **Author:** paper synthesis + staging · **Status:** synthesis done; v13a staged, pre-launch
 
 Continues [2026-07-03_v12a_plan.md](2026-07-03_v12a_plan.md) (v12a itself is

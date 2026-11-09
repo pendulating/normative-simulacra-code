@@ -29,8 +29,8 @@ was set by a falsified alternative, not taste. TRL 0.29.1.
 
 The m-series training config is one new yaml (`training/grpo/m_series.yaml`)
 that carries this block verbatim plus the module keys — it must **not**
-inherit from `online_rground_external.yaml` (that file is keeper-frozen and
-carries the legacy reward keys the m-series deletes).
+inherit from `online_rground_external.yaml` (that file was keeper-frozen and
+carried the legacy reward keys the m-series deletes; removed in c6e4474).
 
 ## Relation to the v13a arm
 

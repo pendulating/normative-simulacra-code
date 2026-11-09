@@ -1,5 +1,7 @@
 # GRPO redesign field notes — top100-flows run plan (the data lever)
 
+> **Status (2026-11-09):** Its launch script `scripts/run_grpo_top100_flows.sh` was removed in 83ec18d and its training config `training/grpo=online_rground_external` in c6e4474. Kept as a historical record.
+
 **Date:** 2026-07-08 · **Status:** planned + scripts staged (`scripts/run_extract_top100_flows.sh` → `scripts/run_grpo_top100_flows.sh`); launch gated on the v12a verdict · **Author:** design from the 2026-07-08 critical assessment
 
 Continues [2026-07-08_critical_assessment.md](2026-07-08_critical_assessment.md)

@@ -87,6 +87,7 @@ dagspaces/
 │   ├── eval_schemas.py          # Shared evaluation dataclasses
 │   ├── stage_utils.py           # Dotenv loading, JSON utils
 │   ├── config_schema.py         # Pipeline/node dataclasses
+│   ├── toolemu/                 # Vendored toolemu subset (Apache 2.0) for agent prompts
 │   └── runners/base.py          # StageRunner protocol
 │
 ├── structured_extraction/            # Norm extraction from fiction
@@ -95,7 +96,6 @@ dagspaces/
 ├── goldcoin_hipaa/              # GoldCoin-HIPAA evaluation
 ├── privacylens/                 # PrivacyLens evaluation
 ├── cirl/                        # CIRL-729 judge-free leakage / utility
-│   └── toolemu/                 # Vendored toolemu (Apache 2.0) for agent prompts
 ├── confaide/                    # ConfAIDE 6-tier evaluation
 ├── vlm_geoprivacy_bench/        # VLM-GeoPrivacy evaluation
 │
@@ -118,16 +118,16 @@ Organized as `{family}/{variant}.yaml`:
 
 | Family | Variants | Params |
 |--------|----------|--------|
-| `qwen3.5-9b` | `base`, `sft-ci`, `grpo-v3-*` | 9B |
-| `qwen3-8b` | `base`, `sft-ci`, `grpo-ci` | 8B |
+| `qwen3.5-9b` | `base`, `instruct`, `sft-ci`, `sft-canonical*`, `m2-*`, `k3-*` | 9B |
+| `qwen3-8b` | `instruct` | 8B |
 | `qwen3.5-27b` | `base` | 27B |
-| `qwen2.5-72b` | `base`, `awq`, `instruct-awq` | 72B |
+| `qwen2.5-72b` | `awq`, `instruct`, `instruct-awq` | 72B |
+| `gemma-4-31b` | `base`, `instruct` | 31B |
 | `gemma-3-12b` | `it`, `it-sft-ci` | 12B |
-| `llama3.1-8b` | `instruct` | 8B |
-| `llama3.3-70b` | `instruct` | 70B |
-| `gpt-oss-20b` | `base` | 20B |
-| `phi-4` | `base` | 14B |
-| ... | `cirl`, `context-reasoner`, `by_book`, `openthinker*` | various |
+| `llama3.1-8b` | `base`, `instruct`, `sft-canonical*` | 8B |
+| `gpt-oss-20b` | `instruct`, `sft-ci`, `sft-canonical*` | 20B |
+| `phi-4` | `instruct`, `sft-ci`, `sft-canonical*`, `multimodal-instruct*` | 14B |
+| ... | `cirl`, `context-reasoner`, `by_book`, `openthinker*`, `gemma-4-*`, `qwen3.5-{2b,4b}`, ... | various |
 
 ---
 
@@ -150,7 +150,7 @@ Requires CUDA GPUs. Models are downloaded to a local zoo directory and reference
 
 ## Running Experiments
 
-See `EXPERIMENTS.md` (local only, not tracked in repo) for the full COLM execution guide.
+See `wiki/howto/run-experiments.md` for the full COLM execution guide.
 
 ### Quick start
 

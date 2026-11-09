@@ -34,10 +34,11 @@ Three forces converge on a rewrite:
    mix. In the redesign, **an ablation cell is created by literally deleting
    one module from a config list** — nothing else moves.
 
-**What is frozen:** the v9-ckpt100 keeper and its exact code path
-(`reward_composition: directional` + `online_rground_external.yaml`) stay
-untouched and byte-reproducible for the paper's existing results. The redesign
-is a parallel stack, not an edit of the old one.
+**What was frozen:** the v9-ckpt100 keeper and its exact code path
+(`reward_composition: directional` + `online_rground_external.yaml`) stayed
+untouched while the redesign was built as a parallel stack. After v9 was
+deprecated (2026-08-05) that path was removed 2026-08-12 (c6e4474), and the
+remaining v9-era code in 3003c0a; the m-series is now the only reward path.
 
 ## The external template: Memory-R1's GRPO (ACL 2026)
 
@@ -212,8 +213,9 @@ statement of the governing rule.
 The same scenario template generates `R-OUTCOME`'s probe questions — shared
 templating, used in two places: as a *training task* (batteries the policy
 answers) and as a *measurement instrument* (single probes the frozen answerer
-answers from the policy's extraction). Builder: `_generate_vignettes`
-(`stages/grpo_training.py:28`); force→gold map / deontic axis: `deontic.py`
+answers from the policy's extraction). Builder: `probes.template_probe`, used
+by `batteries.build_batteries` (it mirrors the v-era `_generate_vignettes`,
+removed in 3003c0a); force→gold map / deontic axis: `deontic.py`
 `FORCE_TO_GOLD` (single source of truth).
 
 ### Not modules (fixed infrastructure, identical across all cells)

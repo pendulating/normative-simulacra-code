@@ -1,5 +1,7 @@
 # Data — corpora, universes, splits, feasibility
 
+> **Status (2026-11-09):** The corpus, universe and split decisions still back the live m-series stack (ModularReward with the `R-DIRECT` core); the `R-OUTCOME` probe/answerer path this page sizes was removed 2026-08-12 in 8c1686f, and `scripts/run_probe_calibration.py` in 83ec18d. Kept as a historical record.
+
 **Parent:** [README.md](README.md) · **Date:** 2026-07-16 · **Status:** drafted
 · All counts below measured on the actual artifacts (commands preserved in
 the session log of 2026-07-16); battery counts are **lower bounds** (exact

@@ -43,8 +43,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from dagspaces.grpo_training.stages.parsing import parse_judgment_completion as _parse_judgment_completion
 
-# Direction-multiplier tier boundaries (deontic.appropriateness_multiplier at
-# the production floors app_floor=0.4 / app_floor_prohibit=0.1): correct 1.0,
+# Direction-multiplier tier boundaries (the removed v9 deontic.appropriateness_multiplier,
+# deleted 2026-11-09 in 3003c0a, at the production floors app_floor=0.4 / app_floor_prohibit=0.1): correct 1.0,
 # hedge 0.7, false-permit 0.1. v12a adds rground_app_hedge_prohibit=0.5 — a
 # hedge on a prohibited-governed flow lands at 0.5 exactly, binned as its own
 # "hedge_prohibit" tier (tight ±0.01 window; in pre-v12a runs a 0.50 mean is a

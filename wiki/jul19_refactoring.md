@@ -1,5 +1,7 @@
 # Refactoring Review — 2026-07-19
 
+> **Status (2026-11-09):** Several modules cited below are gone: `rewards.py` and the keeper path (Finding 6) were removed in c6e4474, the remaining v9-era GRPO code in 3003c0a, and the `cirl_vignettes` dagspace was retired 2026-07-21. Kept as a historical record.
+
 A review of the Trawler codebase (`dagspaces/`, ~58k lines of Python) for
 redundancy and unnecessary complexity, judged against the
 [Jane Street House Style](https://opensource.janestreet.com/standards/)

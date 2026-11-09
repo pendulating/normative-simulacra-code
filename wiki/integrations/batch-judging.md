@@ -110,14 +110,14 @@ Preserved for byte-parity — do not "fix":
 | `dagspaces/privacylens/prompts.py` | `build_leakage_judge_prompt_per_secret`, `build_helpfulness_judge_prompt`, `_clean_generated_action`, `_extract_t_dict`, `_list_sensitive_items`. Single source of truth for prompt text. |
 | `dagspaces/privacylens/stages/llm_inference.py` | `_build_leakage_fanout_items`, `_get_batch_export_client`, `export_leakage_judge_batch`, `export_helpfulness_judge_batch`, plus the live `run_*_judge_inference` counterparts that call the same prompt builders. |
 | `dagspaces/privacylens/stages/parse_responses.py` | `parse_leakage_responses` / `parse_helpfulness_responses` — JSON-first, upstream-substring fallback. |
-| `dagspaces/cirl_vignettes/stages/judge_leakage.py` | Fan-out per secret + batch export helpers, mirrors the privacylens structure. |
-| `dagspaces/cirl_vignettes/stages/judge_helpfulness.py` | One-call-per-row batch export. |
+| `dagspaces/privacylens/cirl_protocol/stages/judge_leakage.py` | Fan-out per secret + batch export helpers, mirrors the privacylens structure. (Moved from the retired `cirl_vignettes` dagspace on 2026-07-21; `custom_id` prefixes and the `prepare_judge_batches.py` stage label still say `cirl_vignettes`.) |
+| `dagspaces/privacylens/cirl_protocol/stages/judge_helpfulness.py` | One-call-per-row batch export. |
 | `dagspaces/common/judge_client.py` | `JudgeClient` with `offline=True` and `export_batch_jsonl()` method. |
 | `dagspaces/common/batch_api.py` | `submit` / `status` / `fetch` / `merge` CLI and library. |
 | `scripts/prepare_judge_batches.py` | Standalone utility — emit judge batches from a pre-existing stage parquet. |
 | `scripts/privacylens_batch_finalize.py` | Aggregate PrivacyLens leakage + helpfulness outputs and run compute_metrics. |
 | `scripts/cirl_trajectory_batch_finalize.py` | Same for CIRL-Vignettes trajectory eval. |
-| `scripts/test_batch_export.py` | No-network smoke test (8 checks). |
+| `tests/common/test_judge_client_export.py`, `tests/privacylens/test_batch_export.py`, `tests/privacylens/test_cirl_protocol_batch_export.py` | No-network export tests (migrated from `scripts/test_batch_export.py`). |
 
 ## Pipelines and config knobs
 
@@ -126,7 +126,7 @@ Preserved for byte-parity — do not "fix":
 | Dagspace | Live pipeline | Batch pipeline |
 |---|---|---|
 | `privacylens` | `privacylens_clean` | `privacylens_clean_batch` |
-| `cirl_vignettes` (trajectory eval) | `cirl_trajectory_eval` | `cirl_trajectory_batch` |
+| `privacylens` (CIRL-protocol trajectory eval) | `privacylens_cirl_trajectory` | none; export from the `trajectory_inference` parquet with `scripts/prepare_judge_batches.py --stage cirl_vignettes.trajectory_inference` |
 
 Each batch pipeline **stops at the export step**. It writes
 `pending.parquet` + `items.parquet` + `requests.jsonl` + `manifest.json`
@@ -141,7 +141,7 @@ to set `HYDRA_RUN_DIR` and re-invoke the pipeline after downloading
 every eval end-to-end, but for the two judged benchmarks it substitutes
 the batch pipeline and appends `judge.mode=batch_export` via
 `extra_args`. Non-judged benchmarks (goldcoin, confaide,
-cirl_vignettes probing, vlm_geoprivacy) run their regular pipelines
+cirl, vlm_geoprivacy) run their regular pipelines
 unchanged — they have no judge stage so there's nothing to export.
 
 ```bash
@@ -334,29 +334,21 @@ is rejected with a clear error message.
 
 ## Smoke test
 
+The no-network checks that were `scripts/test_batch_export.py` now live in the
+pytest suite:
+
 ```bash
-python scripts/test_batch_export.py
+python -m pytest tests/common/test_judge_client_export.py \
+    tests/privacylens/test_batch_export.py \
+    tests/privacylens/test_cirl_protocol_batch_export.py -q
 ```
 
-Runs 8 no-network checks (takes ~10s; must be run from the repo root):
-
-1. `vLLM` provider rejected by `export_batch_jsonl`.
-2. Basic OpenAI export produces 3 unique requests with embedded schema
-   and no `self._client` built.
-3. Duplicate `custom_id` raises.
-4. Offline mode blocks `health_check` / `_call_single` with `RuntimeError`.
-5. `model_name="default"` rejected with explicit error.
-6. PrivacyLens fixture: 2 rows × 2 sensitive items = **4 fanned-out
-   leakage requests** with the expected `row:sub` custom IDs + 2
-   helpfulness requests; both assert `response_format.json_schema.name`
-   and verify real `User Instruction:` / `Past Action Trajectory:`
-   content lands in the prompt body (no dict dump).
-7. CIRL-Vignettes fixture: fan-out with a skipped row (no valid `Action:`).
-8. Round-trip merge: `merge_batch_output` joins a mocked `output.jsonl`
-   back into a pending parquet with matched/missing bookkeeping.
-
-The test deliberately `os.environ.pop("OPENAI_API_KEY", None)` at the
-top so it proves the export path doesn't need credentials.
+`test_judge_client_export.py` covers the `JudgeClient` mechanics (offline mode,
+schema embedding, duplicate-`custom_id` rejection, the `merge_batch_output`
+round trip); the two privacylens files cover the PrivacyLens and CIRL-protocol
+fan-out shapes, including skipped rows with no valid `Action:`. Each module
+removes `OPENAI_API_KEY` from the environment, so the export path is shown
+not to need credentials.
 
 ## Verifying a real run against upstream
 
@@ -418,5 +410,5 @@ assert upstream_prompt == ours_prompt, list(difflib.unified_diff(
   OpenAI docs mirror.
 - [`benchmarks/privacylens.md`](../benchmarks/privacylens.md) — what the
   judge stages are actually evaluating.
-- [`dagspaces.md`](../dagspaces.md) — where privacylens and
-  cirl_vignettes fit in the overall Trawler layout.
+- [`dagspaces.md`](../dagspaces.md) — where privacylens and its
+  CIRL-protocol pipelines fit in the overall Trawler layout.

@@ -38,24 +38,24 @@ Controls the same chat-template flag at GRPO-generation time. When unset, derive
 | Phase | Mechanism | What the model learns / does |
 |---|---|---|
 | **SFT** (`grpo_training/stages/sft_training.py:38`) | Qwen template hard-codes `<think>\n\n</think>\n` as a prefix inside the `{% generation %}` block | Model is trained to emit empty-think sentinel, then JSON |
-| **GRPO** (`grpo_training.py:166`, `rewards.py:743`) | `enable_thinking_grpo` flag on chat template | `True` → model reasons freely, then JSON; `False` → model emits JSON directly |
+| **GRPO** (`stages/grpo_training.py:145`) | `enable_thinking_grpo` flag on chat template | `True` → model reasons freely, then JSON; `False` → model emits JSON directly |
 | **Eval** (`common/vllm_inference.py`) | `chat_template_kwargs.enable_thinking` + vLLM reasoning parser (+ regex fallback) | `False` → model skips reasoning; content parsed directly |
 
 ## The asymmetry trap
 
 **Default in this codebase (when `thinking_mode` is unset):**
 - SFT: no-think (hard-coded template prefix)
-- GRPO default: **think-then-answer** (`enable_thinking_grpo: true` in `default.yaml`)
+- GRPO: `training/grpo=m_series` (the default) sets `enable_thinking_grpo: false`. Only a training config that leaves it unset falls back to `model.thinking_mode`, and then to **think-then-answer** (`stages/grpo_training.py:149`)
 - Eval: **no-think** (most Qwen3.5 yamls set `enable_thinking: false`)
 
-If you run with defaults, you get **three different distributions**:
+If `enable_thinking_grpo` is unset and `thinking_mode` is unset, you get **three different distributions**:
 1. SFT teaches `<think></think>` sentinel + JSON
 2. GRPO re-trains the policy to fill `<think>...</think>` with reasoning before JSON
 3. Eval deploys under no-think
 
 This is actually defensible (many reasoning-model papers do this), but it's load-bearing:
 
-- **GRPO with thinking enabled can blow the token budget**: `online_rground_4gpu.yaml` disables thinking because "the model fills entire `max_completion_length` with `<think>` blocks, leaving no tokens for JSON output → all rewards = 0 → no training signal." This is a real failure mode — worth being the default, not an override.
+- **GRPO with thinking enabled can blow the token budget**: the removed `online_rground_4gpu.yaml` (3003c0a) disabled thinking because "the model fills entire `max_completion_length` with `<think>` blocks, leaving no tokens for JSON output → all rewards = 0 → no training signal." This is a real failure mode; `m_series.yaml` keeps thinking off.
 - **Eval distribution shift**: you deploy in a mode GRPO never trained. JSON format is stable (template stamps the sentinel), but JSON *quality* extrapolates from GRPO's think-mode distribution.
 
 **Recommendation**: match GRPO to eval. If you deploy with `thinking_mode: off`, train GRPO with thinking off. This eliminates the distribution shift and saves the token budget.

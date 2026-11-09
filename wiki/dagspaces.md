@@ -22,7 +22,7 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 
 **Default extractor**: `qwen2.5-72b/awq` (2-GPU, guided decoding for schema validity).
 
-**Extras**: `ci_schema.py`, `schema_builders.py` — JSON Schemas for guided decoding; `logging_filters.py` — per-book logging.
+**Extras**: `ci_schema.py` — JSON Schemas for guided decoding.
 
 **Gotcha — prompt defaults**: always use the fiction-specific pipeline variants when processing Gutenberg text (`COLM_norms_fiction_prefetched`, `COLM_flows_fiction_prefetched`, `ci_extraction_from_reasoning_fiction`). The base `ci_extraction.yaml` defaults to **prescriptive** prompts (written for religious texts) and will produce misaligned output on fiction.
 
@@ -40,20 +40,17 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 | Pipeline | DAG |
 |---|---|
 | `sft_only` | sft_data_prep → sft_training |
-| `norm_universe_and_reward_prep` | norm_universe → reward_prep (one-time) |
-| `full_training` | norm_universe + sft_data_prep → sft_training + reward_prep → grpo_training |
-| `grpo_only` | grpo_training (reuses existing SFT checkpoint + cache) |
-| `grpo_programmatic_only` | GRPO with `R_ground` zeroed; weights redistributed to 5 programmatic components |
-| `grpo_only_online` / `grpo_only_online_external` | Online `R_ground` via embedding + judge HTTP servers |
-| `grpo_with_norms` | Norm-aware variant |
+| `norm_universe_only` | norm_universe (embed per-book norms → `norm_universes.json` + embeddings) |
+| `grpo_only_online_external` (default) | grpo_training against an existing SFT adapter (`model.lora_path`); embedding + judge servers run externally |
+| `kto_only` | kto_training over the frozen K1 dataset (one arm per invocation) |
 
-**Stages** (see `runners/__init__.py`): `norm_universe`, `sft_data_prep`, `sft_training`, `reward_prep`, `grpo_training`.
+**Stages** (see `runners/__init__.py`): `norm_universe`, `sft_data_prep`, `sft_training`, `grpo_training`, `kto_training`.
 
-**Training overrides**: `training/sft=<default|sft_27b|gpt_oss|no_negatives>`, `training/grpo=<default|colocate_1gpu_9b|online_rground_4gpu|...>`.
+**Training overrides**: `training/sft=<default|sft_27b|gpt_oss|no_negatives|...>`, `training/grpo=<m_series|m_series_2gpu>`, `training/kto=k_series`. The m-series cells are defined in `conf/sweep/grpo_m2_grid.yaml`.
 
-**Inputs (via `server.env`)**: `CI_REASONING_PATH`, `CI_EXTRACTION_PATH`, `ABSTRACTED_NORMS_PATH`, plus (for `grpo_only`) `SFT_CHECKPOINT_PATH`, `REWARD_CACHE_PATH`, `NORM_UNIVERSES_PATH`, `SFT_PAIRS_PATH`.
+**Inputs (via `server.env`)**: `CI_REASONING_PATH`, `CI_EXTRACTION_PATH` (SFT), `ABSTRACTED_NORMS_PATH` (norm universe), plus for GRPO `NORM_UNIVERSES_PATH` and optional `NORM_EMBEDDINGS_PATH`.
 
-**Outputs**: `norm_universes.json` + `embeddings/*.npy`, `reward_cache.parquet`, `sft/checkpoint/`, `grpo/checkpoint/`.
+**Outputs**: `norm_universes.json` + `embeddings/`, `sft_data/sft_pairs.parquet`, `sft/checkpoint/`, `grpo/checkpoint/`, `kto/checkpoint/`.
 
 ---
 
