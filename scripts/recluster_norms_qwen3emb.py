@@ -20,9 +20,9 @@ import pandas as pd
 from sentence_transformers import SentenceTransformer
 
 # ── Paths ──
-NORMS_PATH = "/share/pierson/matt/n2s4cir/data/fiction10/structured_norms.parquet"
-MODEL_PATH = "/share/pierson/matt/zoo/models/Qwen3-Embedding-8B"
-OUTPUT_DIR = "/share/pierson/matt/n2s4cir/data/fiction10"
+NORMS_PATH = "/share/ju/matt/n2s4cir/data/fiction10/structured_norms.parquet"
+MODEL_PATH = "/share/ju/matt/zoo/models/Qwen3-Embedding-8B"
+OUTPUT_DIR = "/share/ju/matt/n2s4cir/data/fiction10"
 
 # ── Clustering params ──
 MIN_CLUSTER_SIZE = 3

@@ -20,7 +20,7 @@ def _(mo):
     `notebooks/COLM26/norm_simulacra/norm_flow_embedding_space.ipynb`, which
     produced the current main-paper figure
     (`figures/norm_flow_per_book_umap.pdf`, `\autoref{fig:norm-flow-per-book-umap}`)
-    off `/share/pierson/matt/n2s4cir/data/fiction10` — a **stale
+    off `/share/ju/matt/n2s4cir/data/fiction10` — a **stale
     Qwen2.5-72B-AWQ-era extraction produced under the wrong prompts** (the
     2026-07-12 prompt-wiring fix). Everything below is recomputed on the
     canonical Gemma-4-31B-it fiction10 artifacts, the same ones

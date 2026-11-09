@@ -333,7 +333,7 @@ def _():
     JUDGE_ATTESTED_MULTIRUNS = {
         "2026-07-18_eval_teacher_gemma4_31b/10-04-59": "curl http://klara.tech.cornell.edu:8002/v1/models immediately "
         "before launch (2026-07-18) returned exactly one served model: "
-        "/share/pierson/matt/zoo/models/Gemma-4-31B-it. The sweep pins "
+        "/share/ju/matt/zoo/models/Gemma-4-31B-it. The sweep pins "
         "JUDGE_SERVER_URL to that host and the server ran uninterrupted "
         "(job 920636) across the run.",
     }

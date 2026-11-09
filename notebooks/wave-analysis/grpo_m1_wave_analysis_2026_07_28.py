@@ -72,7 +72,7 @@ def _():
     import numpy as np
     import pandas as pd
 
-    M1_ROOT = Path("/share/pierson/matt/UAIR/multirun")
+    M1_ROOT = Path("/share/ju/matt/normative-simulacra/multirun")
     M1_CELLS = {
         "core": "2026-07-26_grpo_m1_core/00-13-20/cell=core",
         "-outcome": "2026-07-26_grpo_m1_-outcome/00-13-20/cell=minus_outcome",

@@ -18,7 +18,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from scripts.probe_reranker_framings import load_pairs, render_flow_nl
 from scripts.validate_reranker_judge import _spearman, _pearson
 
-MODEL = "/share/pierson/matt/zoo/models/mdeberta_v3_base_xnli_multilingual_nli_2mil7"
+MODEL = "/share/ju/matt/zoo/models/mdeberta_v3_base_xnli_multilingual_nli_2mil7"
 # config id2label: 0=entailment, 1=neutral, 2=contradiction
 E, N, C = 0, 1, 2
 

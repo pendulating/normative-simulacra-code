@@ -92,7 +92,7 @@ def main():
         return 2
     client = RerankerJudgeClient(
         base_url=url,
-        model_name="/share/pierson/matt/zoo/models/Qwen3-Reranker-8B",
+        model_name="/share/ju/matt/zoo/models/Qwen3-Reranker-8B",
         max_workers=16,
     )
     pairs = load_pairs()

@@ -2,7 +2,7 @@
 # Llama-3.2-11B-Vision + SFT LoRA adapter via native transformers fallback
 # (vLLM 0.18 dropped Mllama support; LoRA merged at load time by fallback)
 model:
-  model_source: /share/pierson/matt/zoo/models/Llama-3.2-11B-Vision
+  model_source: /share/ju/matt/zoo/models/Llama-3.2-11B-Vision
   model_family: llama-vision
   lora_path: ${project_root:}/multirun/2026-03-25_grpo_training/15-28-47/sft_only/outputs/sft/checkpoint
   engine_kwargs:

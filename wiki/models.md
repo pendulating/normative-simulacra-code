@@ -22,7 +22,7 @@ Dagspace-local overrides (e.g. `dagspaces/vlm_geoprivacy_bench/conf/model/`) tak
 
 ## Model zoo
 
-Weights live at `/share/pierson/matt/zoo/models/<ModelName>/`. Existing entries:
+Weights live at `/share/ju/matt/zoo/models/<ModelName>/`. Existing entries:
 
 ```
 Qwen3.5-{0.8,2,4,9,27}B, Qwen3.5-9B-SFT-CI, Qwen3.5-9B-SFT-from-2026-03-21
@@ -47,7 +47,7 @@ Minimal base model:
 ```yaml
 # @package _global_
 model:
-  model_source: /share/pierson/matt/zoo/models/Qwen3.5-9B
+  model_source: /share/ju/matt/zoo/models/Qwen3.5-9B
   model_family: qwen3.5
   chat_template_kwargs:
     enable_thinking: false
@@ -65,9 +65,9 @@ SFT/GRPO checkpoint variant (vLLM native LoRA):
 ```yaml
 # @package _global_
 model:
-  model_source: /share/pierson/matt/zoo/models/Qwen3.5-9B
+  model_source: /share/ju/matt/zoo/models/Qwen3.5-9B
   model_family: qwen3.5
-  lora_path: /share/pierson/matt/UAIR/multirun/.../sft_only/outputs/sft/checkpoint
+  lora_path: /share/ju/matt/normative-simulacra/multirun/.../sft_only/outputs/sft/checkpoint
   chat_template_kwargs:
     enable_thinking: false
   engine_kwargs:

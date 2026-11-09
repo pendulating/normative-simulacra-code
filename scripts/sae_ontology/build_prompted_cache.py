@@ -66,13 +66,13 @@ from dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
     truncate_to_hooked_layer,
 )
 
-MODEL_DIR = "/share/pierson/matt/zoo/models/gemma-4-12B-it"
+MODEL_DIR = "/share/ju/matt/zoo/models/gemma-4-12B-it"
 HOOK_TEMPLATE = "model.language_model.layers.{layer}"
 PROMPT_YAML = (
     f"{REPO}/dagspaces/grpo_training/conf/prompt/ci_extraction.yaml"
 )
 TOP100 = (
-    "/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet"
+    "/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet"
 )
 LABELLED = (
     f"{REPO}/outputs/sae_rollouts/inputs/probe_chunks_labelled.parquet"

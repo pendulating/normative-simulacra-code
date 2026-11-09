@@ -38,7 +38,7 @@ export PYTHONUNBUFFERED=1
 export TOKENIZERS_PARALLELISM=false
 # torchcodec in the canonical venv needs the pinned FFmpeg runtime
 # (project_cu129_aux_package_build); without it the transformers import dies.
-export LD_LIBRARY_PATH="/share/pierson/matt/zoo/ffmpeg-libs/n7.1/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="/share/ju/matt/zoo/ffmpeg-libs/n7.1/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 cd "$PROJECT_ROOT"
 mkdir -p "$OUT" logs
 

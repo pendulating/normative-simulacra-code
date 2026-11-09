@@ -56,7 +56,7 @@ cd "$PROJECT_ROOT"
 
 mkdir -p "$PROJECT_ROOT/.bench/top100_resume_2026_07_13"
 
-FICTION_CHUNKS_PATH="${FICTION_CHUNKS_PATH:-/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet}"
+FICTION_CHUNKS_PATH="${FICTION_CHUNKS_PATH:-/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet}"
 if [[ ! -f "$FICTION_CHUNKS_PATH" ]]; then
   echo "ERROR: chunk source not found: $FICTION_CHUNKS_PATH" >&2
   exit 1

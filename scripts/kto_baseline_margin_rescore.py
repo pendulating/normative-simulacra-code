@@ -39,7 +39,7 @@ sys.path.insert(0, str(ROOT))
 from dagspaces.common.stage_utils import ensure_dotenv  # noqa: E402
 
 K1_DIR = ROOT / "outputs/2026-07-31_k1_full"
-EMB_MODEL = "/share/pierson/matt/zoo/models/Qwen3-Embedding-8B"
+EMB_MODEL = "/share/ju/matt/zoo/models/Qwen3-Embedding-8B"
 N_SAMPLES = 8        # identical to the probe
 GEN_SEED = 7         # identical to the probe
 TAU = 0.55

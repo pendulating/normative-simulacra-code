@@ -60,7 +60,7 @@ from dagspaces.grpo_training.stages.norm_universe import EMBED_INSTRUCTION  # no
 from scripts.norm_neighbors import DEFAULT_CACHE_DIR, embed_cached  # noqa: E402
 
 UNIVERSE = ROOT / "outputs/2026-07-25_universe_fiction10_polarity"
-EMB_MODEL = "/share/pierson/matt/zoo/models/Qwen3-Embedding-8B"
+EMB_MODEL = "/share/ju/matt/zoo/models/Qwen3-Embedding-8B"
 
 
 def parse_cited(raw) -> list[str]:

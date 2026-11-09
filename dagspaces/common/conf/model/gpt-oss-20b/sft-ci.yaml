@@ -1,7 +1,7 @@
 # @package _global_
 # GPT-OSS-20B with SFT LoRA merged into base weights
 model:
-  model_source: /share/pierson/matt/zoo/models/GPT-OSS-20B-SFT-merged
+  model_source: /share/ju/matt/zoo/models/GPT-OSS-20B-SFT-merged
   model_family: gpt-oss
   is_finetuned: true
   chat_template_kwargs: {}

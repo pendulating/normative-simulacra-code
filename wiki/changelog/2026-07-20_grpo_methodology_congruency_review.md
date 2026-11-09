@@ -96,7 +96,7 @@ dataset rows with identical formatted prompts would merge two TRL groups of
    `JUDGE_MODEL=` serves a model whose name mismatches the dagspace's
    `judge_model.model_source` → API calls fail (or, if overridden
    carelessly, silently judge with the wrong model). Reproduction of
-   keeper-era reward requires `JUDGE_MODEL=/share/pierson/matt/zoo/models/Qwen3.6-27B`.
+   keeper-era reward requires `JUDGE_MODEL=/share/ju/matt/zoo/models/Qwen3.6-27B`.
 2. **`dev_fraction`**: wiki claimed production runs a 0.05 held-out reward
    eval; production is `0.0` (disabled 2026-06-15 — colocate OOM, yaml
    lines 291-304). Promotion gates read train-side signals instead.

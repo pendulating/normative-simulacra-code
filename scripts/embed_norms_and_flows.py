@@ -142,7 +142,7 @@ def main():
     parser = argparse.ArgumentParser(description="Embed norms and flows via vLLM server")
     parser.add_argument("--data-dir", required=True, help="Path to fiction10 data directory")
     parser.add_argument("--server-url", default="http://localhost:8001", help="vLLM embedding server URL")
-    parser.add_argument("--model-name", default="/share/pierson/matt/zoo/models/Qwen3-Embedding-8B", help="Model name as registered in vLLM (must match the path passed to vllm serve)")
+    parser.add_argument("--model-name", default="/share/ju/matt/zoo/models/Qwen3-Embedding-8B", help="Model name as registered in vLLM (must match the path passed to vllm serve)")
     parser.add_argument("--batch-size", type=int, default=64)
     args = parser.parse_args()
 

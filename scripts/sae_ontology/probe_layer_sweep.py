@@ -95,7 +95,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from span_signal_survival import collect_spans, lobo, macro_f1  # noqa: E402
 
 HOOK_TEMPLATE = "model.language_model.layers.{layer}"
-MODEL_DIR = "/share/pierson/matt/zoo/models/gemma-4-12B-it"
+MODEL_DIR = "/share/ju/matt/zoo/models/gemma-4-12B-it"
 PHASE_B = "/scratch/{user}/sae_ontology/phase_b"
 
 # The layer-25 result this sweep must reproduce. Not a hard assert — the cache

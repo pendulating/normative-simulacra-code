@@ -85,7 +85,7 @@ whole group to 0.5).
 > implementations).
 >
 > **Empirical impact on the existing COLM data**
-> (`/share/pierson/matt/n2s4cir/data/fiction10/ci_reasoning.parquet`,
+> (`/share/ju/matt/n2s4cir/data/fiction10/ci_reasoning.parquet`,
 > 2,993 chunks): only **8 chunks (0.27%) exceed 6000 chars, max 6736**
 > (Les Misérables 0.8%, Anna Karenina 0.2%, Middlemarch 0.3%; mean 5628).
 > The already-extracted data is fine to keep — "chunks of up to ~6000

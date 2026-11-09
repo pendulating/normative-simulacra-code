@@ -7,9 +7,9 @@ that the LoRA targets.
 
 Usage:
     python scripts/merge_lora_safetensors.py \
-        --base /share/pierson/matt/zoo/models/GPT-OSS-20B \
+        --base /share/ju/matt/zoo/models/GPT-OSS-20B \
         --adapter $TRAWLER_PROJECT_ROOT/multirun/2026-03-24_grpo_training/22-42-18/sft_only/outputs/sft/checkpoint \
-        --output /share/pierson/matt/zoo/models/GPT-OSS-20B-SFT-merged
+        --output /share/ju/matt/zoo/models/GPT-OSS-20B-SFT-merged
 """
 
 import argparse

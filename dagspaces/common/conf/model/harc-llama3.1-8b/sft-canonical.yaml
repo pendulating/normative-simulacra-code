@@ -6,7 +6,7 @@
 # Source run: 2026-07-15_sft_canonical_gemma4/00-07-44/8
 # Artifact:   ${project_root:}/multirun/2026-07-15_sft_canonical_gemma4/00-07-44/8
 model:
-  model_source: /share/pierson/matt/zoo/models/HARC-Llama-3.1-8B-Instruct
+  model_source: /share/ju/matt/zoo/models/HARC-Llama-3.1-8B-Instruct
   model_family: llama3
   lora_path: ${project_root:}/multirun/2026-07-15_sft_canonical_gemma4/00-07-44/8/sft_only/outputs/sft/checkpoint
   engine_kwargs:

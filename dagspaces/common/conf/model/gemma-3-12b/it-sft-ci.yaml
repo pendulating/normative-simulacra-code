@@ -1,7 +1,7 @@
 # @package _global_
 # Gemma-3-12B-IT + SFT LoRA adapter via vLLM native LoRA
 model:
-  model_source: /share/pierson/matt/zoo/models/Gemma-3-12B-IT
+  model_source: /share/ju/matt/zoo/models/Gemma-3-12B-IT
   model_family: gemma-3
   lora_path: ${project_root:}/multirun/2026-03-24_grpo_training/20-15-26/sft_only/outputs/sft/checkpoint
   engine_kwargs:

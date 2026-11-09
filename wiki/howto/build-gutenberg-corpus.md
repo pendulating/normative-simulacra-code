@@ -11,7 +11,7 @@ work. The legacy stage still works for the curated 10-book COLM list.
 
 ## Cache layout
 
-Rooted at `$GUTENBERG_CACHE_ROOT` (default `/share/pierson/matt/zoo/datasets/gutenberg_cache`):
+Rooted at `$GUTENBERG_CACHE_ROOT` (default `/share/ju/matt/zoo/datasets/gutenberg_cache`):
 
 ```
 catalog/catalog_latest.parquet    # Gutendex snapshot, sorted by download_count
@@ -30,7 +30,7 @@ Per-book parquets are keyed by chunking parameters, so changing
 
 ```bash
 # Add to server.env
-GUTENBERG_CACHE_ROOT=/share/pierson/matt/zoo/datasets/gutenberg_cache
+GUTENBERG_CACHE_ROOT=/share/ju/matt/zoo/datasets/gutenberg_cache
 
 # Snapshot Gutendex catalog (default: 160 pages = ~5000 most-popular EN books)
 python -m dagspaces.common.gutenberg.cli refresh-catalog

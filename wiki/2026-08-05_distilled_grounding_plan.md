@@ -346,9 +346,9 @@ sequential cells if it breaks.
 multirun over the model group:
 
 ```bash
-FICTION_CHUNKS_PATH=/share/pierson/matt/UAIR/outputs/2026-03-20_historical_norms/\
+FICTION_CHUNKS_PATH=/share/ju/matt/normative-simulacra/outputs/2026-03-20_historical_norms/\
 23-05-10/COLM_fetch_fiction/outputs/fetch/chunks.parquet \
-/share/pierson/matt/UAIR/.venv-vllm025cu129/bin/python \
+/share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/python \
   -m dagspaces.historical_norms.cli --multirun \
   pipeline=COLM_flows_fiction_policy \
   model=qwen3.5-9b/instruct,qwen3.5-9b/sft-canonical,\
@@ -361,7 +361,7 @@ python from the driver `sys.executable`, and shell activation does not survive
 the hop (the m2 grid header records this).
 
 top100 uses the same command with
-`FICTION_CHUNKS_PATH=/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet`
+`FICTION_CHUNKS_PATH=/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet`
 and a **stratified subsample** — 15,875 chunks × 4 arms × 2 stages does not fit
 overnight. Sample 20 chunks per book (2,000 chunks) with a recorded seed, and
 write the sampled key list to disk so the teacher-side top100 reference (§6, P4)
@@ -599,7 +599,7 @@ To run it:
 - Sample stratified — 15,875 chunks × 4 arms × 2 stages does not fit a night.
   20 chunks per book (2,000) with a recorded seed, and write the sampled key
   list to disk so the teacher reference is computed on exactly the same chunks.
-- Same pipeline, `FICTION_CHUNKS_PATH=/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet`.
+- Same pipeline, `FICTION_CHUNKS_PATH=/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet`.
 
 ## 11. Related
 

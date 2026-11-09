@@ -64,7 +64,7 @@ top100 cache (Qwen3.6-27B, DP2×TP2, ~3h).
 
 | element | setting | rationale |
 |---|---|---|
-| training data | curated top100 `ci_reasoning.parquet` → `/share/pierson/matt/n2s4cir/data/top100flows/` | books 35/215/6133 dropped; seeded (42) chunk cap baked into the artifact so what trains is what's on disk |
+| training data | curated top100 `ci_reasoning.parquet` → `/share/ju/matt/n2s4cir/data/top100flows/` | books 35/215/6133 dropped; seeded (42) chunk cap baked into the artifact so what trains is what's on disk |
 | chunk cap | `TARGET_FLOW_CHUNKS=1400` (env-tunable, 0=off) | lands ~2,800 extraction prompts + 30% vignettes ≈ 4,000 pre-screen ≈ 2,500 post-screen (v11 keep-rate) ≈ 625 steps ≈ **~44h** at the v11 probe's 4.2 min/step |
 | epochs | `num_epochs=1` | anti-freeze: fresh data at every step; v8–v11 peaks all landed by epoch ~0.5–2 anyway |
 | universes | grounding + contrastive + vignettes ALL from the top100 build | keys align (same gutenberg cache); contrastive wrong-universe pool 9 → 96 |

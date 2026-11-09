@@ -60,7 +60,7 @@ fi
 echo "[top100-flows] raw reasoning : $TOP100_CI_REASONING_PATH"
 
 # ── 2. Curate: drop universe-less books, apply the seeded chunk cap ─────────
-CURATED_PATH="${CURATED_PATH:-/share/pierson/matt/n2s4cir/data/top100flows/ci_reasoning.parquet}"
+CURATED_PATH="${CURATED_PATH:-/share/ju/matt/n2s4cir/data/top100flows/ci_reasoning.parquet}"
 EXCLUDE_BOOKS="${EXCLUDE_BOOKS:-35,215,6133}"
 TARGET_FLOW_CHUNKS="${TARGET_FLOW_CHUNKS:-1400}"
 

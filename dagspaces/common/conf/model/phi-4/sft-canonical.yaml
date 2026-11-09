@@ -6,7 +6,7 @@
 # Source run: 2026-07-15_sft_canonical_gemma4/00-07-44/9
 # Artifact:   ${project_root:}/multirun/2026-07-15_sft_canonical_gemma4/00-07-44/9
 model:
-  model_source: /share/pierson/matt/zoo/models/Phi-4
+  model_source: /share/ju/matt/zoo/models/Phi-4
   model_family: phi-4
   lora_path: ${project_root:}/multirun/2026-07-15_sft_canonical_gemma4/00-07-44/9/sft_only/outputs/sft/checkpoint
   force_answer_format: true

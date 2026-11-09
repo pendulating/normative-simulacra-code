@@ -536,7 +536,7 @@ torch 2.11.0+cu129, and `project_uv_nfs_and_prune_hazard` records that
 
 ```bash
 export UV_CACHE_DIR=/scratch/$USER/uv-cache
-uv venv /share/pierson/matt/UAIR/.venv-sae-cu129 --python 3.12
+uv venv /share/ju/matt/normative-simulacra/.venv-sae-cu129 --python 3.12
 # torch FIRST, so sae-lens cannot drag in a cu13 build the r570 driver refuses
 uv pip install --python .venv-sae-cu129/bin/python "torch==2.11.0" \
     --extra-index-url https://download.pytorch.org/whl/cu129 \
@@ -545,7 +545,7 @@ uv pip install --python .venv-sae-cu129/bin/python sae-lens \
     --extra-index-url https://download.pytorch.org/whl/cu129 \
     --index-strategy unsafe-best-match
 uv pip install --python .venv-sae-cu129/bin/python "wandb==0.28.0"   # see below
-scripts/sync_venv_to_scratch.sh /share/pierson/matt/UAIR/.venv-sae-cu129
+scripts/sync_venv_to_scratch.sh /share/ju/matt/normative-simulacra/.venv-sae-cu129
 ```
 
 Result: `sae-lens 6.49.1`, `transformer-lens 3.7.2`, `transformers 5.15.0`,

@@ -3,13 +3,13 @@
 
 Usage:
     python scripts/merge_lora.py \
-        --base /share/pierson/matt/zoo/models/Qwen3.5-9B \
+        --base /share/ju/matt/zoo/models/Qwen3.5-9B \
         --lora /path/to/sft/checkpoint \
-        --output /share/pierson/matt/zoo/models/Qwen3.5-9B-SFT-CI
+        --output /share/ju/matt/zoo/models/Qwen3.5-9B-SFT-CI
 
     # With a custom suffix (auto-names output as {base}-{suffix}):
     python scripts/merge_lora.py \
-        --base /share/pierson/matt/zoo/models/Qwen3.5-9B \
+        --base /share/ju/matt/zoo/models/Qwen3.5-9B \
         --lora /path/to/sft/checkpoint \
         --suffix SFT-CI
 """

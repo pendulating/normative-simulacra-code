@@ -6,7 +6,7 @@
 # Source run: 2026-07-15_sft_canonical_gemma4_gptoss/09-37-54/0
 # Artifact:   ${project_root:}/multirun/2026-07-15_sft_canonical_gemma4_gptoss/09-37-54/0
 model:
-  model_source: /share/pierson/matt/zoo/models/GPT-OSS-20B
+  model_source: /share/ju/matt/zoo/models/GPT-OSS-20B
   model_family: gpt-oss
   lora_path: ${project_root:}/multirun/2026-07-15_sft_canonical_gemma4_gptoss/09-37-54/0/sft_only/outputs/sft/checkpoint
   chat_template_kwargs: {}

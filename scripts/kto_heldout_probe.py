@@ -37,7 +37,7 @@ import pandas as pd
 from dagspaces.common.stage_utils import ensure_dotenv
 
 K1_DIR = ROOT / "outputs/2026-07-31_k1_full"
-EMB_MODEL = "/share/pierson/matt/zoo/models/Qwen3-Embedding-8B"
+EMB_MODEL = "/share/ju/matt/zoo/models/Qwen3-Embedding-8B"
 N_SAMPLES = 8       # k per chunk — the noise floor (0.011) was measured at 8
 GEN_SEED = 7        # one seed for every checkpoint: curves compare like-for-like
 

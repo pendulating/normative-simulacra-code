@@ -22,7 +22,7 @@ cd "$REPO"
 export PYTHONPATH="$REPO:${PYTHONPATH:-}"
 export PYTHONUNBUFFERED=1
 export TOKENIZERS_PARALLELISM=false
-export LD_LIBRARY_PATH="/share/pierson/matt/zoo/ffmpeg-libs/n7.1/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="/share/ju/matt/zoo/ffmpeg-libs/n7.1/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 # ⚠️ flashinfer JIT-compiles its sampling kernel on first use, and the result
 # NEEDS GLIBCXX_3.4.32. The venv's base interpreter is anaconda

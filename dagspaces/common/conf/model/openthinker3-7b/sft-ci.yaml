@@ -1,7 +1,7 @@
 # @package _global_
 # OpenThinker3-7B + SFT LoRA adapter via vLLM native LoRA
 model:
-  model_source: /share/pierson/matt/zoo/models/OpenThinker3-7B
+  model_source: /share/ju/matt/zoo/models/OpenThinker3-7B
   model_family: qwen3
   lora_path: ${project_root:}/multirun/2026-03-24_grpo_training/22-45-08/sft_only/outputs/sft/checkpoint
   chat_template_kwargs:

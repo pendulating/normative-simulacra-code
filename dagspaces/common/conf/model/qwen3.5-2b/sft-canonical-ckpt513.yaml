@@ -8,7 +8,7 @@
 # family's sft-canonical.yaml.
 # Source run: 2026-07-19_sft_canonical_gemma4/00-11-59/0
 model:
-  model_source: /share/pierson/matt/zoo/models/Qwen3.5-2B
+  model_source: /share/ju/matt/zoo/models/Qwen3.5-2B
   model_family: qwen3.5
   lora_path: ${project_root:}/multirun/2026-07-19_sft_canonical_gemma4/00-11-59/0/sft_only/outputs/sft/checkpoint/checkpoint-513
   chat_template_kwargs:

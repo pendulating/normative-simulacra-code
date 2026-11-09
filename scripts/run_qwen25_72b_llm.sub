@@ -16,7 +16,7 @@ echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
 REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
-MODEL_PATH="${MODEL_PATH:-/share/pierson/matt/zoo/models/Qwen2.5-72B-Instruct-AWQ}"
+MODEL_PATH="${MODEL_PATH:-/share/ju/matt/zoo/models/Qwen2.5-72B-Instruct-AWQ}"
 PORT="${PORT:-8924}"
 HOST="${HOST:-0.0.0.0}"
 TP_SIZE="${TP_SIZE:-2}"          # Tensor-parallel workers (match number of GPUs requested)
@@ -24,7 +24,7 @@ CONCURRENCY="${CONCURRENCY:-1}"
 GPU_MEM_UTIL="${GPU_MEM_UTIL:-0.90}"
 MAX_MODEL_LEN="${MAX_MODEL_LEN:-32768}"    # 32k context for GEPA reflection (native: 262k)
 MAX_BATCHED_TOKENS="${MAX_BATCHED_TOKENS:-8192}"
-HF_HOME="${HF_HOME:-/share/pierson/matt/.cache/huggingface}"
+HF_HOME="${HF_HOME:-/share/ju/matt/.cache/huggingface}"
 LOG_DIR="${LOG_DIR:-$REPO_DIR/logs/vllm}"
 RUN_NAME="${RUN_NAME:-qwen25-72b-llm}"
 

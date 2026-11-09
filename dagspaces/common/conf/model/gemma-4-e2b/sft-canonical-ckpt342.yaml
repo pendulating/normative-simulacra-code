@@ -6,7 +6,7 @@
 # (InterpolationKeyError, sweep 2026-07-19/13-46-08).
 # Source run: 2026-07-19_sft_canonical_gemma4/00-11-59/3 (arm 3)
 model:
-  model_source: /share/pierson/matt/zoo/models/Gemma-4-E2B-it
+  model_source: /share/ju/matt/zoo/models/Gemma-4-E2B-it
   model_family: gemma-4
   lora_path: ${project_root:}/multirun/2026-07-19_sft_canonical_gemma4/00-11-59/3/sft_only/outputs/sft/checkpoint/checkpoint-342
   thinking_mode: off

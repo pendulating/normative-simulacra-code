@@ -19,7 +19,7 @@
 # else in the set — a refusal is an unparseable answer, not a wrong one, and the
 # two must not be silently pooled.
 model:
-  model_source: /share/pierson/matt/zoo/models/HARC-Llama-3.1-8B-Instruct
+  model_source: /share/ju/matt/zoo/models/HARC-Llama-3.1-8B-Instruct
   model_family: llama3
   engine_kwargs:
     max_model_len: 16384

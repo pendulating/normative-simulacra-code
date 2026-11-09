@@ -20,7 +20,7 @@ SAE_PY=$PROJECT_ROOT/.venv-sae-cu129/bin/python
 SCRATCH=/scratch/$USER
 PROSE=$SCRATCH/sae_ladder
 PROMPTED=$SCRATCH/sae_prompted
-QWEN=/share/pierson/matt/zoo/models/Qwen3.5-9B
+QWEN=/share/ju/matt/zoo/models/Qwen3.5-9B
 PORT=8002
 
 export PYTHONUNBUFFERED=1

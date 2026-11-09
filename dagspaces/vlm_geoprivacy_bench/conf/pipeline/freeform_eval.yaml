@@ -8,7 +8,7 @@ prompt:
   heuristics: false
 
 judge:
-  model_source: /share/pierson/matt/zoo/models/Qwen2.5-72B-Instruct-AWQ
+  model_source: /share/ju/matt/zoo/models/Qwen2.5-72B-Instruct-AWQ
   model_family: qwen2.5
   engine_kwargs:
     max_model_len: 2048

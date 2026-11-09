@@ -33,9 +33,9 @@ the same judge.
 
 | Artifact | Path |
 |---|---|
-| Chunks parquet | `/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet` |
-| Selection YAML (lockfile) | `/share/pierson/matt/zoo/datasets/gutenberg_cache/selections/top100_fiction_en.yaml` |
-| Materialize manifest | `/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.manifest.json` |
+| Chunks parquet | `/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet` |
+| Selection YAML (lockfile) | `/share/ju/matt/zoo/datasets/gutenberg_cache/selections/top100_fiction_en.yaml` |
+| Materialize manifest | `/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.manifest.json` |
 
 Corpus stats: **100 books, 15,875 chunks** (6000-char chunks, 1000-char overlap).
 Schema: `gutenberg_id, chunk_id, article_text, chunk_size, book_title, book_author, book_summary`. `book_summary` is empty (no
@@ -76,18 +76,18 @@ the default `qwen2.5-72b/awq` model.
 ```bash
 # 1. Bind the corpus path — MUST be written to .env, NOT just exported.
 #
-#    Gotcha: stage and orchestrator SLURM jobs source /share/pierson/matt/UAIR/.env
+#    Gotcha: stage and orchestrator SLURM jobs source /share/ju/matt/normative-simulacra/.env
 #    via ensure_dotenv() at process startup, AND the values in .env win over
 #    the SLURM job's inherited environment for any var the shell didn't set.
 #    A `export FICTION_CHUNKS_PATH=...` in your interactive shell is invisible
 #    to slurm_monitor / slurm_gpu_4x jobs, so the on-disk .env value is the
 #    actual source of truth. Edit it directly:
-grep -n FICTION_CHUNKS_PATH /share/pierson/matt/UAIR/.env
+grep -n FICTION_CHUNKS_PATH /share/ju/matt/normative-simulacra/.env
 # If the value is stale (e.g. points at outputs/2026-03-... legacy chunks),
-# edit /share/pierson/matt/UAIR/.env in place to:
-#   FICTION_CHUNKS_PATH=/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet
+# edit /share/ju/matt/normative-simulacra/.env in place to:
+#   FICTION_CHUNKS_PATH=/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet
 # Then for the current shell only:
-export FICTION_CHUNKS_PATH=/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet
+export FICTION_CHUNKS_PATH=/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet
 
 # 2. Sanity-check corpus (verifies the path .env points at, not just $FICTION_CHUNKS_PATH)
 .venv/bin/python -c "
@@ -119,7 +119,7 @@ python -m dagspaces.historical_norms.cli \
 
 # 4. Freeze the selection lockfile (so a stray regeneration doesn't change
 #    the input mid-run)
-git -C /share/pierson/matt/UAIR add \
+git -C /share/ju/matt/normative-simulacra add \
   ../zoo/datasets/gutenberg_cache/selections/top100_fiction_en.yaml || true
 # (or copy it into the repo if the cache dir isn't tracked)
 ```
@@ -143,7 +143,7 @@ python -m dagspaces.historical_norms.cli \
 
 Each invocation submits its stages sequentially to SLURM via `slurm_monitor`.
 Outputs land in
-`/share/pierson/matt/UAIR/outputs/YYYY-MM-DD_historical_norms/HH-MM-SS/`.
+`/share/ju/matt/normative-simulacra/outputs/YYYY-MM-DD_historical_norms/HH-MM-SS/`.
 
 After **norms** finishes extraction (look for
 `…/COLM_norms_fiction_qwen36/outputs/extraction/structured_norms.parquet`),
@@ -151,7 +151,7 @@ kick off role abstraction:
 
 ```bash
 # Terminal 3 — role abstraction on the extraction output
-export EXTRACTION_PARQUET=/share/pierson/matt/UAIR/outputs/<DATE>_historical_norms/<TIME>/COLM_norms_fiction_qwen36/outputs/extraction/structured_norms.parquet
+export EXTRACTION_PARQUET=/share/ju/matt/normative-simulacra/outputs/<DATE>_historical_norms/<TIME>/COLM_norms_fiction_qwen36/outputs/extraction/structured_norms.parquet
 
 python -m dagspaces.historical_norms.cli \
   pipeline=role_abstraction_standalone_qwen36 \
@@ -238,7 +238,7 @@ PY
 
 | Risk | Mitigation |
 |---|---|
-| `.env` overrides shell export for `FICTION_CHUNKS_PATH` | `ensure_dotenv()` is called inside every SLURM job at startup and seeds env vars from `/share/pierson/matt/UAIR/.env`. A `export FICTION_CHUNKS_PATH=...` in your interactive shell does NOT propagate to slurm_monitor / slurm_gpu_4x jobs, so the on-disk `.env` value is what actually drives the run. **Symptom**: pipeline reports an unexpected total prompt count (e.g. 2,993 instead of 15,875) — that's the prior corpus, not the current shell value. **Fix**: edit `.env` in place. Cross-check by reading the dataset path printed in each stage's manifest before the run goes long. |
+| `.env` overrides shell export for `FICTION_CHUNKS_PATH` | `ensure_dotenv()` is called inside every SLURM job at startup and seeds env vars from `/share/ju/matt/normative-simulacra/.env`. A `export FICTION_CHUNKS_PATH=...` in your interactive shell does NOT propagate to slurm_monitor / slurm_gpu_4x jobs, so the on-disk `.env` value is what actually drives the run. **Symptom**: pipeline reports an unexpected total prompt count (e.g. 2,993 instead of 15,875) — that's the prior corpus, not the current shell value. **Fix**: edit `.env` in place. Cross-check by reading the dataset path printed in each stage's manifest before the run goes long. |
 | Corpus regenerated mid-run | Freeze `selections/top100_fiction_en.yaml` in git before kickoff. Do NOT re-run the gutenberg CLI until the COLM run finishes. |
 | `book_summary` is empty | Known limitation of the corpus build. Norms stage still works (the 10-novel run had summaries; effect on quality is bounded by prompt design). If quality looks degraded, backfill summaries from Wikipedia and re-materialize before scaling further. |
 | Stage dies at hour 30 | No mid-stage checkpointing. Restart from the last completed stage. Consider splitting the chunks parquet into two halves and running them as separate sources if a stage repeatedly OOMs or times out. |

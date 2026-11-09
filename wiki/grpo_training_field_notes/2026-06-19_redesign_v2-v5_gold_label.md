@@ -88,7 +88,7 @@ vs. gold-NO-flow chunks (abstaining is correct). The traces don't store
 `gold_has_exchange`, so it was reconstructed by matching each trace back to its
 source chunk:
 
-- Gold source: `/share/pierson/matt/n2s4cir/data/fiction10/ci_reasoning.parquet`
+- Gold source: `/share/ju/matt/n2s4cir/data/fiction10/ci_reasoning.parquet`
   (`gold_has_exchange = has_information_exchange`; base rate 386/2993 = 12.9%).
 - Trace prompts are **truncated to 4000 chars** (W&B trace size cap), so full
   `article_text` is not a substring. Matched on a chunk-prefix fingerprint

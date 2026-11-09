@@ -1,6 +1,6 @@
 # @package _global_
 model:
-  model_source: /share/pierson/matt/zoo/models/Phi-4
+  model_source: /share/ju/matt/zoo/models/Phi-4
   model_family: phi-4
   # phi-4 hedges in prose on confaide tier2 and truncated before any rating
   # (2026-05-27 sweep: 100% finish_reason=length at 32 tokens). Opt into the

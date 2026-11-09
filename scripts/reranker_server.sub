@@ -47,11 +47,11 @@ echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
 REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
-RERANKER_MODEL="${RERANKER_MODEL:-/share/pierson/matt/zoo/models/Qwen3-Reranker-8B}"
+RERANKER_MODEL="${RERANKER_MODEL:-/share/ju/matt/zoo/models/Qwen3-Reranker-8B}"
 RERANKER_PORT="${RERANKER_PORT:-8003}"
 RERANKER_TP="${RERANKER_TP:-1}"
 RERANKER_MAX_MODEL_LEN="${RERANKER_MAX_MODEL_LEN:-8192}"
-HF_HOME="${HF_HOME:-/share/pierson/matt/.cache/huggingface}"
+HF_HOME="${HF_HOME:-/share/ju/matt/.cache/huggingface}"
 
 # ------------------------------ ENVIRONMENT ------------------------------ #
 cd "$REPO_DIR"
@@ -88,8 +88,9 @@ echo "SLURM-allocated CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-<unset>}"
 
 if [ "$RERANKER_TP" -gt 1 ]; then
     # PCIe-only (no NVLink) safe NCCL config, mirrors judge_server.sub.
+    # SHM stays on: +21% at TP=2, +82% at TP=4 on klara (2026-07-12 benchmark).
     export NCCL_P2P_DISABLE=1
-    export NCCL_SHM_DISABLE=1
+    export NCCL_SHM_DISABLE=0
     export NCCL_CUMEM_HOST_ENABLE=0
     export NCCL_IB_DISABLE=1
     export NCCL_DEBUG=WARN

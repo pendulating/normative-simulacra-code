@@ -1,7 +1,7 @@
 # @package _global_
 # Qwen3.5-9B + SFT LoRA adapter trained on Pride and Prejudice-only normative universe
 model:
-  model_source: /share/pierson/matt/zoo/models/Qwen3.5-9B
+  model_source: /share/ju/matt/zoo/models/Qwen3.5-9B
   model_family: qwen3.5
   single_book: true
   book_id: "1342"

@@ -307,7 +307,7 @@ mismatch as the likely cause. **Pass `--judge-model` explicitly.**
 ```bash
 SAE_LADDER_OUT=/scratch/$USER/sae_prompted \
 SAE_PROBE=/scratch/$USER/sae_prompted/probe \
-SAE_PHASE_B=/share/pierson/matt/UAIR/outputs/sae_rollouts/inputs \
+SAE_PHASE_B=/share/ju/matt/normative-simulacra/outputs/sae_rollouts/inputs \
 SAE_LADDER_ONLY=w00512,w02048,w08192 \
 bash scripts/sae_ontology/run_width_ladder.sh
 

@@ -43,7 +43,7 @@ MERGED_SFT = ROOT / ("multirun/2026-07-26_grpo_m1_core/00-13-20/cell=core/"
                      "grpo_only_online_external/outputs/grpo/checkpoint/"
                      "_merged_sft")
 OUT_DIR = ROOT / "outputs/2026-07-28_tau_calibration"
-EMB_MODEL = "/share/pierson/matt/zoo/models/Qwen3-Embedding-8B"
+EMB_MODEL = "/share/ju/matt/zoo/models/Qwen3-Embedding-8B"
 N_CHUNKS = 120
 N_SAMPLES = 4
 SEED = 0

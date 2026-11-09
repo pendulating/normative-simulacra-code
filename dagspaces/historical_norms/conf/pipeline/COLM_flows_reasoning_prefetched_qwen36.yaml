@@ -16,7 +16,7 @@
 #     reasoning_dataset_path=<this pipeline's outputs/ci_reasoning/reasoning.parquet>
 #
 # Usage (see scripts/run_extract_top100_flows.sh):
-#   FICTION_CHUNKS_PATH=/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet \
+#   FICTION_CHUNKS_PATH=/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet \
 #     python -m dagspaces.historical_norms.cli \
 #       pipeline=COLM_flows_reasoning_prefetched_qwen36 model=qwen3.6-27b/instruct
 

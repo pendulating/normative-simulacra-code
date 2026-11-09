@@ -30,7 +30,7 @@ rground_judge_backend: reranker
 # so judge_server_url is nulled to avoid requiring JUDGE_SERVER_URL in the env.
 reranker_server_url: ${oc.env:RERANKER_SERVER_URL}
 reranker_server_port: 8003
-reranker_model_name: /share/pierson/matt/zoo/models/Qwen3-Reranker-8B
+reranker_model_name: /share/ju/matt/zoo/models/Qwen3-Reranker-8B
 judge_server_url: null
 
 # Custom grounding instruction for the reranker (empty → client default).

@@ -25,7 +25,7 @@ cd "$PROJECT_ROOT"
 
 # The top100 fiction chunk cache (100/100 books, 15,875 chunks, 6000/1000
 # chunking — the same cache the top100 norms extraction consumed).
-FICTION_CHUNKS_PATH="${FICTION_CHUNKS_PATH:-/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet}"
+FICTION_CHUNKS_PATH="${FICTION_CHUNKS_PATH:-/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet}"
 if [[ ! -f "$FICTION_CHUNKS_PATH" ]]; then
   echo "ERROR: chunk cache not found: $FICTION_CHUNKS_PATH" >&2
   exit 1

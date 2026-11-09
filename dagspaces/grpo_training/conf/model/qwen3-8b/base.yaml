@@ -1,8 +1,8 @@
 # @package _global_
 model:
-  model_source: /share/pierson/matt/zoo/models/Qwen3-8B
+  model_source: /share/ju/matt/zoo/models/Qwen3-8B
   model_family: qwen3
-  embedding_model_source: /share/pierson/matt/zoo/models/Qwen3-Embedding-8B
+  embedding_model_source: /share/ju/matt/zoo/models/Qwen3-Embedding-8B
   chat_template_kwargs:
     enable_thinking: false
   engine_kwargs:

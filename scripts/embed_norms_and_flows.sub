@@ -21,10 +21,10 @@ echo "HOST=$(hostname) DATE=$(date) JOB=${SLURM_JOB_ID}"
 
 # ----------------------------- CONFIGURATION ----------------------------- #
 REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
-DATA_DIR="/share/pierson/matt/n2s4cir/data/fiction10"
-EMB_MODEL="${EMBEDDING_MODEL:-/share/pierson/matt/zoo/models/Qwen3-Embedding-8B}"
+DATA_DIR="/share/ju/matt/n2s4cir/data/fiction10"
+EMB_MODEL="${EMBEDDING_MODEL:-/share/ju/matt/zoo/models/Qwen3-Embedding-8B}"
 EMB_PORT="${EMB_PORT:-8001}"
-HF_HOME="${HF_HOME:-/share/pierson/matt/.cache/huggingface}"
+HF_HOME="${HF_HOME:-/share/ju/matt/.cache/huggingface}"
 
 # ------------------------------ ENVIRONMENT ------------------------------ #
 cd "$REPO_DIR"

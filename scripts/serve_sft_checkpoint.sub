@@ -16,7 +16,7 @@ echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
 REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
-BASE_MODEL="${BASE_MODEL:?ERROR: BASE_MODEL must be set (e.g. /share/pierson/matt/zoo/models/Qwen3.5-0.8B)}"
+BASE_MODEL="${BASE_MODEL:?ERROR: BASE_MODEL must be set (e.g. /share/ju/matt/zoo/models/Qwen3.5-0.8B)}"
 LORA_PATH="${LORA_PATH:?ERROR: LORA_PATH must be set (path to LoRA checkpoint directory)}"
 PORT="${PORT:-8924}"
 HOST="${HOST:-0.0.0.0}"
@@ -25,7 +25,7 @@ CONCURRENCY="${CONCURRENCY:-8}"
 GPU_MEM_UTIL="${GPU_MEM_UTIL:-0.90}"
 MAX_MODEL_LEN="${MAX_MODEL_LEN:-16384}"
 MAX_BATCHED_TOKENS="${MAX_BATCHED_TOKENS:-8192}"
-HF_HOME="${HF_HOME:-/share/pierson/matt/.cache/huggingface}"
+HF_HOME="${HF_HOME:-/share/ju/matt/.cache/huggingface}"
 LOG_DIR="${LOG_DIR:-$REPO_DIR/logs/vllm}"
 RUN_NAME="${RUN_NAME:-sft-checkpoint}"
 

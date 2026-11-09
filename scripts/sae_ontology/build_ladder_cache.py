@@ -38,9 +38,9 @@ REPO = project_root()
 
 CONF_DIR = f"{REPO}/dagspaces/sae_ontology/conf"
 DEFAULT_CHUNKS = (
-    "/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet"
+    "/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet"
 )
-DEFAULT_MODEL = "/share/pierson/matt/zoo/models/gemma-4-12B-it"
+DEFAULT_MODEL = "/share/ju/matt/zoo/models/gemma-4-12B-it"
 # Same labelled corpus build_prompted_cache.py reads for its probe split.
 LABELLED = (
     f"{REPO}/outputs/sae_rollouts/inputs/probe_chunks_labelled.parquet"

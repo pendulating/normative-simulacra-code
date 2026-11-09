@@ -79,7 +79,7 @@ def _():
     for _d in (TAB_DIR, FIG_DIR):
         _d.mkdir(parents=True, exist_ok=True)
 
-    BACKBONE = "/share/pierson/matt/zoo/models/Qwen3.5-9B"
+    BACKBONE = "/share/ju/matt/zoo/models/Qwen3.5-9B"
 
     #: The three camera-ready adapters — the paths the model yamls under
     #: dagspaces/common/conf/model/qwen3.5-9b/ resolve to.

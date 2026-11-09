@@ -8,7 +8,7 @@
 # family's sft-canonical.yaml.
 # Source run: 2026-07-19_sft_canonical_gemma4/00-11-59/7
 model:
-  model_source: /share/pierson/matt/zoo/models/Llama-3.1-8B-Instruct
+  model_source: /share/ju/matt/zoo/models/Llama-3.1-8B-Instruct
   model_family: llama3
   lora_path: ${project_root:}/multirun/2026-07-19_sft_canonical_gemma4/00-11-59/7/sft_only/outputs/sft/checkpoint/checkpoint-342
   engine_kwargs:

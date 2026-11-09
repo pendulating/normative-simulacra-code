@@ -1,7 +1,7 @@
 """Repo root for the camera-ready notebooks.
 
 Every notebook here imports `PROJECT_ROOT` from this module instead of
-hardcoding a path; the repo moved on 2026-09-29 (/share/pierson/matt/UAIR ->
+hardcoding a path; the repo moved on 2026-09-29 (/share/ju/matt/normative-simulacra ->
 /share/ju/matt/normative-simulacra) and 22 literals broke at once.
 
 Resolution order, matching `dagspaces.common.stage_utils.ensure_dotenv`

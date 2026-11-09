@@ -68,7 +68,7 @@ UNIVERSE_DIR = (
 UNIVERSE_PATH = os.path.join(UNIVERSE_DIR, "norm_universes.json")
 EMB_DIR = os.path.join(UNIVERSE_DIR, "embeddings")
 
-EMBED_MODEL_PATH = "/share/pierson/matt/zoo/models/Qwen3-Embedding-8B"
+EMBED_MODEL_PATH = "/share/ju/matt/zoo/models/Qwen3-Embedding-8B"
 
 # Frozen answerer = Gemma-4-31B-it (Matt override 2026-07-23; reward-outcome.md
 # D1's Qwen3.6-27B is stale — the teacher/judge for everything going forward is

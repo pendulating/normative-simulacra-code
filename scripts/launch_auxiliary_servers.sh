@@ -25,11 +25,11 @@ JUDGE_GPUS="${2:-1,2}"
 EMB_PORT="${3:-8001}"
 JUDGE_PORT="${4:-8002}"
 
-EMB_MODEL="${EMBEDDING_MODEL:-/share/pierson/matt/zoo/models/Qwen3-Embedding-8B}"
+EMB_MODEL="${EMBEDDING_MODEL:-/share/ju/matt/zoo/models/Qwen3-Embedding-8B}"
 # Judge model: Qwen3.6-27B is the canonical COLM-paper judge
 # (matches scripts/judge_server.sub). Bf16 native, no quantization.
 # Override with JUDGE_MODEL= and JUDGE_QUANTIZATION= if needed.
-JUDGE_MODEL="${JUDGE_MODEL:-/share/pierson/matt/zoo/models/Qwen3.6-27B}"
+JUDGE_MODEL="${JUDGE_MODEL:-/share/ju/matt/zoo/models/Qwen3.6-27B}"
 JUDGE_QUANTIZATION="${JUDGE_QUANTIZATION:-}"
 JUDGE_MAX_MODEL_LEN="${JUDGE_MAX_MODEL_LEN:-8192}"
 

@@ -32,7 +32,7 @@ OOD=$SCRATCH/sae_ood
 PHASE_B=$SCRATCH/sae_ontology/phase_b
 
 PLACEBO_YAML=dagspaces/sae_ontology/conf/prompt/placebo_style_analysis.yaml
-QWEN=/share/pierson/matt/zoo/models/Qwen3.5-9B
+QWEN=/share/ju/matt/zoo/models/Qwen3.5-9B
 PORT=8002
 ARMS=w00512,w02048,w08192
 
@@ -40,7 +40,7 @@ export PYTHONPATH="$PROJECT_ROOT:${PYTHONPATH:-}"
 export PYTHONUNBUFFERED=1
 export TOKENIZERS_PARALLELISM=false
 # torchcodec in the canonical venv needs the pinned FFmpeg runtime
-export LD_LIBRARY_PATH="/share/pierson/matt/zoo/ffmpeg-libs/n7.1/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="/share/ju/matt/zoo/ffmpeg-libs/n7.1/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 cd "$PROJECT_ROOT" || exit 1
 mkdir -p logs
 

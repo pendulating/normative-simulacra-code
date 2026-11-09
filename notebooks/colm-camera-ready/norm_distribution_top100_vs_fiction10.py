@@ -858,7 +858,7 @@ def _(mo):
 def _(f10_raw, np, pd, save_table, top_raw):
     import json as _json
 
-    CATALOG = "/share/pierson/matt/zoo/datasets/gutenberg_cache/catalog/catalog_latest.parquet"
+    CATALOG = "/share/ju/matt/zoo/datasets/gutenberg_cache/catalog/catalog_latest.parquet"
     cat = pd.read_parquet(CATALOG)
     cat["gid"] = cat["gutenberg_id"].astype(str)
 

@@ -6,8 +6,8 @@ Site-specific settings. Copy `server.env.example` → `server.env` and edit. Loa
 
 ```bash
 SLURM_PARTITION=pierson
-TRAWLER_PROJECT_ROOT=/share/pierson/matt/UAIR
-TRAWLER_VENV_ACTIVATE=/share/pierson/matt/UAIR/.venv-vllm025cu129/bin/activate
+TRAWLER_PROJECT_ROOT=/share/ju/matt/normative-simulacra
+TRAWLER_VENV_ACTIVATE=/share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/activate
 
 # NCCL: P2P/IB off for PCIe-only (no NVLink). SHM must stay ON — see below.
 NCCL_P2P_DISABLE=1
@@ -45,7 +45,7 @@ than one on (2,3) — minor, but it makes DP replicas finish out of step.
 
 Plus pipeline input paths (set after running earlier phases):
 ```
-GUTENBERG_CACHE_ROOT=/share/pierson/matt/zoo/datasets/gutenberg_cache
+GUTENBERG_CACHE_ROOT=/share/ju/matt/zoo/datasets/gutenberg_cache
 FICTION_CHUNKS_PATH=...
 CI_REASONING_PATH=...
 CI_EXTRACTION_PATH=...
@@ -127,6 +127,34 @@ mirror):
   submitit interpreter to `"${TRAWLER_STAGE_PYTHON:-<sys.executable>}"` — the
   choice happens *at job runtime on the assigned node*, falling back to
   exactly the old behavior when no valid mirror exists there.
+
+### After the move off `/share/pierson` (2026-10-07)
+
+The repo moved from `/share/pierson/matt/UAIR` to `/share/ju/matt/normative-simulacra`
+on 2026-09-29, and `/share/pierson` is being retired. The venvs kept the old
+path in their `bin/` scripts (shebangs, `VIRTUAL_ENV` in `activate`) and in the
+editable-install finder (`__editable___trawler_0_1_0_finder.py` mapped `dagspaces`
+to `/share/pierson/matt/UAIR/dagspaces`, which no longer exists). On 2026-10-07
+these paths were rewritten in place in `.venv`, `.venv-vllm025cu129` and
+`.venv-sae-cu129` (backup: `/share/ju/matt/.pierson_migration/backups_20261007/`).
+
+- Every `/scratch` mirror synced before the move has a marker with
+  `src=/share/pierson/matt/UAIR/...`. `activate_stage_venv.sh` refuses it, so the
+  stage silently runs from NFS (slow imports, see above) until the mirror is re-synced.
+- `sync_venv_to_scratch.sh` now treats a marker whose path differs only by the move
+  (`/share/pierson/matt/UAIR` → `/share/ju/matt/normative-simulacra`) as the same
+  venv and re-syncs in place. There is no sync on demand in this repo, so run it
+  once per node: `sbatch -p pierson -w <node> -c 8 --mem=16G --wrap "bash scripts/sync_venv_to_scratch.sh"`.
+- `.venv-mirrors/venv-vllm025cu129.tar.zst` was rebuilt on 2026-10-07 from the
+  rewritten venv (bootstrap 389 s + reconcile, 959 s total for 15 GB on ju-compute-01;
+  tarball 136 s, 5.2 GB). The `.venv-sae-cu129` mirror on ju-compute-01 was re-synced
+  in place in 313 s (7.9 GB).
+- **Name collision on ju-compute-01:** `/scratch/$USER/venvs/venv-vllm025cu129` there
+  is an old mllmsci mirror (`src=/share/pierson/matt/mllmsci/.venv-vllm025cu129`).
+  The sync refuses it, so this repo gets no mirror on that node until that directory
+  is removed. mllmsci no longer uses that name (its venv is `.venv-mllmsci-vllm025cu129`).
+- Check a node with `cat /scratch/$USER/venvs/<name>/.sync_complete`; after a re-sync
+  it shows `src=/share/ju/matt/normative-simulacra/...`.
 
 ## ⚠️ Running a driver under `sbatch`: the `srun` trap
 

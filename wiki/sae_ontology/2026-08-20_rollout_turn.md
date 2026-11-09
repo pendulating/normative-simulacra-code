@@ -208,7 +208,7 @@ step** — `rollout_layer_probe.py` is, because it decides whether an SAE on
 rollouts is worth fitting at all, for about one GPU-hour after generation.
 
 ```bash
-V=/share/pierson/matt/UAIR/.venv-vllm025cu129/bin/python
+V=/share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/python
 P=scripts/sae_ontology/rollout_layer_probe.py
 O=/scratch/$USER/sae_rollout_probe
 $V $P build --mode rollout --layers "0,1,3,5,9,13,17,21,25" --out $O

@@ -46,7 +46,7 @@ MERGED_SFT = ROOT / ("multirun/2026-07-28_grpo_m2_core/21-31-11/cell=core/"
                      "grpo_only_online_external/outputs/grpo/checkpoint/"
                      "_merged_sft")
 OUT = ROOT / "outputs/2026-07-31_k1_full"
-EMB_MODEL = "/share/pierson/matt/zoo/models/Qwen3-Embedding-8B"
+EMB_MODEL = "/share/ju/matt/zoo/models/Qwen3-Embedding-8B"
 N_SAMPLES = 8          # uniform, every chunk
 BASE_SEED = 1000       # worker i uses BASE_SEED + i
 

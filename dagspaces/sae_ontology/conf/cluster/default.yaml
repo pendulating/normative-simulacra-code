@@ -15,7 +15,7 @@ cluster:
   # Qwen stays the embedding family even though the SAE subject is Gemma-4.
   # The embedder is infrastructure, not a subject
   # (project_gemma_stack_migration). 4096-dim, instruction-aware.
-  embedder_path: /share/pierson/matt/zoo/models/Qwen3-Embedding-8B
+  embedder_path: /share/ju/matt/zoo/models/Qwen3-Embedding-8B
   batch_size: 64
   kmeans_batch: 4096
   seed: 42

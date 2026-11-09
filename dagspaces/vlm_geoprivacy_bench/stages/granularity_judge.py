@@ -56,7 +56,7 @@ def _build_judge_cfg(cfg: DictConfig) -> DictConfig:
     The freeform_eval pipeline YAML defines a top-level ``judge`` section:
 
         judge:
-          model_source: /share/pierson/matt/zoo/models/Qwen2.5-72B-Instruct-AWQ
+          model_source: /share/ju/matt/zoo/models/Qwen2.5-72B-Instruct-AWQ
           engine_kwargs: {max_model_len: 2048, max_num_seqs: 16}
 
     We deep-copy the full cfg and replace ``model`` with the judge settings

@@ -20,7 +20,7 @@
 # re-run this script on every node (mirrors do not check freshness).
 set -euo pipefail
 
-ZOO="${TRAWLER_MODEL_ZOO:-/share/pierson/matt/zoo/models}"
+ZOO="${TRAWLER_MODEL_ZOO:-/share/ju/matt/zoo/models}"
 REG="${TRAWLER_MODEL_REGISTRY:-/scratch/mwf62/registry/models}"
 
 # Canonical COLM set: 11 SFT/GRPO backbones (instruct-tuned), their base

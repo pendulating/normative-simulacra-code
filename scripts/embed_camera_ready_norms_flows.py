@@ -2,7 +2,7 @@
 """Embed the Gemma-4 lineage fiction10 norms + flows for the camera-ready figures.
 
 Supersedes the ad-hoc `scripts/embed_norms_and_flows.py` run that produced
-`/share/pierson/matt/n2s4cir/data/fiction10/*_embeddings_qwen3emb.npy`. That
+`/share/ju/matt/n2s4cir/data/fiction10/*_embeddings_qwen3emb.npy`. That
 matrix was built from the **Qwen2.5-72B-AWQ era** extraction (and, per the
 2026-07-12 prompt-wiring fix, under the wrong prompts); every camera-ready
 figure has to come off the Gemma-4-31B-it lineage instead.
@@ -80,7 +80,7 @@ SOURCES = {
 
 OUT_DIR = ROOT / "outputs/camera_ready/embeddings"
 
-EMB_MODEL = "/share/pierson/matt/zoo/models/Qwen3-Embedding-8B"
+EMB_MODEL = "/share/ju/matt/zoo/models/Qwen3-Embedding-8B"
 
 # ---------------------------------------------------------------------------
 # Instructions

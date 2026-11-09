@@ -26,7 +26,7 @@ source "${TRAWLER_DRIVER_VENV:-$PROJECT_ROOT/.venv-vllm025cu129}/bin/activate"
 export PYTHONPATH="$PROJECT_ROOT:${PYTHONPATH:-}"
 cd "$PROJECT_ROOT"
 
-FICTION_CHUNKS_PATH="${FICTION_CHUNKS_PATH:-/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet}"
+FICTION_CHUNKS_PATH="${FICTION_CHUNKS_PATH:-/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet}"
 if [[ ! -f "$FICTION_CHUNKS_PATH" ]]; then
   echo "ERROR: chunk source not found: $FICTION_CHUNKS_PATH" >&2
   exit 1

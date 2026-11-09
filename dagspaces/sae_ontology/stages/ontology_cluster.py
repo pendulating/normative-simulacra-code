@@ -66,7 +66,7 @@ def _embed(texts: list[str], instruction: str, cfg: Any) -> np.ndarray:
             "inside this process. Every SLURM launcher sources "
             "scripts/activate_stage_venv.sh, which sets it. If you are running "
             "this stage by hand, export it first:\n"
-            "  export LD_LIBRARY_PATH=/share/pierson/matt/zoo/ffmpeg-libs/"
+            "  export LD_LIBRARY_PATH=/share/ju/matt/zoo/ffmpeg-libs/"
             "n7.1/lib:$LD_LIBRARY_PATH"
         ) from exc
 

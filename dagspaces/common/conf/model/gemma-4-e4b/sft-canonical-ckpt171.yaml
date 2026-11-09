@@ -8,7 +8,7 @@
 # family's sft-canonical.yaml.
 # Source run: 2026-07-19_sft_canonical_gemma4_repair_oom/12-49-41/0
 model:
-  model_source: /share/pierson/matt/zoo/models/Gemma-4-E4B-it
+  model_source: /share/ju/matt/zoo/models/Gemma-4-E4B-it
   model_family: gemma-4
   lora_path: ${project_root:}/multirun/2026-07-19_sft_canonical_gemma4_repair_oom/12-49-41/0/sft_only/outputs/sft/checkpoint/checkpoint-171
   thinking_mode: off

@@ -6,7 +6,7 @@
 # Source run: 2026-07-15_sft_canonical_gemma4/09-37-54/0
 # Artifact:   ${project_root:}/multirun/2026-07-15_sft_canonical_gemma4/09-37-54/0
 model:
-  model_source: /share/pierson/matt/zoo/models/Gemma-4-E2B-it
+  model_source: /share/ju/matt/zoo/models/Gemma-4-E2B-it
   model_family: gemma-4
   lora_path: ${project_root:}/multirun/2026-07-15_sft_canonical_gemma4/09-37-54/0/sft_only/outputs/sft/checkpoint
   thinking_mode: off

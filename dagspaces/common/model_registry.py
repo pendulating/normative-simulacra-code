@@ -1,6 +1,6 @@
 """Node-local model registry: redirect zoo model loads to a /scratch mirror.
 
-The model zoo lives on NFS (``/share/pierson/matt/zoo/models``). Weight
+The model zoo lives on NFS (``/share/ju/matt/zoo/models``). Weight
 loading is bandwidth-bound sequential reads paid on every vLLM engine
 spin-up and every training start, so the canonical models are mirrored to
 node-local /scratch by ``scripts/sync_model_registry_to_scratch.sh`` (one

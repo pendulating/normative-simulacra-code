@@ -20,7 +20,7 @@
 # The MoE gemma-4-26b-a4b is ~2.4x faster; this model is used for gold labels by
 # an explicit call on label quality, not speed.
 model:
-  model_source: /share/pierson/matt/zoo/models/Gemma-4-31B-it
+  model_source: /share/ju/matt/zoo/models/Gemma-4-31B-it
   model_family: gemma-4
   thinking_mode: off
   engine_kwargs:

@@ -51,7 +51,7 @@ echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
 REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
-JUDGE_MODEL="${JUDGE_MODEL:-/share/pierson/matt/zoo/models/Gemma-4-31B-it}"
+JUDGE_MODEL="${JUDGE_MODEL:-/share/ju/matt/zoo/models/Gemma-4-31B-it}"
 # Node-local model registry: load weights from the /scratch mirror when one is
 # synced (scripts/sync_model_registry_to_scratch.sh) — this sidesteps the
 # NFS-streaming/page-cache problem documented at the top of this file — but
@@ -66,7 +66,7 @@ fi
 JUDGE_PORT="${JUDGE_PORT:-8002}"
 JUDGE_TP="${JUDGE_TP:-2}"
 JUDGE_MAX_MODEL_LEN="${JUDGE_MAX_MODEL_LEN:-24576}"
-HF_HOME="${HF_HOME:-/share/pierson/matt/.cache/huggingface}"
+HF_HOME="${HF_HOME:-/share/ju/matt/.cache/huggingface}"
 
 # ------------------------------ ENVIRONMENT ------------------------------ #
 cd "$REPO_DIR"
@@ -120,10 +120,10 @@ export TOKENIZERS_PARALLELISM=false
 # (measured 2026-07-16: ~/.triton = 1.1G, ~/.cache/vllm = 109M). Gemma-4
 # forces the TRITON_ATTN backend (heterogeneous head dims), so the Triton
 # cache is on the hot path for this judge, over NFS, in a capped directory.
-export VLLM_CACHE_ROOT="${VLLM_CACHE_ROOT:-/share/pierson/matt/.cache/vllm}"
-export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-/share/pierson/matt/.cache/triton}"
-export TORCHINDUCTOR_CACHE_DIR="${TORCHINDUCTOR_CACHE_DIR:-/share/pierson/matt/.cache/inductor}"
-export XDG_CACHE_HOME="${XDG_CACHE_HOME:-/share/pierson/matt/.cache}"
+export VLLM_CACHE_ROOT="${VLLM_CACHE_ROOT:-/share/ju/matt/.cache/vllm}"
+export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-/share/ju/matt/.cache/triton}"
+export TORCHINDUCTOR_CACHE_DIR="${TORCHINDUCTOR_CACHE_DIR:-/share/ju/matt/.cache/inductor}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-/share/ju/matt/.cache}"
 mkdir -p "$VLLM_CACHE_ROOT" "$TRITON_CACHE_DIR" "$TORCHINDUCTOR_CACHE_DIR"
 
 # ------------------------------ GPU SANITY ------------------------------- #

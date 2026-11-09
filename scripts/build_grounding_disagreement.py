@@ -96,7 +96,7 @@ NORMS = ROOT / (
 # NORM_UNIVERSES_PATH). Without act_polarity, 19% of grounded labels invert.
 UNIVERSE = ROOT / "outputs/2026-07-25_universe_fiction10_polarity"
 
-EMB_MODEL = "/share/pierson/matt/zoo/models/Qwen3-Embedding-8B"
+EMB_MODEL = "/share/ju/matt/zoo/models/Qwen3-Embedding-8B"
 
 #: Exactly ``make_direct_chunk_gold``'s ``field_cols`` — must stay in lockstep
 #: with ``DirectChunkGold.MATCH_FIELDS``. Note this excludes ``norms_invoked``:

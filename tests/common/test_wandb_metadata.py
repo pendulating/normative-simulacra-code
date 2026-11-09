@@ -32,7 +32,7 @@ def _make_cfg(**overrides):
     """Mock OmegaConf config resembling a real Hydra config."""
     base = {
         "model": {
-            "model_source": "/share/pierson/matt/zoo/models/Qwen3-8B",
+            "model_source": "/share/ju/matt/zoo/models/Qwen3-8B",
             "model_family": "qwen3",
             "engine_kwargs": {
                 "max_model_len": 8192,
@@ -77,15 +77,15 @@ def _make_node(**overrides):
 class TestDeriveCheckpointName:
     def test_lora_path_with_sft_only_suffix(self):
         name = _derive_checkpoint_name(
-            "/share/pierson/matt/UAIR/multirun/2026-03-17/12-37-26/sft_only/outputs/sft/checkpoint",
-            "/share/pierson/matt/zoo/models/Qwen3-8B",
+            "/share/ju/matt/normative-simulacra/multirun/2026-03-17/12-37-26/sft_only/outputs/sft/checkpoint",
+            "/share/ju/matt/zoo/models/Qwen3-8B",
         )
         assert name == "Qwen3-8B+sft_only"
 
     def test_grpo_merged_sft_checkpoint(self):
         name = _derive_checkpoint_name(
-            "/share/pierson/matt/UAIR/multirun/2026-03-18/18-10-39/grpo_only/outputs/grpo/checkpoint",
-            "/share/pierson/matt/UAIR/multirun/2026-03-18/18-10-39/grpo_only/outputs/grpo/checkpoint/_merged_sft",
+            "/share/ju/matt/normative-simulacra/multirun/2026-03-18/18-10-39/grpo_only/outputs/grpo/checkpoint",
+            "/share/ju/matt/normative-simulacra/multirun/2026-03-18/18-10-39/grpo_only/outputs/grpo/checkpoint/_merged_sft",
         )
         assert name == "_merged_sft+grpo_only"
 
@@ -111,12 +111,12 @@ class TestCollectComputeMetadata:
     def test_full_config_includes_lora_and_finetuned_flag(self):
         cfg = _make_cfg()
         cfg.model.lora_path = (
-            "/share/pierson/matt/UAIR/multirun/2026-03-17/12-37-26/sft_only/"
+            "/share/ju/matt/normative-simulacra/multirun/2026-03-17/12-37-26/sft_only/"
             "outputs/sft/checkpoint"
         )
         meta = collect_compute_metadata(cfg)
         model = meta.get("model", {})
-        assert model.get("model_source") == "/share/pierson/matt/zoo/models/Qwen3-8B"
+        assert model.get("model_source") == "/share/ju/matt/zoo/models/Qwen3-8B"
         assert model.get("model_family") == "qwen3"
         assert model.get("lora_path") is not None
         assert model.get("is_finetuned") is True

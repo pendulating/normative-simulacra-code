@@ -51,7 +51,7 @@ from dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
     truncate_to_hooked_layer,
 )
 
-DEFAULT_MODEL = "/share/pierson/matt/zoo/models/gemma-4-12B-it"
+DEFAULT_MODEL = "/share/ju/matt/zoo/models/gemma-4-12B-it"
 HOOK_TEMPLATE = "model.language_model.layers.{layer}"
 
 

@@ -14,8 +14,8 @@ source "${TRAWLER_DRIVER_VENV:-${PROJECT_ROOT}/.venv-vllm025cu129}/bin/activate"
 export PYTHONPATH=${PROJECT_ROOT}:$PYTHONPATH
 
 # Source data paths
-export CI_REASONING_PATH=/share/pierson/matt/n2s4cir/data/fiction10/ci_reasoning.parquet
-export CI_EXTRACTION_PATH=/share/pierson/matt/n2s4cir/data/fiction10/ci_flows.parquet
+export CI_REASONING_PATH=/share/ju/matt/n2s4cir/data/fiction10/ci_reasoning.parquet
+export CI_EXTRACTION_PATH=/share/ju/matt/n2s4cir/data/fiction10/ci_flows.parquet
 
 echo "=== SFT Fiction10 Pipeline ==="
 echo "CI Reasoning: $CI_REASONING_PATH"

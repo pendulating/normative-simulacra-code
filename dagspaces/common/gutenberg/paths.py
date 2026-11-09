@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..stage_utils import ensure_dotenv
 
-DEFAULT_CACHE_ROOT = "/share/pierson/matt/zoo/datasets/gutenberg_cache"
+DEFAULT_CACHE_ROOT = "/share/ju/matt/zoo/datasets/gutenberg_cache"
 
 
 def cache_root() -> Path:

@@ -88,7 +88,7 @@ from dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
 from span_signal_survival import lobo  # noqa: E402
 from probe_layer_sweep import parse_layers, plateau_scores  # noqa: E402
 
-MODEL_DIR = "/share/pierson/matt/zoo/models/gemma-4-12B-it"
+MODEL_DIR = "/share/ju/matt/zoo/models/gemma-4-12B-it"
 HOOK_TEMPLATE = "model.language_model.layers.{layer}"
 SHARE = f"{REPO}/outputs/sae_rollouts"
 MODES = ("rollout", "prompt", "prose")

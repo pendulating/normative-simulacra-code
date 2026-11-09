@@ -30,7 +30,7 @@ pipeline:
       path: ${oc.env:SAE_FLOWS_PATH,${project_root:}/outputs/2026-07-13_top100_flows_gemma4/16-23-09/COLM_flows_fiction_gemma4/outputs/ci_extraction/ci_flows.parquet}
       type: parquet
     probe_chunks:
-      path: ${oc.env:SAE_PROBE_CHUNKS_PATH,/share/pierson/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet}
+      path: ${oc.env:SAE_PROBE_CHUNKS_PATH,/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet}
       type: parquet
 
   graph:

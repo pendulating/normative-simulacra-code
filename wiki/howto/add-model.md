@@ -5,7 +5,7 @@
 ```bash
 # Standard HF download
 huggingface-cli download <org>/<ModelName> \
-  --local-dir /share/pierson/matt/zoo/models/<ModelName> \
+  --local-dir /share/ju/matt/zoo/models/<ModelName> \
   --local-dir-use-symlinks False
 
 # For gated models, login first:  huggingface-cli login
@@ -24,7 +24,7 @@ Template:
 ```yaml
 # @package _global_
 model:
-  model_source: /share/pierson/matt/zoo/models/<ModelName>
+  model_source: /share/ju/matt/zoo/models/<ModelName>
   model_family: <family_tag>           # used for W&B tagging
   chat_template_kwargs:
     enable_thinking: false             # true only if model natively has <think> and you want to keep it

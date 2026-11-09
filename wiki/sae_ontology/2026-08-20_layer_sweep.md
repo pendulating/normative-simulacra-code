@@ -197,7 +197,7 @@ The two live moves left are `k` (the still-void B3) and rollouts.
 | span labels and books, shared by both | `<out>/spans_meta.parquet` |
 
 ```bash
-V=/share/pierson/matt/UAIR/.venv-vllm025cu129/bin/python
+V=/share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/python
 S=scripts/sae_ontology/probe_layer_sweep.py
 O=/scratch/$USER/sae_layers          # or sae_layers_L1 with the L1 flags below
 $V $S build    --layers "0-9,11-25:2" --out $O

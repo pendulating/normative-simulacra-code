@@ -25,7 +25,7 @@ Usage:
   python scripts/validate_reranker_judge.py \
     --traces outputs/<run>/reward_traces.jsonl \
     --reranker-url $RERANKER_SERVER_URL \
-    --reranker-model /share/pierson/matt/zoo/models/Qwen3-Reranker-8B \
+    --reranker-model /share/ju/matt/zoo/models/Qwen3-Reranker-8B \
     --limit 2000
 """
 from __future__ import annotations
@@ -158,7 +158,7 @@ def main() -> int:
     ap.add_argument("--reranker-url", default=None,
                     help="vLLM reranker /rerank base url (default: $RERANKER_SERVER_URL)")
     ap.add_argument("--reranker-model",
-                    default="/share/pierson/matt/zoo/models/Qwen3-Reranker-8B")
+                    default="/share/ju/matt/zoo/models/Qwen3-Reranker-8B")
     ap.add_argument("--limit", type=int, default=2000,
                     help="max trace entries to read")
     ap.add_argument("--max-workers", type=int, default=16)

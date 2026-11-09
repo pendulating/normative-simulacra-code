@@ -1,6 +1,6 @@
 # @package _global_
 model:
-  model_source: /share/pierson/matt/zoo/models/Gemma-3-12B-IT
+  model_source: /share/ju/matt/zoo/models/Gemma-3-12B-IT
   model_family: gemma-3
   engine_kwargs:
     max_model_len: 8192
