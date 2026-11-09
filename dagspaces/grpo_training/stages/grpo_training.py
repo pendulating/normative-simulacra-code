@@ -747,6 +747,9 @@ def run_grpo_training_stage(
             f"directional/additive/gated compositions were removed along with "
             f"CompositeRewardFunction; use reward_composition: modular."
         )
+    # Read at the SFT-aligned prompt and dataset-build branches below. c6e4474
+    # dropped this assignment with the v9 path, so every launch raised NameError.
+    _modular = True
     from .modular_reward import make_modular_reward_from_cfg
     reward_fn = make_modular_reward_from_cfg(
         cfg, grpo_cfg, norm_universes,
