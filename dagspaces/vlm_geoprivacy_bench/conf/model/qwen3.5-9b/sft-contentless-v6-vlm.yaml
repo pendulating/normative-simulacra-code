@@ -1,10 +1,14 @@
 # @package _global_
+# VLM-only variant (vlm_kwargs / engine limits for image inputs). The -vlm
+# suffix keeps it from silently shadowing the shared
+# dagspaces/common/conf/model/qwen3.5-9b/sft-contentless-v6.yaml of the same name.
+# Was named qwen3.5-9b/sft-contentless-v6 until 2026-11-09.
 # VLM-GeoPrivacy SFT baseline = the GRPO step-0 model (v9/v8 base).
 # Uses the v9 run's _merged_sft (raw Qwen3.5-9B + sft-contentless-v6 LoRA merged
 # in; vision encoder intact, model_type qwen3_5_vision) with NO GRPO adapter, so
 # it is exactly the SFT checkpoint v9 trains on top of — the fair baseline for
 # v9-ckpt100 on the judge-free MCQ benchmark. VLM engine/mm config mirrors
-# dagspaces/vlm_geoprivacy_bench/conf/model/qwen3.5-9b/{base,sft-ci}.yaml.
+# dagspaces/vlm_geoprivacy_bench/conf/model/qwen3.5-9b/{instruct-vlm,sft-ci-vlm}.yaml.
 model:
   model_source: ${project_root:}/multirun/2026-06-23_grpo_redesign_full_v9/20-09-18/0/grpo_only_online_external/outputs/grpo/checkpoint/_merged_sft
   model_family: qwen3.5

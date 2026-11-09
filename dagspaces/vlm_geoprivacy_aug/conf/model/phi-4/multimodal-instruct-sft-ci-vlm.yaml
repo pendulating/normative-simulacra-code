@@ -1,4 +1,8 @@
 # @package _global_
+# VLM-only variant (vlm_kwargs / engine limits for image inputs). The -vlm
+# suffix keeps it from silently shadowing the shared
+# dagspaces/common/conf/model/phi-4/multimodal-instruct-sft-ci.yaml of the same name.
+# Was named phi-4/multimodal-instruct-sft-ci until 2026-11-09.
 # Phi-4-multimodal-instruct + SFT LoRA for VLM benchmarks.
 # max_num_seqs=1 required: Phi-4's dynamic image tiling produces variable-shape
 # image_attention_mask tensors that cannot be batched in vLLM V1.

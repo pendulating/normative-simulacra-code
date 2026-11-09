@@ -1,0 +1,22 @@
+# @package _global_
+# VLM-only variant (vlm_kwargs / engine limits for image inputs). The -vlm
+# suffix keeps it from silently shadowing the shared
+# dagspaces/common/conf/model/qwen3.5-9b/sft-ci.yaml of the same name.
+# Was named qwen3.5-9b/sft-ci until 2026-11-09.
+# Qwen3.5-9B VLM + SFT LoRA (text layers only, vision encoder untouched)
+model:
+  model_source: /share/ju/matt/zoo/models/Qwen3.5-9B
+  model_family: qwen3.5
+  lora_path: ${project_root:}/outputs/2026-03-14/14-18-47/sft_only/outputs/sft/checkpoint_vlm_patched
+  engine_kwargs:
+    max_model_len: 4096
+    max_num_seqs: 5
+    enforce_eager: true
+    enable_lora: true
+    max_lora_rank: 64
+  vlm_kwargs:
+    mm_processor_kwargs:
+      min_pixels: 784
+      max_pixels: 1003520
+    limit_mm_per_prompt:
+      image: 1
