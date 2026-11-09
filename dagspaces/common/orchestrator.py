@@ -127,13 +127,8 @@ class NoOpLogger:
         self.stage = stage
         self.run_id = run_id
         self.run_config = run_config or {}
-        # Attempt to populate wb_config; tolerate missing attribute.
-        try:
-            from dagspaces.common.wandb_config import WandbConfig  # type: ignore
-
-            self.wb_config = WandbConfig.from_hydra_config(cfg)
-        except Exception:
-            self.wb_config = None
+        # Kept for interface parity with WandbLogger; a no-op logger has no config.
+        self.wb_config = None
 
     def log_metrics(
         self,

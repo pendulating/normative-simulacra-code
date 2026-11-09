@@ -47,12 +47,6 @@ _CONF_DIR = os.path.join(os.path.dirname(__file__), "conf")
 _GPU_SANITIZE_PREFIX = "STRUCTURED_EXTRACTION"
 
 
-def inject_prompt_from_file(cfg: DictConfig, prompt_filename: str) -> None:
-    """Inject prompt from YAML file into cfg.prompt."""
-    from dagspaces.common.orchestrator import inject_prompt_from_file as _common_inject
-    _common_inject(cfg, prompt_filename, config_dir=_CONF_DIR)
-
-
 def load_launcher_config(cfg: DictConfig, launcher_name: str) -> DictConfig | None:
     """Load a launcher configuration using this dagspace's conf/ directory."""
     from dagspaces.common.orchestrator import load_launcher_config as _common_load

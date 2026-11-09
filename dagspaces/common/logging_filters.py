@@ -9,21 +9,6 @@ from __future__ import annotations
 import logging
 
 
-class ModuloFilter(logging.Filter):
-    """Pass every *mod*-th INFO/DEBUG record; always pass WARNING+."""
-
-    def __init__(self, name: str = "", mod: int = 10):
-        super().__init__(name)
-        self.mod = max(1, int(mod))
-        self._count = 0
-
-    def filter(self, record: logging.LogRecord) -> bool:
-        if record.levelno >= logging.WARNING:
-            return True
-        self._count += 1
-        return (self._count % self.mod) == 0
-
-
 class PatternModuloFilter(logging.Filter):
     """Throttle only records whose message contains *pattern*; pass the rest.
 

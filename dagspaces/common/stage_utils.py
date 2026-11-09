@@ -171,9 +171,7 @@ def ensure_importable_sentence_transformers() -> None:
 def maybe_silence_vllm_logs() -> None:
     """Configure vLLM logger levels according to environment variables.
 
-    Reads ``VLLM_LOGGING_LEVEL`` (default ``"WARNING"``) and, when
-    ``RULE_TUPLES_SILENT`` is set, forces the level to ``ERROR`` and stops
-    log propagation.  Also installs a ``PatternModuloFilter`` on the root
+    Reads ``VLLM_LOGGING_LEVEL`` (default ``"WARNING"``).  Also installs a ``PatternModuloFilter`` on the root
     ``vllm`` logger to throttle the high-frequency "Elapsed time for batch"
     message; the throttle period is controlled by ``UAIR_VLLM_LOG_EVERY``
     (default ``10``).
@@ -187,9 +185,6 @@ def maybe_silence_vllm_logs() -> None:
         return
     try:
         vllm_log_level = os.environ.get("VLLM_LOGGING_LEVEL", "WARNING")
-        if os.environ.get("RULE_TUPLES_SILENT"):
-            vllm_log_level = "ERROR"
-            os.environ.setdefault("VLLM_LOGGING_LEVEL", "ERROR")
 
         _LEVEL_MAP = {
             "ERROR": logging.ERROR,
@@ -202,10 +197,7 @@ def maybe_silence_vllm_logs() -> None:
         for name in ("vllm", "vllm.logger", "vllm.engine", "vllm.core", "vllm.worker"):
             lg = logging.getLogger(name)
             lg.setLevel(level)
-            if os.environ.get("RULE_TUPLES_SILENT"):
-                lg.propagate = False
-            else:
-                lg.propagate = True
+            lg.propagate = True
 
         # Install a modulo filter on the root vllm logger to throttle the
         # high-frequency "Elapsed time for batch" message.
