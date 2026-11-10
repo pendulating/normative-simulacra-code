@@ -24,7 +24,7 @@
 # per-cell latest-run-wins.
 #
 # Usage:
-#   bash scripts/run_eval_k3_cirl_mmlu.sh
+#   bash .colm-working-scripts/run_eval_k3_cirl_mmlu.sh
 
 experiment:
   name: k3_arms_cirl_mmlu_backfill

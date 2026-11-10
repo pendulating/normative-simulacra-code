@@ -1,14 +1,19 @@
 # Copyediting the manuscript
 
 How the COLM camera-ready gets checked for reference integrity, English, and
-coherency. Entry point: `scripts/copyedit.sh`.
+coherency. Entry point: `.manuscript-tooling/copyedit.sh`.
+
+The tooling (scripts, `.vale/`, `.vale.ini`, its tests and the generated
+`COPYEDIT_REVIEW.md` / `PROSE_REVIEW.md`) moved out of `scripts/` on 2026-11-10
+and is local-only: `.manuscript-tooling/` is gitignored. The last commit that
+tracks it is 0a4724e.
 
 ## Run it
 
 ```bash
-scripts/copyedit.sh --fast     # ~20 s: everything except LanguageTool
-scripts/copyedit.sh            # ~4 min: adds LanguageTool and a fresh compile
-scripts/copyedit.sh --gate     # same, but exits non-zero on a blocking defect
+.manuscript-tooling/copyedit.sh --fast     # ~20 s: everything except LanguageTool
+.manuscript-tooling/copyedit.sh            # ~4 min: adds LanguageTool and a fresh compile
+.manuscript-tooling/copyedit.sh --gate     # same, but exits non-zero on a blocking defect
 ```
 
 Output is `COPYEDIT_REVIEW.md` in the repo root: one checklist, tiered by what
@@ -30,7 +35,7 @@ The compile runs with `-outdir=/tmp/copyedit-build-$USER`, so the author's
 The first three are wired so they do not duplicate each other. They overlap at
 exactly one point, spelling, and that is split deliberately: **Vale** owns
 dictionary spelling (with the allowlist at
-`.vale/styles/config/vocabularies/NormSim/accept.txt`), **codespell** owns known
+`.manuscript-tooling/.vale/styles/config/vocabularies/NormSim/accept.txt`), **codespell** owns known
 misspellings, and LanguageTool's own speller is switched off. Adding a word to
 Vale's `accept.txt` silences it in both passes.
 
@@ -109,10 +114,10 @@ signposting, the colon pivots. Without it, the next pass re-litigates them.
 
 ## Related
 
-- `.vale.ini` — Vale config, with the LaTeX handling and each disabled rule's
+- `.manuscript-tooling/.vale.ini` — Vale config, with the LaTeX handling and each disabled rule's
   reason. Read the comments before changing `TokenIgnores`: the ordering is
   load-bearing and RE2 has no lookbehind.
-- `academic-writing-mini.md` — the house style these rules encode.
+- `.manuscript-tooling/.vale/academic-writing-mini.md` — the house style these rules encode.
 - `CONGRUENCE.md`, `MANUSCRIPT_STALE_AUDIT.md` — paper-vs-code factual audits.
   Different job: those ask whether a number is *true*, this asks whether the
   prose is *right*.

@@ -45,11 +45,11 @@ context — the vignette/probe-eligible pool, stricter than raw norm counts
 skipped — the gemma-4 extractor already emits name-free functional-role
 subjects, so the qwen-era abstraction pass is redundant and its
 name-stripping prompt would degrade them (rationale recorded in the header
-of `scripts/run_universe_build_gemma4.sh`, review 2026-07-17). The build is
+of `.colm-working-scripts/run_universe_build_gemma4.sh`, review 2026-07-17). The build is
 therefore a single job per corpus, structured_norms fed directly:
 
 ```bash
-scripts/run_universe_build_gemma4.sh fiction10   # or top100
+.colm-working-scripts/run_universe_build_gemma4.sh fiction10   # or top100
 ```
 
 Two bugs fixed en route (2026-07-23; see the script log lineage): a

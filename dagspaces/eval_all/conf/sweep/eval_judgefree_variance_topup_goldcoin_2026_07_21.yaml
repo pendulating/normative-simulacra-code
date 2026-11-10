@@ -21,7 +21,7 @@
 # benchmark dir suffix (no variance_seed override at the arm level here).
 #
 # MODEL ROSTER IS INJECTED AT LAUNCH, not defined here: the launcher
-# (scripts/run_eval_judgefree_variance_topup.sh) reads the finished N=3
+# (.colm-working-scripts/run_eval_judgefree_variance_topup.sh) reads the finished N=3
 # sweep from disk, selects configs whose GoldCoin rep range exceeds the
 # threshold, and passes them as a CLI sweep override:
 #   python -m dagspaces.eval_all.cli --multirun \

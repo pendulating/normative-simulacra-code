@@ -95,7 +95,7 @@ Resumed via a new extraction-only pipeline,
 **`COLM_norms_extraction_from_reasoning_gemma4`** — the orchestrator has **no node-level
 resume**, so re-running the full pipeline would have redone ~12h of reasoning. Drivers are
 now themselves `sbatch` jobs (`scripts/run_resume_top100_norms_extraction_gemma4.sh`,
-`scripts/run_top100_flows_gemma4_sbatch.sh`) so they cannot die with a session.
+`.colm-working-scripts/run_top100_flows_gemma4_sbatch.sh`) so they cannot die with a session.
 
 ### 🔥 The `srun` trap — submitit silently ran a 31B model on a CPU node
 

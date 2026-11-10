@@ -40,7 +40,7 @@
 #
 # CELLS (4). One batch, one protocol, one engine, full benchmark suite. The
 # reference cell is FIRST so collectors that default `--ref` to cell 0 line up
-# (cf. scripts/collect_k3_eval.py).
+# (cf. .colm-scratch-scripts/collect_k3_eval.py).
 #
 #   qwen3.5-9b/k3-base            reference — the merged SFT policy both RL
 #                                 arms were trained from (Qwen3.5-9B +
@@ -110,7 +110,7 @@
 #   sbatch scripts/judge_server.sub     # must serve Gemma-4-31B-it on /v1/models
 #
 # Usage:
-#   bash scripts/run_eval_rl_quartet_recovery.sh
+#   bash .colm-working-scripts/run_eval_rl_quartet_recovery.sh
 
 experiment:
   name: eval_rl_quartet_recovery
@@ -161,7 +161,7 @@ hydra:
   sweeper:
     params:
       # Reference cell FIRST so collectors that default --ref to the first cell
-      # line up (cf. scripts/collect_k3_eval.py).
+      # line up (cf. .colm-scratch-scripts/collect_k3_eval.py).
       model: >-
         qwen3.5-9b/k3-base,
         qwen3.5-9b/instruct,

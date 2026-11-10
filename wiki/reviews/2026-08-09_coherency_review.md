@@ -6,7 +6,7 @@ appendices `A_additional-methods`, `B_additional-results`, and
 `B_reranker_judge_ablation` (§6 below). Read against `academic-writing-mini.md`
 and the `no-ai-slop` pattern set. `C`, `D`, and `E` are excluded by request.
 
-This is the half of the copyedit that `scripts/copyedit.py` cannot do. A linter
+This is the half of the copyedit that `.manuscript-tooling/copyedit.py` cannot do. A linter
 reads one sentence at a time, so it cannot see that a term is spelled three ways
 across three files, that a promise made in §1 is never paid off, or that a
 sentence is grammatical and still says the wrong thing. Everything below was
@@ -317,7 +317,7 @@ quality-screen figure in §3 was raised to "fewer than 5\%" to match Appendix B.
 
 The read-through surfaced mixed British/American spelling, concentrated in
 `B_additional-results.tex`. Rather than list it here, I added a
-`SPELLING_VARIETY` rule to `scripts/tex_grammar.py`; it infers the house variety
+`SPELLING_VARIETY` rule to `.manuscript-tooling/tex_grammar.py`; it infers the house variety
 from the document and reports the minority side. It finds **11 instances against
 147**, including three the manual read missed (`grey`, `travelled` twice). See
 `COPYEDIT_REVIEW.md`.

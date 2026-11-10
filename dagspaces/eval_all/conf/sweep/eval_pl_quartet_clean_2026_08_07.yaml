@@ -64,7 +64,7 @@
 #   sbatch scripts/judge_server.sub    # MUST be the updated .sub (see 2 above)
 #
 # Usage:
-#   bash scripts/run_eval_pl_quartet_clean.sh
+#   bash .colm-working-scripts/run_eval_pl_quartet_clean.sh
 
 experiment:
   name: eval_pl_quartet_clean

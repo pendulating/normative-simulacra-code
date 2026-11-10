@@ -29,7 +29,7 @@
 # READ WITH parseable_rate. scrutinize gate-fails 12-32% on the extract task
 # (§16); if that format damage transfers, its benchmark numbers will be
 # depressed for format reasons, not reasoning. Collect with
-#   python scripts/collect_k3_eval.py --sweep <this run dir>
+#   python .colm-scratch-scripts/collect_k3_eval.py --sweep <this run dir>
 # which prints every score next to its parse health.
 #
 # Known noise floors: GoldCoin sub-1pt gaps are noise (temp 0.2; 2/214 flipped
@@ -40,7 +40,7 @@
 #   sbatch scripts/judge_server.sub    # must report /v1/models before launch
 #
 # Usage:
-#   bash scripts/run_eval_k3_arms.sh
+#   bash .colm-working-scripts/run_eval_k3_arms.sh
 
 experiment:
   name: k3_arms_ci_eval

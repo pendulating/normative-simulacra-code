@@ -229,7 +229,7 @@ This is the most likely explanation of the killed wave's vignette forensics
 
 **Contaminated evidence, retracted.** The SFT per-force accuracy baseline
 (`outputs/2026-07-23_mseries_premeasure/sft_force_accuracy/`, 2026-07-24) was
-measured with the same templating via `scripts/measure_sft_force_accuracy.py`.
+measured with the same templating via `.colm-scratch-scripts/measure_sft_force_accuracy.py`.
 Its headline — a commit gradient at init, mean-s 0.31 > always-hedge 0.19 — was
 cited in [data.md](data.md) and used as evidence *against* expecting the `core`
 kill branch. **It is void** and must be re-measured on well-formed scenarios.

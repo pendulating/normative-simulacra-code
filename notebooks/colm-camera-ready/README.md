@@ -54,7 +54,7 @@ These live in `scripts/` and must run before the notebooks that consume them:
 |---|---|
 | `scripts/embed_camera_ready_norms_flows.py` | `norm_flow_embedding_space.py` (`:69`) |
 | `scripts/build_grounding_disagreement.py` | `norm_grounding_disagreement.py` (`:88`), `distilled_grounding.py` (`:85`) |
-| `scripts/rescore_cirl_scorable.py` | `benchmark_results.py` (`:109`, `:1044`, `:1229`) |
+| `.colm-scratch-scripts/rescore_cirl_scorable.py` | `benchmark_results.py` (`:109`, `:1044`, `:1229`) |
 
 Two notebooks need a running server: `norm_flow_embedding_space.py` expects the embedding server
 (`scripts/embedding_server.sub`, see `:71`), and `privacylens_judge_human_agreement.py` expects
@@ -70,7 +70,7 @@ scripts/embed_camera_ready_norms_flows.py ──> norm_flow_embedding_space.py �
 scripts/build_grounding_disagreement.py ──┬─> norm_grounding_disagreement.py           (§5.2 numbers only)
                                           └─> distilled_grounding.py ──manual──> tables/distilled_grounding.tex
 
-scripts/rescore_cirl_scorable.py ─────────> benchmark_results.py ──manual──> benchmark_results{,_grpo,_kto}.tex
+.colm-scratch-scripts/rescore_cirl_scorable.py ─────────> benchmark_results.py ──manual──> benchmark_results{,_grpo,_kto}.tex
 
 corpus_descriptives_two_corpora.py ──manual──> 11x figures/corpus_*.pdf
                                    ──────────> per_book_yield.csv ─┐

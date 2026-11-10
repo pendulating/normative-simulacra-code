@@ -264,9 +264,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Manuscript prose linting (scripts/tex_grammar.py). Both imports are guarded:
+# Manuscript prose linting (.manuscript-tooling/tex_grammar.py). Both imports are guarded:
 # without these installed, the grammar and the spelling pass each report a skip
-# instead of failing. See also .vale.ini and scripts/lint_prose.sh.
+# instead of failing. See also .manuscript-tooling/{.vale.ini,lint_prose.sh} (local-only).
 prose = [
   "language-tool-python",
   "codespell",
@@ -418,15 +418,8 @@ select = ["BLE001", "S110", "F821"]
 
 # operational scripts and inspectors — reviewed 2026-08-12 — 18 files, 33 violations
 "scripts/_inspector_common.py" = ["BLE001"]
-"scripts/clean_multirun.py" = ["BLE001"]
-"scripts/collect_k3_eval.py" = ["BLE001"]
 "scripts/completion_inspector.py" = ["BLE001"]
-"scripts/find_eval_runs.py" = ["BLE001", "S110"]
 "scripts/grpo_inspector.py" = ["BLE001"]
-"scripts/k0_mining_probe.py" = ["BLE001"]
-"scripts/k1_full_build.py" = ["BLE001"]
-"scripts/measure_sft_force_accuracy.py" = ["BLE001"]
-"scripts/sanity_check_lora.py" = ["BLE001", "S110"]
 "scripts/sft_inspector.py" = ["BLE001", "S110"]
 "scripts/vlm_geoprivacy_inspector.py" = ["BLE001"]
 "scripts/wandb_local_sync.py" = ["BLE001"]

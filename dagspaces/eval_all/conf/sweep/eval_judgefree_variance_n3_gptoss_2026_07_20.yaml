@@ -15,7 +15,7 @@
 # the slow one (harmony reasoning): expect ~1-2 h/cell, 12 cells at
 # 6-wide ≈ 2-4 h.
 #
-# Usage (chained automatically by scripts/run_eval_judgefree_variance_n3.sh):
+# Usage (chained automatically by .colm-working-scripts/run_eval_judgefree_variance_n3.sh):
 #   python -m dagspaces.eval_all.cli --multirun +sweep=eval_judgefree_variance_n3_gptoss_2026_07_20
 
 experiment:

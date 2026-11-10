@@ -65,7 +65,7 @@
 # + recovery pass). 12 cells at 3-wide ≈ 3-3.5 h.
 #
 # Usage:
-#   bash scripts/run_eval_pl_variance_n3.sh
+#   bash .colm-working-scripts/run_eval_pl_variance_n3.sh
 
 experiment:
   name: eval_pl_variance_n3

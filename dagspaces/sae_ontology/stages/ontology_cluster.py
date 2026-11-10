@@ -54,7 +54,7 @@ def _embed(texts: list[str], instruction: str, cfg: Any) -> np.ndarray:
     Qwen stays the embedding family even though the SAE subject is Gemma-4 —
     the embedder is infrastructure, not a subject
     (``project_gemma_stack_migration``). The instruction prefix follows the
-    convention in ``scripts/embed_norms_and_flows.py``.
+    convention in ``scripts/embed_norms_and_flows.py`` (removed 2026-11-10, last present at commit 0a4724e).
     """
     try:
         from sentence_transformers import SentenceTransformer

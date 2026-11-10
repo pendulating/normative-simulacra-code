@@ -21,7 +21,7 @@
 #     python -m dagspaces.structured_extraction.cli --multirun \
 #       pipeline=COLM_flows_fiction_policy \
 #       model=qwen3.5-9b/instruct,qwen3.5-9b/sft-canonical,...
-#   (scripts/run_policy_flow_extraction.sh wraps this)
+#   (.colm-working-scripts/run_policy_flow_extraction.sh wraps this)
 #
 # SANITY, per stage log:
 #   * "PROMPT PROVENANCE: ci_reasoning_fiction" / "ci_extraction_fiction"

@@ -5,7 +5,7 @@
 # (engine pin, judge URL, CIRL paper-protocol flag) — WHICH cells and WHICH
 # benchmarks it repairs are supplied on the command line by
 # scripts/run_eval_quartet_repair.sh, which derives them from the run's own
-# artifacts via scripts/repair_eval_all_run.py. That is why there is no
+# artifacts via .colm-scratch-scripts/repair_eval_all_run.py. That is why there is no
 # `sweeper.params.model` block here: a hand-written cell list would be stale by
 # the time the sweep it repairs has finished.
 #

@@ -83,7 +83,7 @@
 #       -m dagspaces.eval_all.cli --multirun \
 #       +sweep=eval_cirl729_tokenfix_2026_08_03
 #
-# AFTER IT LANDS: run `scripts/rescore_cirl_scorable.py` so the new cells carry
+# AFTER IT LANDS: run `.colm-scratch-scripts/rescore_cirl_scorable.py` so the new cells carry
 # the *_scorable keys, then re-run the camera-ready notebook. `experiment.name`
 # is matched by the notebook's SWEEP_GLOBS (`*_eval_cirl729_tokenfix/*`), so
 # per-cell latest-run-wins supersedes the truncated rows for these four cells

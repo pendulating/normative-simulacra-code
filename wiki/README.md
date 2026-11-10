@@ -38,7 +38,7 @@ Manuscript: `papers/colm26_normative-simulacra/`. Experiment runbook: [howto/run
 - [reviews/](reviews/) — manuscript review records: the coherency read-through and the stale-content audit
 
 **Manuscript**
-- [copyediting.md](copyediting.md) — the camera-ready copyedit pass: `scripts/copyedit.sh` (reference integrity / the `??` check, grammar, Vale house style) plus the coherency read-through; why offsets are preserved and why `prompts/` is never copyedited
+- [copyediting.md](copyediting.md) — the camera-ready copyedit pass: `.manuscript-tooling/copyedit.sh` (reference integrity / the `??` check, grammar, Vale house style) plus the coherency read-through; why offsets are preserved and why `prompts/` is never copyedited
 
 **Infrastructure**
 - [canonical-models.md](canonical-models.md) — **the canonical task-LLM set** (13 models, est. 2026-07-13): what to evaluate on and why; the gpt-oss **harmony** requirement; vLLM version blockers

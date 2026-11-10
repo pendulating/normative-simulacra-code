@@ -136,6 +136,6 @@ Per training cell: ~1 GPU-day (1× A6000 policy training; the m-series aux
 load is the answerer + judge on the shared server — `core` needs answerer
 only). 6 training cells ≈ one GPU-week plus the shared servers, evals on the
 usual eval launchers. The universe-build prerequisite chains
-(`scripts/run_universe_build_gemma4.sh`, launched 2026-07-16) gate the start;
+(`.colm-working-scripts/run_universe_build_gemma4.sh`, launched 2026-07-16) gate the start;
 the null-answerability calibration pass runs between universe completion and
 the first cell.

@@ -1,8 +1,8 @@
 """k-series held-out probe + promotion gates (plan §5, §8; K2).
 
 Pure logic for the two-tier held-out probe and the four pre-registered
-promotion gates. The GPU driver lives in ``scripts/kto_heldout_probe.py``;
-the CLI verdict wrapper in ``scripts/check_kto_promotion.py``. Everything
+promotion gates. The GPU driver lives in ``.colm-scratch-scripts/kto_heldout_probe.py``;
+the CLI verdict wrapper in ``.colm-scratch-scripts/check_kto_promotion.py``. Everything
 here is deterministic and unit-tested — the probe *measurements* go
 through the production labeler (``kto_data_prep.label_completion``), never
 a reimplementation.

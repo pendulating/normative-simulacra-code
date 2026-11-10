@@ -85,7 +85,7 @@
 #   sbatch scripts/judge_server.sub     # must report /v1/models before launch
 #
 # Usage:
-#   bash scripts/run_eval_m2_arms.sh
+#   bash .colm-working-scripts/run_eval_m2_arms.sh
 
 experiment:
   name: m2_arms_all_eval
@@ -135,7 +135,7 @@ hydra:
   sweeper:
     params:
       # Reference cell FIRST so collectors that default --ref to the first cell
-      # line up (cf. scripts/collect_k3_eval.py).
+      # line up (cf. .colm-scratch-scripts/collect_k3_eval.py).
       model: >-
         qwen3.5-9b/k3-base,
         qwen3.5-9b/m2-core-ckpt50,

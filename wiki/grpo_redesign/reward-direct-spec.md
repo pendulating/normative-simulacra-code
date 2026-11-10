@@ -245,7 +245,7 @@ on the real wave-2 population it regressed golds toward the index's
 mixed chunks 68.6%→56.1%), and the acceptance bar above was measured at
 k=1. Match threshold calibrated on
 2,518 policy flows sampled under the SFT-aligned prompt (120 chunks × 4,
-`scripts/calibrate_direct_match_tau.py`, `outputs/2026-07-28_tau_calibration`):
+`.colm-scratch-scripts/calibrate_direct_match_tau.py`, `outputs/2026-07-28_tau_calibration`):
 
 | | signal (own chunk) | null (other chunk, same book) |
 |---|---|---|

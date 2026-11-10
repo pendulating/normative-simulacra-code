@@ -30,7 +30,8 @@ cluster:
   # cannot fix sparsity and only costs resolution.
   min_labels: 50
 
-  # Instruction prefixes, following scripts/embed_norms_and_flows.py.
+  # Instruction prefixes, following scripts/embed_norms_and_flows.py
+  # (removed 2026-11-10, last present at commit 0a4724e).
   # Keys are label families and carry a colon, so they must stay quoted.
   instructions:
     "L2": "Instruct: Given a prescriptive social norm from a literary text, represent it for clustering with semantically equivalent norms.\nQuery: "

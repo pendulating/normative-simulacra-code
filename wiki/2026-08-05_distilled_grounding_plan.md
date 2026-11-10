@@ -341,7 +341,7 @@ sequential cells if it breaks.
 
 ### 5.2 Launch script + sweep
 
-`scripts/run_policy_flow_extraction.sh`, modelled on
+`.colm-working-scripts/run_policy_flow_extraction.sh`, modelled on
 `run_extract_fiction10_flows_gemma4.sh`. The arm sweep is a plain Hydra
 multirun over the model group:
 
@@ -426,7 +426,7 @@ Status as of 2026-08-05.
   holdout too and the design gets better. Not blocking — it can only improve
   what arm S supports.
 - **P5 — smoke test. ✅ DONE 2026-08-06.** `SMOKE=1
-  scripts/run_policy_flow_extraction.sh`, arm `m2-full-ckpt450`, 8 chunks, both
+  .colm-working-scripts/run_policy_flow_extraction.sh`, arm `m2-full-ckpt450`, 8 chunks, both
   stages. Run dir `multirun/2026-08-05_policy_flows_fiction10/23-48-06/0`.
 
   | check | result |
@@ -535,7 +535,7 @@ it. The sweep is serial (both launchers pin `array_parallelism: 1`), so four
 arms is ~6h — one night.
 
 1. **Now:** P5 smoke.
-2. **Overnight (~6h):** `scripts/run_policy_flow_extraction.sh` — fiction-10,
+2. **Overnight (~6h):** `.colm-working-scripts/run_policy_flow_extraction.sh` — fiction-10,
    4 arms, both stages.
 3. **Next (CPU + embedding server):** the generalized builder per arm, then the
    §4.1 / §4.2 metrics and the notebook. The flow-side embedding cache **will
@@ -547,7 +547,7 @@ arms is ~6h — one night.
 | artifact | state |
 |---|---|
 | `dagspaces/structured_extraction/conf/pipeline/COLM_flows_fiction_policy.yaml` | new — prompt-identical to the teacher pipeline, engine re-shaped for a 9B + LoRA |
-| `scripts/run_policy_flow_extraction.sh` | new — serial 4-arm sweep, `SMOKE=1` mode |
+| `.colm-working-scripts/run_policy_flow_extraction.sh` | new — serial 4-arm sweep, `SMOKE=1` mode |
 | `scripts/build_grounding_disagreement.py` | generalized: `--arm` / `--flows` / `--universe`; guard auto-disarms off-default and records why; teacher path regression-verified |
 | `tests/structured_extraction/test_policy_flow_extraction.py` | new — prompt parity, generation budget, 24576 override, LoRA survival, base-arm-has-no-adapter, and the 503-chunk contamination bookkeeping |
 | `dagspaces/structured_extraction/runners/fetch_gutenberg.py` | fixed (§6.1) |
@@ -609,5 +609,5 @@ To run it:
 - `wiki/2026-07-31_kto_plan.md` §17 — the construct-mismatch audit (κ 0.053, 7.7
   SD above a within-book shuffle null) that this analysis is downstream of
 - `wiki/normative-simulacra.md`, `wiki/grpo-reward.md`
-- `scripts/kto_heldout_probe.py` — the multi-arm single-engine LoRA pattern, if
+- `.colm-scratch-scripts/kto_heldout_probe.py` — the multi-arm single-engine LoRA pattern, if
   the DP+LoRA route in §5.1 fails and a bespoke driver is needed after all

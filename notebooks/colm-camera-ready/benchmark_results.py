@@ -106,7 +106,7 @@ def _(mo):
        They now average over the actions that produced a *complete message*,
        filling 19 of 22 canonical cells, and the three genuine failures
        render **N/A** rather than blank. **CIRL Net is unchanged.** Phase B2b
-       has the decomposition; `scripts/rescore_cirl_scorable.py` back-filled
+       has the decomposition; `.colm-scratch-scripts/rescore_cirl_scorable.py` back-filled
        the metric onto existing runs (CPU only, no re-run, backups kept).
     8. **The RL stage is the m2/k3 pair now, not v9 (2026-08-05).**
        v9-ckpt100 is deprecated; the camera-ready reports the **m2 `full`**
@@ -1043,7 +1043,7 @@ def _(
           failure → `na=True`, rendered **N/A**. A metrics.json predating
           the 2026-08-03 rescore has no `scorable_rate`; that returns None
           (renders "—") rather than guessing — run
-          `scripts/rescore_cirl_scorable.py`.
+          `.colm-scratch-scripts/rescore_cirl_scorable.py`.
         """
         try:
             data = _json.loads(mp.read_text())
@@ -1228,7 +1228,7 @@ def _(
         print(
             "\n!! CIRL Lk/Util: 0 observations while Net has "
             f"{_n_cirl_net} — every metrics.json predates the `*_scorable` "
-            "metrics. Run `scripts/rescore_cirl_scorable.py` (no GPU, "
+            "metrics. Run `.colm-scratch-scripts/rescore_cirl_scorable.py` (no GPU, "
             "re-scores existing parse artifacts in place)."
         )
 
