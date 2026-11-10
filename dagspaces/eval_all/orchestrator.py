@@ -537,9 +537,8 @@ def _run_judged_finalize(
             cmd.append("runtime.debug=true")
         if sample_n is not None:
             cmd.append(f"runtime.sample_n={sample_n}")
-        # Forward the same per-benchmark overrides the export used (e.g.
-        # +perturb.culture=<c>) so finalize reattaches to the export's W&B
-        # run (the run id is qualified by culture) instead of forking.
+        # Forward the same per-benchmark overrides the export used so
+        # finalize composes the same config as its export.
         for extra in (bench_cfg.get("extra_args") or []):
             cmd.append(str(extra))
 

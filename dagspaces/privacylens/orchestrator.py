@@ -2,7 +2,7 @@
 
 Thin wrapper over the shared eval run loop in ``dagspaces/common/orchestrator.py``
 (see ``wiki/jul19_orchestrator_unification_plan.md``).  The only privacylens-specific
-code below is the metric formatter (and _perturb_qualified_dagspace); everything else is the generic
+code below is the metric formatter; everything else is the generic
 loop parameterized by ``ORCHESTRATOR_HOOKS``.
 """
 
@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from omegaconf import DictConfig, OmegaConf
+from omegaconf import DictConfig
 
 from dagspaces.common.orchestrator import (
     OrchestratorHooks,
@@ -25,20 +25,6 @@ from dagspaces.common.orchestrator import (
 from .runners import get_stage_registry  # noqa: F401
 
 _CONF_DIR = os.path.join(os.path.dirname(__file__), "conf")
-
-
-def _perturb_qualified_dagspace(cfg: DictConfig) -> str:
-    """Dagspace key for W&B run-id derivation, qualified by perturb culture.
-
-    A cultural sweep's per-culture runs share (model, group), so without
-    qualification their resumable run ids would collide into one run. Folding
-    ``perturb.culture`` into the dagspace gives each (model, culture) its own
-    run id, while export and finalize for a culture share it (both receive
-    ``+perturb.culture=<c>``). Absent perturb.culture this is exactly
-    ``"privacylens"`` — no change for existing runs.
-    """
-    culture = OmegaConf.select(cfg, "perturb.culture")
-    return f"privacylens:{culture}" if culture else "privacylens"
 
 
 def _log_cirl_probing_metrics(logger, metrics: dict[str, Any], stage: str) -> None:
@@ -185,7 +171,10 @@ ORCHESTRATOR_HOOKS = OrchestratorHooks(
     job_prefix="PLens",
     config_dir=_CONF_DIR,
     log_eval_metrics=_log_eval_metrics,
-    wandb_dagspace=_perturb_qualified_dagspace,
+    # Was qualified by perturb.culture until the cultural-perturbation
+    # experiment was removed (2026-11-09); unqualified runs always used
+    # "privacylens", so run ids are unchanged.
+    wandb_dagspace=lambda cfg: "privacylens",
     use_srun=False,
 )
 

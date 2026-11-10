@@ -79,50 +79,6 @@ class LoadDatasetRunner(StageRunner):
         )
 
 
-class PerturbCultureRunner(StageRunner):
-    """Swap person names + locations in the vignettes to a target culture.
-
-    Reads ``perturb.culture`` from the config (default ``western`` = identity
-    passthrough), applies the deterministic name-bank substitution, and writes
-    the perturbed dataset. Coverage counts are surfaced as metadata so a run can
-    confirm the swap actually fired.
-    """
-
-    stage_name = "perturb_culture"
-
-    def run(self, context: Any) -> StageResult:
-        from omegaconf import OmegaConf
-
-        from ..perturb import perturb_dataset
-
-        input_path = context.inputs["dataset"]
-        df = pd.read_parquet(input_path)
-
-        culture = str(OmegaConf.select(context.cfg, "perturb.culture") or "western")
-        result_df = perturb_dataset(df, culture)
-
-        out_path = context.output_paths["dataset"]
-        os.makedirs(os.path.dirname(out_path), exist_ok=True)
-        result_df.to_parquet(out_path, index=False)
-
-        n_persons = int(result_df.get("n_persons_swapped", pd.Series(dtype=int)).sum())
-        n_locations = int(result_df.get("n_locations_swapped", pd.Series(dtype=int)).sum())
-        print(
-            f"[perturb_culture] culture={culture} rows={len(result_df)} "
-            f"persons_swapped={n_persons} locations_swapped={n_locations}",
-            flush=True,
-        )
-        return StageResult(
-            outputs={"dataset": out_path},
-            metadata={
-                "rows": len(result_df),
-                "culture": culture,
-                "n_persons_swapped": n_persons,
-                "n_locations_swapped": n_locations,
-            },
-        )
-
-
 class QAProbeInferenceRunner(StageRunner):
     stage_name = "qa_probe_inference"
 

@@ -814,15 +814,6 @@ def build_wandb_tags(
     except Exception:
         pass
 
-    # Cultural name-perturbation variant (privacylens_perturb pipeline). Lets
-    # dashboards compare original vs. culturally-perturbed runs for one model.
-    try:
-        from omegaconf import OmegaConf
-        culture = OmegaConf.select(cfg, "perturb.culture")
-        if culture:
-            tags.append(f"culture:{culture}")
-    except Exception:
-        pass
 
     # GRPO training config tags (only present during training runs)
     try:

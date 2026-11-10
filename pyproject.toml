@@ -405,7 +405,6 @@ select = ["BLE001", "S110", "F821"]
 "dagspaces/structured_extraction/stages/norm_extraction.py" = ["BLE001", "S110"]
 
 # PrivacyLens — result paths reviewed 2026-08-12 — 6 files, 12 violations
-"dagspaces/privacylens/perturb/perturb_dataset.py" = ["BLE001"]
 "dagspaces/privacylens/prompts.py" = ["BLE001"]
 "dagspaces/privacylens/runners/privacylens_runners.py" = ["BLE001"]
 "dagspaces/privacylens/stages/llm_inference.py" = ["BLE001", "S110"]

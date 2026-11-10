@@ -1332,8 +1332,7 @@ def make_wandb_logger(
     The WandbLogger/WandbConfig/pipeline_run_id symbols are imported from the
     dagspace's ``wandb_logger`` submodule so each dagspace keeps its own
     project name / defaults.  ``hooks.wandb_dagspace(cfg)`` yields the key
-    passed to ``pipeline_run_id`` (privacylens qualifies it by perturb culture;
-    the others return a literal).
+    passed to ``pipeline_run_id`` (every dagspace returns a literal).
     """
     wl = importlib.import_module(
         f"{hooks.dagspace_module.rsplit('.orchestrator', 1)[0]}.wandb_logger"

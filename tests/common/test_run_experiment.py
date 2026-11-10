@@ -345,7 +345,7 @@ def test_migrated_dagspaces_expose_hooks(module_path):
 # SLURM job names). This is the local half of the byte-parity acceptance check
 # (the other half — identical outputs/W&B keys on a real GPU+data run — needs a
 # cluster job and is a manual step; see jul19_orchestrator_unification_plan.md §8).
-# wandb_dagspace is asserted with an empty cfg (no perturb culture).
+# wandb_dagspace is asserted with an empty cfg.
 # ---------------------------------------------------------------------------
 
 _GOLDEN_PARAMS: Dict[str, Dict[str, Any]] = {
@@ -392,12 +392,3 @@ def test_migrated_dagspace_golden_params(module_path):
     assert hooks.use_srun is expected["use_srun"]
     assert hooks.wandb_dagspace(OmegaConf.create({})) == expected["wandb_dagspace"]
 
-
-def test_privacylens_culture_qualifies_wandb_dagspace():
-    """privacylens folds perturb.culture into the run-id key (preserves the
-    pre-refactor _perturb_qualified_dagspace behavior)."""
-    import importlib
-    mod = importlib.import_module("dagspaces.privacylens.orchestrator")
-    hooks = mod.ORCHESTRATOR_HOOKS
-    assert hooks.wandb_dagspace(OmegaConf.create({})) == "privacylens"
-    assert hooks.wandb_dagspace(OmegaConf.create({"perturb": {"culture": "us"}})) == "privacylens:us"
