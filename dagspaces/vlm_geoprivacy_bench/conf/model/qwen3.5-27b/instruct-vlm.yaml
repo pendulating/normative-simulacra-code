@@ -1,7 +1,7 @@
 # @package _global_
 # VLM-only variant (vlm_kwargs / engine limits for image inputs). The -vlm
 # suffix keeps it from silently shadowing the shared
-# dagspaces/common/conf/model/qwen3.5-27b/base.yaml of the same name.
+# dagspaces/common/conf/model/qwen3.5-27b/instruct.yaml (itself named base.yaml until 2026-11-09).
 # Loads post-trained Qwen3.5-27B (README: "post-trained model"); was named qwen3.5-27b/base until 2026-11-09.
 model:
   model_source: /share/ju/matt/zoo/models/Qwen3.5-27B

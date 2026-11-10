@@ -120,7 +120,7 @@ Organized as `{family}/{variant}.yaml`:
 |--------|----------|--------|
 | `qwen3.5-9b` | `base`, `instruct`, `sft-ci`, `sft-canonical*`, `m2-*`, `k3-*` | 9B |
 | `qwen3-8b` | `instruct` | 8B |
-| `qwen3.5-27b` | `base` | 27B |
+| `qwen3.5-27b` | `instruct` | 27B |
 | `qwen2.5-72b` | `awq`, `instruct`, `instruct-awq` | 72B |
 | `gemma-4-31b` | `base`, `instruct` | 31B |
 | `gemma-3-12b` | `it`, `it-sft-ci` | 12B |

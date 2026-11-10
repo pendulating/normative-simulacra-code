@@ -33,7 +33,7 @@ Thirteen dagspaces have a `cli.py` (`common/` holds shared code and the `make_cl
 | `vlm_geoprivacy_bench` | Visual geolocation CI benchmark |
 | `confaide` | ConfAIde tiers 1–2 paired with crowdsourced humans |
 | `cirl` | CIRL-729 synthetic action benchmark (leakage/utility, judge-free) |
-| `mmlu`, `simpleqa_verified` | Capability controls |
+| `mmlu`, `simpleqa_verified` | Capability controls (SimpleQA-Verified is not reported in the paper and is disabled in `eval_all`'s `all_benchmarks.yaml`) |
 | `eval_all` | Sweep driver: runs a model set across every benchmark |
 | `vlm_geoprivacy_aug` | Hypothetical-augmented geoprivacy variant (CVPR 2027) |
 | `ci_heuristic` | CI decision-heuristic traversal (CVPR 2027) |

@@ -4,7 +4,7 @@
 
 Teaches LLMs Contextual Integrity (CI) privacy reasoning by:
 
-1. **Extract** — mine `(sender, recipient, subject, attribute, transmission-principle)` information flow tuples and `(deontic, subject, act, condition)` Raz norms from 10 public-domain fiction novels using Qwen2.5-72B-AWQ as the extractor.
+1. **Extract** — mine `(sender, recipient, subject, attribute, transmission-principle)` information flow tuples and `(deontic, subject, act, condition)` Raz norms from 10 public-domain fiction novels using Gemma-4-31B-it (`model=gemma-4-31b/instruct`) as the extractor.
 2. **Fine-tune** — SFT (LoRA) on `(chunk → reasoning + structured IFTs)` pairs, then GRPO with the m-series modular reward: a verifiable R-DIRECT core plus two removable listwise-judge auxiliaries, R-GROUND (grounding against the per-book normative universe) and R-CONTRAST (discrimination against a wrong book's universe). A KTO arm trains on binary desirability labels derived from the same reward stack. (The earlier 6-component `directional` reward was removed 2026-08-12.)
 3. **Evaluate** — five CI benchmarks: GoldCoin-HIPAA, VLM-GeoPrivacy, PrivacyLens, ConfAIde, CIRL-729.
 

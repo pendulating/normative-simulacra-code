@@ -45,8 +45,8 @@ for L in l0 l1 l2 l3 l4 l5; do
   python -m dagspaces.ci_heuristic.cli ladder=$L cases=held_out \
     model=qwen3-8b/instruct
 done
-# model axis (D1): qwen3-8b/{instruct,sft-ci,grpo-ci}, qwen3.5-9b/*,
-# llama3.3-70b/instruct, gemma-3-12b/it, phi-4/instruct — sweep with -m model=...
+# model axis (D1): qwen3-8b/instruct, qwen3.5-9b/*, gemma-3-12b/it,
+# phi-4/instruct — sweep with -m model=...
 ```
 
 Hypothesis checks read `outputs/.../score_traversal/metrics.json`:

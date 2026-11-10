@@ -328,9 +328,11 @@ When `offline=True`:
 - `export_batch_jsonl()` works normally and emits a JSONL suitable for
   later submission from any host that *does* have credentials.
 
-The `provider="vllm"` guard in `export_batch_jsonl()` still fires — the
-Batch API is OpenAI-only, so pointing offline export at a vLLM endpoint
-is rejected with a clear error message.
+`export_batch_jsonl()` accepts `provider="vllm"`: the async-mode judge
+sidecar (`dagspaces/common/batch_api.py`) consumes the same OpenAI-Batch-shaped
+JSONL. An earlier guard rejected it; that guard was removed, and
+`tests/common/test_judge_client_export.py::TestJudgeClientExport::test_vllm_provider_allowed_for_batch_export`
+pins the current behaviour.
 
 ## Smoke test
 

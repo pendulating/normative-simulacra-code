@@ -7,7 +7,7 @@
 # WHY A NEW GRID: the m1 wave (2026-07-26, sweep/grpo_m1_grid.yaml) was flat in
 # every cell and CANNOT be read as component ablation evidence — all cells
 # shared four defects that drowned the reward (m1 post-mortem:
-# notebooks/normative-simulacra/grpo_m1_wave_analysis_2026_07_28.py):
+# notebooks/wave-analysis/grpo_m1_wave_analysis_2026_07_28.py):
 #   1. rollout prompt the SFT policy never trained on (34.4% vs 2.7% R-VALID
 #      failure; 63-79% of extract advantage mass was format noise)   → R1
 #   2. per-completion macro-EM collapse (reward 0.73 at balanced acc 0.56)

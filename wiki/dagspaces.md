@@ -20,7 +20,7 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 
 **Outputs**: `structured_norms.parquet`, `abstracted_norms.parquet`, `structured_flows.parquet`.
 
-**Default extractor**: `qwen2.5-72b/awq` (2-GPU, guided decoding for schema validity).
+**Extractor**: Gemma-4-31B-it (`model=gemma-4-31b/instruct`), passed on the command line to the `*_gemma4` pipelines by `scripts/run_extract_*_gemma4.sh`; guided decoding keeps output schema-valid. The dagspace's config default is still `qwen2.5-72b/awq`, so a run without `model=` uses the older extractor.
 
 **Extras**: `ci_schema.py` — JSON Schemas for guided decoding.
 

@@ -2,7 +2,7 @@
 # Same as all_benchmarks.yaml but dispatches to 2-GPU pipeline variants.
 # Use for models requiring tensor_parallel_size=2 (e.g., 27B params).
 defaults:
-  - /model: qwen3.5-27b/base
+  - /model: qwen3.5-27b/instruct
   - override /hydra/launcher: slurm_monitor
 
 benchmarks:
