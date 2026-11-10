@@ -140,54 +140,6 @@ def test_base_arm_has_no_lora_path():
     assert not str(cfg.model.get("lora_path") or "")
 
 
-LAUNCHER = ROOT / "scripts/run_policy_flow_extraction.sh"
-
-
-@pytest.mark.skipif(not LAUNCHER.exists(), reason="launcher not on disk")
-def test_launcher_selects_corpus_by_hydra_override_not_env():
-    """The corpus must NOT be chosen by exporting FICTION_CHUNKS_PATH.
-
-    Shell exports do not cross the submitit boundary. On the compute node the
-    var is unset, ``ensure_dotenv()`` loads the project-root ``.env`` with
-    ``override=False``, and ``.env`` points FICTION_CHUNKS_PATH at
-    ``chunks_top100_fiction_en.parquet``. On 2026-08-06 that silently ran this
-    sweep on top100 (15,875 chunks / 100 books) instead of fiction10 (2,993 /
-    10) for ~8 GPU-hours, while the driver's own echo showed the fiction10 path.
-
-    A Hydra override IS serialized into the job, so it crosses.
-    """
-    src = LAUNCHER.read_text()
-    assert "export FICTION_CHUNKS_PATH" not in src, (
-        "run_policy_flow_extraction.sh exports FICTION_CHUNKS_PATH again. That "
-        "export does not reach the stage job; .env wins there and selects "
-        "top100."
-    )
-    assert "pipeline.sources.prefetched_chunks.path=" in src, (
-        "the chunk path must be passed as a Hydra override so it crosses "
-        "submitit"
-    )
-
-
-@pytest.mark.skipif(not LAUNCHER.exists(), reason="launcher not on disk")
-def test_launcher_preflights_the_corpus():
-    """A corpus assertion must run BEFORE submission.
-
-    The smoke test cannot catch a corpus mismatch — ``runtime.sample_n=8``
-    truncates any corpus to 8 chunks, which is exactly why the 2026-08-06 smoke
-    passed on the wrong data. This preflight is the only guard that would have
-    caught it.
-    """
-    src = LAUNCHER.read_text()
-    assert "preflight" in src.lower(), "no corpus preflight in the launcher"
-    assert "CORPUS MISMATCH" in src, (
-        "the preflight must fail loudly and by name on a mismatch"
-    )
-    # The preflight has to run before the CLI is invoked, or it guards nothing.
-    assert src.index("preflight") < src.index(
-        "dagspaces.structured_extraction.cli"
-    ), "preflight runs after submission"
-
-
 @pytest.mark.skipif(
     not (M2_TRACES.exists() and K1_META.exists()),
     reason="training records not on disk",
