@@ -166,8 +166,8 @@ python -m dagspaces.grpo_training.cli pipeline=grpo_only_online_external model=q
 # Evaluate a single model on all benchmarks
 python -m dagspaces.eval_all.cli -m model=qwen3.5-9b/m2-full-ckpt450
 
-# Sweep across models (max 3 concurrent SLURM jobs, judge on port 9015)
-python -m dagspaces.eval_all.cli --multirun +sweep=colm_1gpu_judge1
+# Sweep the canonical model set (un-fine-tuned baselines)
+python -m dagspaces.eval_all.cli --multirun +sweep=eval_canonical_instruct
 
 # Individual benchmarks
 python -m dagspaces.goldcoin_hipaa.cli pipeline=full_eval model=qwen3.5-9b/m2-full-ckpt450
@@ -187,9 +187,8 @@ Hydra sweeps with `submitit_slurm` submit one SLURM job per model, with `array_p
 
 ```bash
 # Pre-configured sweeps (see dagspaces/eval_all/conf/sweep/)
-python -m dagspaces.eval_all.cli --multirun +sweep=colm_1gpu_judge1   # 6 models, judge :9015
-python -m dagspaces.eval_all.cli --multirun +sweep=colm_1gpu_judge2   # 8 models, judge :9016
-python -m dagspaces.eval_all.cli --multirun +sweep=colm_2gpu          # 3 models, 2-GPU
+python -m dagspaces.eval_all.cli --multirun +sweep=eval_canonical_instruct     # 11 canonical models, un-fine-tuned
+python -m dagspaces.eval_all.cli --multirun +sweep=eval_canonical_sft_gemma4   # the same 11 after SFT
 
 # Ad-hoc sweep
 python -m dagspaces.eval_all.cli --multirun \
