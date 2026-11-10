@@ -15,7 +15,8 @@ theoretically inappropriate (P4; McDonald & Forte). This module owns:
 
 Native-first: structures run as batched rounds inside the existing traversal
 chain (cases x personas in one vLLM batch). PLURALS remains the optional
-path for ANES-sampled personas (see prompt_dev/plurals_spike.py).
+path for ANES-sampled personas (spike at .gepa/prompt_dev/plurals_spike.py,
+local-only and gitignored since 2026-11-09).
 """
 
 from __future__ import annotations

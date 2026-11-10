@@ -316,3 +316,7 @@ notebooks/colm-camera-ready/RUN_DONE
 # Cluster-only artifacts (large; never commit)
 /output/
 /colm_artifacts_repo/
+
+# GEPA prompt-development harness (prompt_dev/ + its server launcher, and the
+# PLURALS spike); local-only since 2026-11-09.
+/.gepa/

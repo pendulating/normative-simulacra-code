@@ -277,7 +277,8 @@ prose = [
 data-tools = [
   "wikipedia-api",
 ]
-# Prompt-development spikes under prompt_dev/. Not part of any reported result.
+# Prompt-development spikes (the PLURALS spike, now in the gitignored .gepa/
+# folder). Not part of any reported result.
 spikes = [
   "plurals",
 ]
@@ -442,8 +443,3 @@ select = ["BLE001", "S110", "F821"]
 "notebooks/colm-camera-ready/sft_per_checkpoint_longitudinal.py" = ["BLE001"]
 
 # prompt-development spikes — reviewed 2026-08-12 — 5 files, 8 violations
-"prompt_dev/helpers/compile_run_markdown.py" = ["BLE001"]
-"prompt_dev/llm_client.py" = ["BLE001"]
-"prompt_dev/orchestrator.py" = ["BLE001", "S110"]
-"prompt_dev/steps/step_03_subcomponent_decomposition.py" = ["BLE001"]
-"prompt_dev/steps/step_07_question_generation.py" = ["BLE001"]

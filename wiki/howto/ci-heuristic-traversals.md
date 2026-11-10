@@ -32,8 +32,9 @@ python -m dagspaces.ci_heuristic.cli runtime.debug=true runtime.sample_n=2 \
 python -m dagspaces.vlm_geoprivacy_aug.cli runtime.debug=true \
   runtime.sample_n=5 hydra/launcher=null model=qwen3-vl-8b/instruct
 
-# PLURALS optional-path spike (needs a served model; see script header)
-SPIKE_BASE_URL=http://<node>:<port>/v1 python prompt_dev/plurals_spike.py
+# PLURALS optional-path spike (needs a served model; see script header).
+# Local-only: lives in the gitignored .gepa/ folder since 2026-11-09.
+SPIKE_BASE_URL=http://<node>:<port>/v1 python .gepa/prompt_dev/plurals_spike.py
 ```
 
 ## E1 — scaffolding ladder (core)
