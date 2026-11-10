@@ -113,7 +113,7 @@ def execute_stage_job(context_data: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"No runner registered for stage '{node.stage}' (node '{node.key}')")
 
     # Only sanitize GPUs for stages that need them
-    _GPU_STAGES = {"sft_training", "grpo_training", "reward_prep", "norm_universe"}
+    _GPU_STAGES = {"sft_training", "grpo_training", "norm_universe"}
     if node.stage in _GPU_STAGES:
         sanitize_cuda_visible_devices(reason=f"job:{node.key}", env_prefix=_GPU_SANITIZE_PREFIX, cfg=cfg)
 
@@ -130,7 +130,7 @@ def execute_stage_job(context_data: dict[str, Any]) -> dict[str, Any]:
             duration_s = time.time() - stage_start
 
             # Log a sampled output table for stages that produce a parquet
-            # dataset (sft_data_prep / reward_prep are configured for
+            # dataset (sft_data_prep is configured for
             # full-column logging in wandb_logger.py — this is the call
             # that config was waiting for).
             _ds = (result.outputs or {}).get("dataset")
@@ -364,7 +364,7 @@ def run_experiment(cfg: DictConfig) -> None:
                 else:
                     print_status({"node": node.key, "stage": node.stage, "status": "running", "inputs": inputs})
                     try:
-                        _GPU_STAGES = {"sft_training", "grpo_training", "reward_prep", "norm_universe"}
+                        _GPU_STAGES = {"sft_training", "grpo_training", "norm_universe"}
                         if node.stage in _GPU_STAGES:
                             sanitize_cuda_visible_devices(reason=f"node:{node.key}", env_prefix=_GPU_SANITIZE_PREFIX, cfg=node_cfg)
                         result = runner.run(context)

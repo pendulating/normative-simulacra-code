@@ -23,13 +23,11 @@ WandbConfig, WandbLogger = make_wandb_shim(
     env_var_prefix='GRPO_TRAINING',
     full_column_stages=frozenset(
         {
-            'reward_prep',
             'sft_data_prep',
         }
     ),
     full_column_key_prefixes=frozenset(
         {
-            'reward_prep/',
             'sft_data_prep/',
         }
     ),

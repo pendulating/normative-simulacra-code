@@ -38,7 +38,7 @@ FULL_COLUMN_STAGES = {
     "cirl":                 {"llm_inference"},
     "confaide":             {"llm_inference"},
     "goldcoin_hipaa":       {"llm_inference"},
-    "grpo_training":        {"sft_data_prep", "reward_prep"},
+    "grpo_training":        {"sft_data_prep"},
     "structured_extraction":     {"norm_reasoning", "norm_extraction",
                              "norm_role_abstraction", "ci_reasoning",
                              "ci_extraction", "fetch_gutenberg"},

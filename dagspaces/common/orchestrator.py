@@ -292,7 +292,6 @@ def build_run_config(
         run_config["grpo"] = {
             "contrastive_ratio": grpo_cfg.get("contrastive_ratio"),
             "reward_weights": list(grpo_cfg.get("reward_weights", [])),
-            "online_rground": grpo_cfg.get("online_rground", False),
             "enable_thinking_grpo": grpo_cfg.get("enable_thinking_grpo"),
             "num_generations": grpo_cfg.get("num_generations"),
             "learning_rate": grpo_cfg.get("learning_rate"),

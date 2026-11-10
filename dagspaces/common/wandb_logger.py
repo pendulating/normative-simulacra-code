@@ -826,23 +826,8 @@ def build_wandb_tags(
             cl = grpo_cfg.get("contrastive_lambda")
             if cl is not None:
                 tags.append(f"clambda:{cl}")
-            if grpo_cfg.get("online_rground"):
-                tags.append("rground:online")
-            else:
-                tags.append("rground:cached")
-            # Reward config shorthand from weight pattern
-            weights = list(grpo_cfg.get("reward_weights", []))
-            if len(weights) == 6:
-                if weights[5] == 0.0 and weights[3] == 0.0 and weights[4] == 0.0:
-                    tags.append("reward:structural")
-                elif weights[5] == 0.0 and weights[4] == 0.0:
-                    tags.append("reward:+context")
-                elif weights[5] == 0.0:
-                    tags.append("reward:+coherence")
-                elif weights[5] > 0.0:
-                    tags.append("reward:full")
-                else:
-                    tags.append("reward:programmatic")
+            # The v9-era rground:{online,cached} and 6-weight reward:* tags
+            # were removed 2026-11-09 (m-series configs carry neither key).
             if grpo_cfg.get("enable_thinking_grpo"):
                 tags.append("thinking:enabled")
             else:
@@ -866,16 +851,6 @@ def build_wandb_tags(
                 cl = tmeta.get("contrastive_lambda")
                 if cl is not None:
                     tags.append(f"clambda:{cl}")
-                rw = tmeta.get("reward_weights", [])
-                if len(rw) == 6:
-                    if rw[5] > 0.0:
-                        tags.append("reward:full")
-                    elif rw[4] > 0.0:
-                        tags.append("reward:+coherence")
-                    elif rw[3] > 0.0:
-                        tags.append("reward:+context")
-                    else:
-                        tags.append("reward:structural")
     except Exception:
         pass
 

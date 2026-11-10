@@ -167,19 +167,6 @@ def run_grpo_training_stage(
     except Exception as e:
         print(f"[grpo_training] Warning: could not load embedding model: {e}")
 
-    # Build source context lookup from norm universes.
-    # Each source maps to its list of unique norm-level context strings,
-    # so R_context can do per-flow max-similarity matching instead of
-    # comparing against one giant concatenated string.
-    source_contexts: dict[str, list[str]] = {}
-    for source_id, norms in norm_universes.items():
-        contexts = set()
-        for norm in norms:
-            ctx = norm.get("context")
-            if ctx:
-                contexts.add(str(ctx))
-        source_contexts[source_id] = sorted(contexts) if contexts else []
-
     # Trace logging: log detailed reward breakdowns on every call.
     # Each trace logs up to 4 completions, so file size stays manageable.
     trace_log_path = os.path.join(output_dir, "reward_traces.jsonl")
