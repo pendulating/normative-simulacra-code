@@ -12,7 +12,8 @@
 #
 # Cell mechanics: a grid cell is fully defined by two keys — reward_auxiliaries
 # and task_mix (wiki/grpo_redesign/ablation-protocol.md §"Cell mechanics").
-# The sweep conf/sweep/grpo_m1_grid.yaml varies ONLY those two + experiment.name.
+# The sweep conf/sweep/grpo_m2_grid.yaml varies ONLY those two + experiment.name
+# (as did the removed m1 grid).
 # The values here are the `full` cell (both auxiliaries, 0.7/0.3 mix).
 #
 # STATUS 2026-07-28: the module keys below are LIVE — consumed by

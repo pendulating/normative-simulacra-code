@@ -24,7 +24,8 @@ training:
 
 Changing either key bumps the prescreen cache signature automatically (both
 are part of the cache key). Cell configs live in one sweep yaml
-(`conf/sweep/grpo_m1_grid.yaml` — written 2026-07-24).
+(`conf/sweep/grpo_m1_grid.yaml` — written 2026-07-24; superseded by
+`grpo_m2_grid.yaml` and removed 2026-11-09, last present at commit ffa59d5).
 
 **Recorded deviation (2026-07-24):** the `−outcome` cell requires a third
 toggle, `training.grpo.reward_core: false` — R-OUTCOME is core, not a

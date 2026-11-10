@@ -18,7 +18,8 @@ regenerates the field-note tables for any run.
 
 The compute functions are pure (they take already-parsed lists/dicts) so they
 are unit-testable without fixtures on disk; the ``load_*`` / ``find_*`` helpers
-are thin IO around them. CLI: ``scripts/grpo_field_metrics.py``.
+are thin IO around them. The CLI wrapper ``scripts/grpo_field_metrics.py`` was
+removed 2026-11-09 (last present at commit ffa59d5).
 """
 
 from __future__ import annotations

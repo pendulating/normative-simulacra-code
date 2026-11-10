@@ -199,7 +199,8 @@ available gradient are not in doubt.
 ## CORRECTION 2026-07-28 — the m1 wave did not run the accepted design
 
 The acceptance table above ("flows scorable 100%") was produced by
-`scripts/measure_norm_agreement.py`, whose `eligible_idx()` restricts
+`scripts/measure_norm_agreement.py` (removed 2026-11-09; last present at commit
+ffa59d5), whose `eligible_idx()` restricts
 retrieval candidates to `governs_info_flow=True` norms. The **production**
 `gold_fn` (`aux_scorers.make_direct_gold_fn`) shipped retrieving over the
 *full* universe — only 29% of whose norms govern info flow — with the governs

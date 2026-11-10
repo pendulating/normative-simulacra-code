@@ -47,7 +47,7 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 
 **Stages** (see `runners/__init__.py`): `norm_universe`, `sft_data_prep`, `sft_training`, `grpo_training`, `kto_training`.
 
-**Training overrides**: `training/sft=<default|sft_27b|gpt_oss>`, `training/grpo=<m_series|m_series_2gpu>`, `training/kto=k_series`. The m-series cells are defined in `conf/sweep/grpo_m2_grid.yaml`.
+**Training overrides**: `training/sft=<default|sft_27b|gpt_oss>`, `training/grpo=m_series`, `training/kto=k_series`. The m-series cells are defined in `conf/sweep/grpo_m2_grid.yaml`.
 
 **Inputs (via `server.env`)**: `CI_REASONING_PATH`, `CI_EXTRACTION_PATH` (SFT), `ABSTRACTED_NORMS_PATH` (norm universe), plus for GRPO `NORM_UNIVERSES_PATH` and optional `NORM_EMBEDDINGS_PATH`.
 

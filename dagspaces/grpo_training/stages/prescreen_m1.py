@@ -1,6 +1,6 @@
 """m-series stratified prescreen + m1 cache signature (redesign item 6).
 
-The v-era prescreen (``prompt_screening.py``, a frozen keeper surface) is
+The v-era prescreen (``prompt_screening.py``, removed 2026-11-09) was
 **variance-only and force-blind**: it ranks every candidate prompt by its
 SFT-group reward std and keeps the global top set. That silently doubled the
 vignette force skew — pool 3.07:1 became realized 5.2:1 (v10) — because whole
@@ -27,9 +27,6 @@ Two public entry points:
   typo misses cleanly instead of reusing a neighbor's cache. ``formula_version``
   is pinned to ``m1`` — a new namespace that never collides with the v-era
   ``rground_formula_version`` keys.
-
-This is **new, additive code**: it imports shared helpers from
-``prompt_screening.py`` but does not edit that frozen v-era surface.
 """
 
 from __future__ import annotations
@@ -39,11 +36,6 @@ import json
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-# Reuse the v-era population-std helper rather than re-deriving it. Any spread
-# score already living on the rows is accepted directly (``variance_col``); this
-# is only the reference definition, kept in one place.
-from .prompt_screening import _std  # noqa: F401  (re-exported for callers/tests)
-
 # The m-series cache namespace. Deliberately discontinuous with the v-era
 # ``rground_formula_version`` strings (v8/v9/v12a...) so an m1 signature can
 # never collide with a v-era cache entry.
@@ -51,7 +43,7 @@ M1_FORMULA_VERSION = "m1"
 
 # Default name of the per-row variance/spread column. The v-era screen scored
 # each prompt by the population std of its SFT-group composite rewards (the
-# ``stds`` dict in ``prompt_screening.py``); when that per-prompt std is carried
+# ``stds`` dict in the removed ``prompt_screening.py``); when that per-prompt std is carried
 # on the prescreen DataFrame the natural column name is ``reward_std``. Callers
 # with a differently-named spread score pass ``variance_col=...``.
 DEFAULT_VARIANCE_COL = "reward_std"
