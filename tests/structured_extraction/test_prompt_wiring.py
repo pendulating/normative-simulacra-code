@@ -91,11 +91,6 @@ class TestKnownVariants:
     @pytest.mark.parametrize(
         "pipeline,key,expected",
         [
-            ("COLM_flows_fiction", "prompt_ci_reasoning", "ci_reasoning_fiction"),
-            ("COLM_flows_fiction", "prompt_ci_extraction", "ci_extraction_fiction"),
-            ("COLM_flows_reasoning_prefetched_qwen36", "prompt_ci_reasoning", "ci_reasoning_fiction"),
-            ("COLM_norms_fiction_prefetched_qwen36", "prompt_reasoning", "norm_reasoning_fiction"),
-            ("COLM_norms_fiction_prefetched_qwen36", "prompt_extraction", "norm_extraction_fiction"),
             # Base pipeline sets nothing -> config.yaml prescriptive defaults.
             ("norm_extraction", "prompt_reasoning", "norm_reasoning_prescriptive"),
             ("norm_extraction", "prompt_ci_reasoning", "ci_reasoning_prescriptive"),
@@ -108,7 +103,10 @@ class TestKnownVariants:
     def test_fiction_and_prescriptive_prompts_differ(self):
         """Sanity: the two flows-reasoning variants are actually different
         prompts (guards against a copy-paste collapse of the yamls)."""
-        cfg = _compose("COLM_flows_fiction")
+        # Both named variants come from config.yaml group defaults, so any
+        # pipeline composes them; COLM_flows_fiction (the original fixture)
+        # was removed 2026-11-09.
+        cfg = _compose("norm_extraction")
         fict = OmegaConf.select(cfg, "prompt_ci_reasoning_fiction.system_prompt")
         presc = OmegaConf.select(cfg, "prompt_ci_reasoning_prescriptive.system_prompt")
         assert fict and presc and fict != presc

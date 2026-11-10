@@ -99,7 +99,7 @@ prefetched pipeline:
 
 ```bash
 export FICTION_CHUNKS_PATH=$GUTENBERG_CACHE_ROOT/chunks_top50_en.parquet
-python -m dagspaces.structured_extraction.cli pipeline=COLM_norms_fiction_prefetched
+python -m dagspaces.structured_extraction.cli pipeline=COLM_norms_fiction_prefetched_gemma4
 ```
 
 The output schema is a superset of the legacy `chunks.parquet` —

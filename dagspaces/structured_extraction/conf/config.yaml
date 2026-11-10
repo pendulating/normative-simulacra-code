@@ -8,7 +8,7 @@
 defaults:
   - _self_
   - pipeline: norm_extraction
-  - model: qwen2.5-72b/awq
+  - model: gemma-4-31b/instruct
   - data: pride_and_prejudice
   # Named prescriptive variants (available for explicit pipeline overrides)
   - prompt@prompt_norm_reasoning_prescriptive: norm_reasoning_prescriptive

@@ -18,8 +18,9 @@ Quick-reference cheat sheet.
 python -m dagspaces.structured_extraction.cli -m pipeline=COLM_fetch_fiction
 # → set FICTION_CHUNKS_PATH in server.env
 
-# Extract norms (Raz + role abstraction)
-python -m dagspaces.structured_extraction.cli -m pipeline=COLM_norms_fiction_prefetched
+# Extract norms and flows (Gemma-4-31B-it, the config default)
+python -m dagspaces.structured_extraction.cli -m pipeline=COLM_norms_fiction_prefetched_gemma4
+python -m dagspaces.structured_extraction.cli -m pipeline=COLM_flows_fiction_prefetched_gemma4
 # → set ABSTRACTED_NORMS_PATH, CI_REASONING_PATH, CI_EXTRACTION_PATH
 ```
 

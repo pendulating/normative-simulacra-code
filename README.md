@@ -155,8 +155,10 @@ See `wiki/howto/run-experiments.md` for the full COLM execution guide.
 ### Quick start
 
 ```bash
-# Extract norms from fiction novels
-python -m dagspaces.structured_extraction.cli pipeline=COLM_norms_fiction
+# Fetch + chunk the 10 novels, then extract norms and flows (Gemma-4-31B-it)
+python -m dagspaces.structured_extraction.cli pipeline=COLM_fetch_fiction
+FICTION_CHUNKS_PATH=<chunks.parquet> python -m dagspaces.structured_extraction.cli pipeline=COLM_norms_fiction_prefetched_gemma4
+FICTION_CHUNKS_PATH=<chunks.parquet> python -m dagspaces.structured_extraction.cli pipeline=COLM_flows_fiction_prefetched_gemma4
 
 # Train (SFT → GRPO with online normative grounding)
 python -m dagspaces.grpo_training.cli pipeline=grpo_only_online_external model=qwen3.5-9b/base

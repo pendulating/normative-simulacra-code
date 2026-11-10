@@ -14,19 +14,20 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 | Pipeline | Purpose |
 |---|---|
 | `COLM_fetch_fiction` | Download + chunk novels (6000-char / 1000 overlap) + enrich with Wikipedia plot summaries. Outputs `chunks.parquet`. |
-| `COLM_norms_fiction_prefetched` | DAG: reasoning → extraction → role_abstraction (needs `FICTION_CHUNKS_PATH`) |
-| `COLM_norms_fiction` | fetch + extract in one run |
-| `COLM_flows_fiction_prefetched` | Parallel track: reasoning → flow extraction (IFTs) |
+| `COLM_norms_fiction_prefetched_gemma4` | Norm reasoning → norm extraction (needs `FICTION_CHUNKS_PATH`; fiction10 or top100 chunks) |
+| `COLM_norms_extraction_from_reasoning_gemma4` | Norm extraction only, from a finished reasoning parquet (resume after a killed driver) |
+| `COLM_flows_fiction_prefetched_gemma4` | Parallel track: CI reasoning → flow extraction (IFTs) |
+| `COLM_flows_fiction_policy` | Same flow prompts with a fine-tuned policy as extractor (distilled-grounding measurement) |
 
 **Outputs**: `structured_norms.parquet`, `abstracted_norms.parquet`, `structured_flows.parquet`.
 
-**Extractor**: Gemma-4-31B-it (`model=gemma-4-31b/instruct`), passed on the command line to the `*_gemma4` pipelines by `scripts/run_extract_*_gemma4.sh`; guided decoding keeps output schema-valid. The dagspace's config default is still `qwen2.5-72b/awq`, so a run without `model=` uses the older extractor.
+**Extractor**: Gemma-4-31B-it (`gemma-4-31b/instruct`), the dagspace's config default since 2026-11-09 (was `qwen2.5-72b/awq`); `scripts/run_extract_*_gemma4.sh` also pass it explicitly. Guided decoding keeps output schema-valid.
 
 **Extras**: `ci_schema.py` — JSON Schemas for guided decoding.
 
-**Gotcha — prompt defaults**: always use the fiction-specific pipeline variants when processing Gutenberg text (`COLM_norms_fiction_prefetched`, `COLM_flows_fiction_prefetched`, `ci_extraction_from_reasoning_fiction`). The base `ci_extraction.yaml` defaults to **prescriptive** prompts (written for religious texts) and will produce misaligned output on fiction.
+**Gotcha — prompt defaults**: always use the fiction-specific pipeline variants when processing Gutenberg text (`COLM_norms_fiction_prefetched_gemma4`, `COLM_flows_fiction_prefetched_gemma4`). The base `ci_extraction.yaml` defaults to **prescriptive** prompts (written for religious texts) and will produce misaligned output on fiction.
 
-**Building larger / different corpora**: the legacy `COLM_fetch_fiction` pipeline is hardcoded to a 10-book list and re-downloads from gutenberg.org on every run. For top-K-by-popularity, top-K-authors × N, or arbitrary ID lists with a durable on-disk cache, use `dagspaces.common.gutenberg` instead — see [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md). It produces a `chunks.parquet` with a superset of the legacy schema, so `COLM_norms_fiction_prefetched` consumes it via `FICTION_CHUNKS_PATH` unchanged.
+**Building larger / different corpora**: the legacy `COLM_fetch_fiction` pipeline is hardcoded to a 10-book list and re-downloads from gutenberg.org on every run. For top-K-by-popularity, top-K-authors × N, or arbitrary ID lists with a durable on-disk cache, use `dagspaces.common.gutenberg` instead — see [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md). It produces a `chunks.parquet` with a superset of the legacy schema, so the `*_prefetched_gemma4` pipelines consume it via `FICTION_CHUNKS_PATH` unchanged.
 
 ---
 

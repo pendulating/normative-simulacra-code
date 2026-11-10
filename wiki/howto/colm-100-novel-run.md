@@ -1,5 +1,9 @@
 # How to run COLM norm + flow extraction on the top-100 fiction corpus
 
+> **REMOVED 2026-11-09.** The `*_qwen36.yaml` pipelines, their 2-GPU
+> siblings and `scripts/run_extract_top100_flows.sh` were deleted; the commands
+> below no longer run. Use the `*_prefetched_gemma4` pipelines instead.
+>
 > **HISTORICAL (annotated 2026-07-23).** This page documents the *retired*
 > Qwen3.6-27B top-100 extraction (the `*_qwen36.yaml` pipelines, 27B-sized
 > parallelism, keeper-era `qwen-teacher` corpus). Per the canonical-models
