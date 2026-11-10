@@ -21,7 +21,8 @@ class NormUniverseRunner(StageRunner):
     """Runner for the norm_universe stage.
 
     Inputs:
-        dataset: abstracted_norms.parquet (role-abstracted norms)
+        dataset: norms parquet (COLM: structured_norms.parquet from the Gemma-4
+            extraction; role-abstracted abstracted_norms.parquet also works)
 
     Outputs:
         dataset: norm_universes.json (per-book norm dicts)

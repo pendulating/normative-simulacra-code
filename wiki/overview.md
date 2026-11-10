@@ -18,9 +18,9 @@ Teaches LLMs Contextual Integrity (CI) privacy reasoning by:
  fiction novels (Gutenberg)
       │
       ▼  dagspaces/structured_extraction
- chunks.parquet → reasoning → extraction → role_abstraction
+ chunks.parquet → reasoning → extraction
       │                                      │
-      │                           abstracted_norms.parquet
+      │                           structured_norms.parquet
       │                                      │
       │                                      ▼  dagspaces/grpo_training
       │                              norm_universe + embeddings

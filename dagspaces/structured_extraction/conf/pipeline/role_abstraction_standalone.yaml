@@ -5,6 +5,10 @@
 # extraction run.  Rewrites character-specific norms into functional
 # social roles (position + relational context + functional capacity).
 #
+# Optional: the COLM corpus skipped this stage (decision 2026-07-17; see
+# wiki/grpo_redesign/data.md), and the universe build reads the extraction's
+# structured_norms.parquet directly.
+#
 # Usage:
 #   python -m dagspaces.structured_extraction.cli \
 #     pipeline=role_abstraction_standalone \

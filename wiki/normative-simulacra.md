@@ -34,7 +34,7 @@ Chunking: 6000-char chunks, 1000-char overlap, processed sequentially.
 1. **Reasoning** (`prompt:norm-reasoning-fiction`) — identify normative content in the chunk; free-form reasoning.
 2. **Structured extraction** (`prompt:norm-extraction-fiction`) — formalize reasoning into typed tuples via guided decoding.
 
-Additional stage: **Role abstraction** — replace character names with social roles (the *role* matters more than the *person* for CI reasoning).
+Optional stage: **Role abstraction** (`pipeline=role_abstraction_standalone`) — replace character names with social roles (the *role* matters more than the *person* for CI reasoning). The COLM corpus **skipped it** (decision 2026-07-17): the Gemma-4 extractor already emits name-free functional-role subjects, and the extraction-stage `norm_quality_passed` gate catches name leakage. Downstream stages read the extraction output `structured_norms.parquet` directly. See [grpo_redesign/data.md](grpo_redesign/data.md).
 
 **The norm/flow distinction** is a critical design constraint:
 - Norm track → what society *expects* (the "ought")
@@ -50,7 +50,7 @@ This distinction is verifiable and becomes a reward signal during GRPO.
 
 ## Schemas
 
-- `dagspaces/structured_extraction/ci_schema.py` — the Pydantic models used for guided decoding: CI reasoning (`CIReasoningList`), IFT extraction (`CIExtractionResult`), Raz norms (`RazNormTuple`), consolidation and role abstraction
+- `dagspaces/structured_extraction/ci_schema.py` — the Pydantic models used for guided decoding: CI reasoning (`CIReasoningList`), IFT extraction (`CIExtractionResult`), Raz norms (`RazNormTuple`), role abstraction
 
 The IG 2.0 `schema.py` and the unused `schema_builders.py` were removed in e7b720b.
 

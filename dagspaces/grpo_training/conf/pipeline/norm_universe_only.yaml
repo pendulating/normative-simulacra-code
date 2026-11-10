@@ -9,7 +9,7 @@
 # same commit). The online R_ground judge needs no reward_cache.
 #
 # Usage:
-#   ABSTRACTED_NORMS_PATH=/path/to/abstracted_norms.parquet \
+#   ABSTRACTED_NORMS_PATH=/path/to/structured_norms.parquet \   # name predates skipping role abstraction
 #   python -m dagspaces.grpo_training.cli \
 #     pipeline=norm_universe_only \
 #     model=qwen3.5-9b/sft-contentless-v6

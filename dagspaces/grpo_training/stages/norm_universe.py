@@ -1,6 +1,8 @@
 """Norm universe construction: embed raw norms per book with Qwen3-Embedding-8B.
 
-Takes abstracted_norms.parquet (role-abstracted norms) and:
+Takes a norms parquet with raz_* columns and gutenberg_id (the COLM build used
+the Gemma-4 extraction's structured_norms.parquet; role abstraction was skipped
+2026-07-17) and:
 1. Groups by gutenberg_id (each book = one normative universe N_hat_b)
 2. Embeds each norm's articulation with Qwen3-Embedding-8B (4096-dim)
 3. Outputs a JSON universe file + .npy embeddings matrix

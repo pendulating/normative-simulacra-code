@@ -19,7 +19,7 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 | `COLM_flows_fiction_prefetched_gemma4` | Parallel track: CI reasoning → flow extraction (IFTs) |
 | `COLM_flows_fiction_policy` | Same flow prompts with a fine-tuned policy as extractor (distilled-grounding measurement) |
 
-**Outputs**: `structured_norms.parquet`, `abstracted_norms.parquet`, `structured_flows.parquet`.
+**Outputs**: `structured_norms.parquet`, `structured_flows.parquet`; `abstracted_norms.parquet` only from the optional `role_abstraction_standalone` pipeline, which the COLM corpus skipped (2026-07-17; the universe build reads `structured_norms.parquet`).
 
 **Extractor**: Gemma-4-31B-it (`gemma-4-31b/instruct`), the dagspace's config default since 2026-11-09 (was `qwen2.5-72b/awq`); `scripts/run_extract_*_gemma4.sh` also pass it explicitly. Guided decoding keeps output schema-valid.
 
