@@ -1,9 +1,8 @@
 # @package _global_
 #
 # Default eval_all pipeline (post-Phase-3 cutover). Async-judge mode is
-# now the standard path; the previous live-judge variant lives at
-# all_benchmarks_live.yaml for sweeps that explicitly want the
-# benchmark-by-benchmark wait or that don't have a judge_server up.
+# the standard path; the live-judge variant (all_benchmarks_live.yaml) was
+# removed 2026-11-09.
 #
 # Runs every eval end-to-end:
 #

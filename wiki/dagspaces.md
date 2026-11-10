@@ -212,7 +212,7 @@ Top-level aggregator for sweeping a model across all benchmarks. Runs each bench
 
 **Default = async-judge mode**: `all_benchmarks.yaml` ships with `judge.mode=async` and `judge_sidecar.enabled=true`. Privacylens uses its `privacylens_async` export pipeline (no in-line judge call); a small CPU sidecar launched by the eval_all monitor forwards each judge request to `scripts/judge_server.sub` while other benchmarks proceed; after every benchmark dispatches, the monitor drains the sidecar and runs `privacylens_async_finalize` for parse + metrics. Requires a running judge endpoint reachable at `${JUDGE_BASE_URL,http://klara:8002}`.
 
-**Live mode (legacy)**: Use `pipeline=all_benchmarks_live` for the strictly-live path that blocks each benchmark on its inline judge. Pick this when the cluster judge_server isn't up or for live-vs-async parity comparisons.
+**Live mode**: the eval_all `all_benchmarks_live` and `all_benchmarks_batch_export` variants were removed 2026-11-09. A single benchmark can still run its live pipeline directly (e.g. `simpleqa_verified_eval`).
 
 ### Shared-server mode (avoid reloading the model per benchmark)
 

@@ -1,8 +1,8 @@
 # @package _global_
 #
 # Live-judge pipeline: load → infer (GPU) → judge (CPU, inline) → metrics.
-# Used for standalone runs and when participating in eval_all's live
-# variant (all_benchmarks_live.yaml). Requires a reachable judge endpoint
+# Used for standalone runs (eval_all's live variant was removed
+# 2026-11-09). Requires a reachable judge endpoint
 # at ${judge.base_url}.
 defaults:
   - override /hydra/launcher: slurm_monitor

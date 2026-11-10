@@ -218,8 +218,7 @@ def run_eval_all(cfg: DictConfig) -> None:
                 cmd.append("runtime.debug=true")
             if sample_n is not None:
                 cmd.append(f"runtime.sample_n={sample_n}")
-            # Per-benchmark Hydra overrides (e.g. judge.mode=batch_export for
-            # the all_benchmarks_batch_export variant).
+            # Per-benchmark Hydra overrides (e.g. judge.mode=batch_export).
             for extra in extra_args:
                 cmd.append(str(extra))
 

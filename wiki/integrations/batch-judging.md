@@ -137,26 +137,9 @@ to set `HYDRA_RUN_DIR` and re-invoke the pipeline after downloading
 
 ### Cross-benchmark variant (eval_all)
 
-`dagspaces/eval_all/conf/pipeline/all_benchmarks_batch_export.yaml` runs
-every eval end-to-end, but for the two judged benchmarks it substitutes
-the batch pipeline and appends `judge.mode=batch_export` via
-`extra_args`. Non-judged benchmarks (goldcoin, confaide,
-cirl, vlm_geoprivacy) run their regular pipelines
-unchanged — they have no judge stage so there's nothing to export.
-
-```bash
-python -m dagspaces.eval_all.cli -m \
-    pipeline=all_benchmarks_batch_export \
-    model=qwen3.5-9b/base
-```
-
-Override the judge model for the whole variant at the CLI:
-
-```bash
-python -m dagspaces.eval_all.cli -m \
-    pipeline=all_benchmarks_batch_export model=qwen3.5-9b/base \
-    '++judge_batch_extras=[judge.mode=batch_export,judge.batch.target_model=gpt-4o]'
-```
+The eval_all `all_benchmarks_batch_export` pipeline (and
+`simpleqa_verified_batch_export`) was removed 2026-11-09. Run the per-benchmark
+batch pipelines above directly.
 
 ### Config knobs
 

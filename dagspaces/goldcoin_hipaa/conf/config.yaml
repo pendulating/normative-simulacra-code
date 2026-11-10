@@ -1,6 +1,6 @@
 defaults:
   - _self_
-  - pipeline: compliance_eval
+  - pipeline: full_eval
   - prompt: compliance_direct
   - data: goldcoin_compliance
 
