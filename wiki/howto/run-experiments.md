@@ -98,33 +98,9 @@ python -m dagspaces.privacylens.cli -m pipeline=privacylens_cirl_protocol model=
 
 Swap `model=` to produce zero-shot / SFT / GRPO rows.
 
-## SFT pair-format ablation sweep (Qwen3.5-9B-instruct)
+## SFT pair-format toggles
 
-Sweeps the four per-flow field toggles (`flow_context`, `flow_appropriateness`, `flow_norms_meta`, `flow_confidence`) across all 2⁴ = 16 combinations via the `sft_only` pipeline. The sweep is a Hydra sweep config at `dagspaces/grpo_training/conf/sweep/sft_pair_ablations.yaml` — it pins `pipeline=sft_only` and `model=qwen3.5-9b/instruct`, sets `MULTIRUN` mode, names per-job subdirs by toggle combo, and caps concurrent SFT training to 4 GPUs.
-
-```bash
-# Submit all 16 (no --multirun flag needed; sweep yaml sets it)
-python -m dagspaces.grpo_training.cli +sweep=sft_pair_ablations
-
-# Raise concurrent SFT GPU cap
-python -m dagspaces.grpo_training.cli +sweep=sft_pair_ablations \
-  hydra.launcher.array_parallelism=8
-
-# Override model
-python -m dagspaces.grpo_training.cli +sweep=sft_pair_ablations model=qwen3.5-9b/base
-```
-
-For single-variant runs (named ablation configs):
-
-```bash
-python -m dagspaces.grpo_training.cli -m pipeline=sft_only \
-  model=qwen3.5-9b/instruct training/sft=minimal_tuple
-# Other variants: no_context, no_appropriateness, no_norms_meta, no_confidence
-```
-
-W&B identification: every run logs an `sft.flow_*` block under `run_config` (see `orchestrator.build_run_config`). Filter or group on those keys in the W&B UI.
-
-GRPO incompatibility: ablation checkpoints drop fields that the m-series reward parses (`stages/parsing.py`, `stages/modular_reward.py`) (`context`, `appropriateness`, `norms_invoked`, `is_new_flow`, `confidence`). Evaluate them directly on CI benchmarks (Phase 5); do not feed them into Phase 4 GRPO.
+`sft_data_prep` can drop per-flow fields with `training.sft.flow_{context,appropriateness,norms_meta,confidence}=false`. The April 2⁴ ablation sweep over these toggles, its named presets (`training/sft=no_*`, `minimal_tuple`) and its 32 model configs were removed 2026-11-09; the toggles remain. A checkpoint trained with any toggle off emits completions missing fields the m-series reward parses (`stages/parsing.py`), so do not feed it into GRPO.
 
 ## Paper ablation matrix (Qwen3.5-9B)
 

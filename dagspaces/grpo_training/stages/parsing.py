@@ -84,9 +84,8 @@ def parse_completion(text: str) -> dict[str, Any] | None:
         # NOTE (SFT pair-format ablation incompatibility): the per-flow reads
         # below assume the full SFT schema (context, appropriateness,
         # norms_invoked, norm_source, is_new_flow, confidence). SFT checkpoints
-        # produced with any `training.sft.flow_*=false` toggle (see
-        # dagspaces/grpo_training/conf/training/sft/{no_context,no_appropriateness,
-        # no_norms_meta,no_confidence,minimal_tuple}.yaml) will emit completions
+        # produced with any `training.sft.flow_*=false` toggle (the April
+        # ablation presets for these were removed 2026-11-09) will emit completions
         # missing those fields. The `.get(..., default)` calls here silently
         # substitute defaults (e.g. confidence_quant=5, is_new_flow=False),
         # which makes the reward components degenerate without any error.

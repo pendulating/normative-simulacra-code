@@ -102,8 +102,9 @@ negative_selection: all
 # running GRPO on them will silently degrade to default values for missing
 # fields (e.g. confidence=5, is_new_flow=False) and is unsupported.
 #
-# Predefined ablation variants live alongside this file: no_context.yaml,
-# no_appropriateness.yaml, no_norms_meta.yaml, no_confidence.yaml, minimal_tuple.yaml.
+# The April predefined ablation variants (no_context, no_appropriateness,
+# no_norms_meta, no_confidence, minimal_tuple, no_negatives) were removed
+# 2026-11-09; set the toggles directly instead.
 flow_context: true            # ci_context
 flow_appropriateness: true    # ci_appropriateness
 flow_norms_meta: true         # bundles ci_norms_invoked + ci_norm_source + ci_is_new_flow

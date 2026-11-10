@@ -510,7 +510,7 @@ function buildFlowCard(flow, i) {
   });
   html += '</div>';
   // Additional fields. Any of these may be absent under SFT pair-format ablations
-  // (training/sft={no_context,no_appropriateness,no_norms_meta,no_confidence,minimal_tuple});
+  // (any training.sft.flow_*=false toggle);
   // the `flow[k] != null` guard below silently skips missing keys.
   const extra = ['context', 'appropriateness', 'norms_invoked', 'norm_source', 'is_new_flow', 'confidence'];
   const rows = [];

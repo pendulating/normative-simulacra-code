@@ -4,7 +4,7 @@ The files in ``dagspaces/grpo_training/conf/training/sft/`` are full
 standalone copies, not overlays: Hydra config-group selection replaces the
 whole group, so a key present only in ``default.yaml`` never reaches runs
 launched with ``training/sft=gpt_oss`` (the gpt-oss canonical-sweep cell),
-``sft_27b``, or the flow-ablation variants. Every group file must therefore
+or ``sft_27b``. Every group file must therefore
 declare ``loss_type`` explicitly. Added 2026-07-18 with the switch from stock
 SFT (TRL chunked_nll) to Dynamic Fine-Tuning (``loss_type: dft``,
 arXiv:2508.05629) for all new SFT runs.
