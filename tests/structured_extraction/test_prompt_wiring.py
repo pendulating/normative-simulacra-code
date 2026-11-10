@@ -96,8 +96,6 @@ class TestKnownVariants:
             ("COLM_flows_reasoning_prefetched_qwen36", "prompt_ci_reasoning", "ci_reasoning_fiction"),
             ("COLM_norms_fiction_prefetched_qwen36", "prompt_reasoning", "norm_reasoning_fiction"),
             ("COLM_norms_fiction_prefetched_qwen36", "prompt_extraction", "norm_extraction_fiction"),
-            ("COLM_norms_prescriptive", "prompt_reasoning", "norm_reasoning_prescriptive"),
-            ("ci_extraction_religious", "prompt_ci_reasoning", "ci_reasoning_prescriptive"),
             # Base pipeline sets nothing -> config.yaml prescriptive defaults.
             ("norm_extraction", "prompt_reasoning", "norm_reasoning_prescriptive"),
             ("norm_extraction", "prompt_ci_reasoning", "ci_reasoning_prescriptive"),

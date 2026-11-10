@@ -21,10 +21,6 @@ def get_stage_registry() -> dict[str, "StageRunner"]:
         from .ci_extraction import CIExtractionRunner
         from .ci_reasoning import CIReasoningRunner
         from .fetch_gutenberg import FetchGutenbergRunner
-        from .norm_consolidation import NormConsolidationRunner
-        from .norm_consolidation_from_clusters import (
-            NormConsolidationFromClustersRunner,
-        )
         from .norm_extraction import NormExtractionRunner
         from .norm_reasoning import NormReasoningRunner
         from .norm_role_abstraction import NormRoleAbstractionRunner
@@ -34,8 +30,6 @@ def get_stage_registry() -> dict[str, "StageRunner"]:
             "norm_reasoning": NormReasoningRunner(),
             "norm_extraction": NormExtractionRunner(),
             "norm_role_abstraction": NormRoleAbstractionRunner(),
-            "norm_consolidation": NormConsolidationRunner(),
-            "norm_consolidation_from_clusters": NormConsolidationFromClustersRunner(),
             "ci_reasoning": CIReasoningRunner(),
             "ci_extraction": CIExtractionRunner(),
         }
