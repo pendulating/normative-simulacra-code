@@ -15,6 +15,7 @@ model:
 # OpenAI recommends temperature=1.0 for GPT-OSS; low temps cause degenerate
 # repetition loops that exhaust max_tokens before the harmony `final` channel
 # (observed in the 2026-05-27 eval_all sweep: 100% finish_reason=length, all
-# output stuck in the `analysis` channel). Mirrors gpt-oss-20b/sft-ci.yaml.
+# output stuck in the `analysis` channel). The removed gpt-oss-20b/sft-ci.yaml
+# used the same setting.
 sampling_params:
   temperature: 1.0

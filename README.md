@@ -123,11 +123,11 @@ Organized as `{family}/{variant}.yaml`:
 | `qwen3.5-27b` | `instruct` | 27B |
 | `qwen2.5-72b` | `awq`, `instruct`, `instruct-awq` | 72B |
 | `gemma-4-31b` | `base`, `instruct` | 31B |
-| `gemma-3-12b` | `it`, `it-sft-ci` | 12B |
+| `gemma-3-12b` | `it` | 12B |
 | `llama3.1-8b` | `base`, `instruct`, `sft-canonical*` | 8B |
-| `gpt-oss-20b` | `instruct`, `sft-ci`, `sft-canonical*` | 20B |
-| `phi-4` | `instruct`, `sft-ci`, `sft-canonical*`, `multimodal-instruct*` | 14B |
-| ... | `cirl`, `context-reasoner`, `by_book`, `openthinker*`, `gemma-4-*`, `qwen3.5-{2b,4b}`, ... | various |
+| `gpt-oss-20b` | `instruct`, `sft-canonical*` | 20B |
+| `phi-4` | `instruct`, `sft-canonical*`, `multimodal-instruct` | 14B |
+| ... | `cirl`, `context-reasoner`, `openthinker*`, `gemma-4-*`, `qwen3.5-{2b,4b}`, ... | various |
 
 ---
 
