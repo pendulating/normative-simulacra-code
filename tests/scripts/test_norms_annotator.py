@@ -39,7 +39,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-import scripts.norms_annotator as na
+import scripts.inspectors.norms_annotator as na
 
 
 # ── fixtures ──────────────────────────────────────────────────────────────

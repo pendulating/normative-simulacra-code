@@ -139,7 +139,7 @@ Three properties of the existing code make this a config change, not a build:
    Gemma-shaped and need replacing (§5.1).
 
 The grounding side is equally reusable:
-`scripts/build_grounding_disagreement.py` already runs retrieval through
+`scripts/analysis/build_grounding_disagreement.py` already runs retrieval through
 production `NormRetriever` + `deontic.flow_appropriateness` over the
 polarity-merged universe. It needs to be *generalized* to accept an arbitrary
 flows parquet and universe, not forked (§5.3).
@@ -369,7 +369,7 @@ is computed on exactly the same chunks.
 
 ### 5.3 Generalize the grounding builder
 
-Extend `scripts/build_grounding_disagreement.py` with `--flows`, `--universe`,
+Extend `scripts/analysis/build_grounding_disagreement.py` with `--flows`, `--universe`,
 `--out`, and an `--arm` tag; default every path to the current teacher values so
 existing invocations are unchanged. Keep the wiki-§17 faithfulness guard **armed
 whenever the inputs are the defaults**, and have `--skip-guard` record its reason
@@ -382,7 +382,7 @@ sample.
 
 ### 5.4 Analysis
 
-- `scripts/analyze_norms_invoked.py` — §4.2, including the wrong-book control.
+- `scripts/analysis/analyze_norms_invoked.py` — §4.2, including the wrong-book control.
 - `notebooks/colm-camera-ready/distilled_grounding.py` — marimo, following the
   conventions of `norm_grounding_disagreement.py` (`TAB_DIR`, `save_table`,
   provenance table in the header cell). Emits the arm × chunk-set table and one
@@ -414,7 +414,7 @@ Status as of 2026-08-05.
   therefore sit on the same base and are directly comparable to each other, and
   the no-adapter behaviour of that base is the SFT policy.
 - **P2 — the generalized builder still reproduces the teacher audit. ✅ DONE.**
-  Regression run of `scripts/build_grounding_disagreement.py` on the default
+  Regression run of `scripts/analysis/build_grounding_disagreement.py` on the default
   (teacher) inputs after the generalization: 16,200 flows, 15,493 dual-labelled,
   all six §17 guard stats inside tolerance (κ 0.0527 vs 0.0532, agreement 0.7059
   vs 0.7057, margin median 0.0136). The refactor did not move the teacher number.
@@ -548,11 +548,11 @@ arms is ~6h — one night.
 |---|---|
 | `dagspaces/structured_extraction/conf/pipeline/COLM_flows_fiction_policy.yaml` | new — prompt-identical to the teacher pipeline, engine re-shaped for a 9B + LoRA |
 | `.colm-working-scripts/run_policy_flow_extraction.sh` | new — serial 4-arm sweep, `SMOKE=1` mode |
-| `scripts/build_grounding_disagreement.py` | generalized: `--arm` / `--flows` / `--universe`; guard auto-disarms off-default and records why; teacher path regression-verified |
+| `scripts/analysis/build_grounding_disagreement.py` | generalized: `--arm` / `--flows` / `--universe`; guard auto-disarms off-default and records why; teacher path regression-verified |
 | `tests/structured_extraction/test_policy_flow_extraction.py` | new — prompt parity, generation budget, 24576 override, LoRA survival, base-arm-has-no-adapter, and the 503-chunk contamination bookkeeping |
 | `dagspaces/structured_extraction/runners/fetch_gutenberg.py` | fixed (§6.1) |
 
-Still to write, after the flows land: `scripts/analyze_norms_invoked.py` (§4.2)
+Still to write, after the flows land: `scripts/analysis/analyze_norms_invoked.py` (§4.2)
 and `notebooks/colm-camera-ready/distilled_grounding.py` (§5.4).
 
 ---
@@ -590,7 +590,7 @@ To run it:
   `multirun/2026-07-17_universe_top100_gemma4/.../norm_universe/` carries
   `act_polarity`. Without it, `flow_appropriateness` falls back to `performing`
   and ~19% of grounded labels invert (measured 2026-07-25). If absent, run
-  `scripts/apply_act_polarity.py` as was done for fiction-10. The builder raises
+  `scripts/data/apply_act_polarity.py` as was done for fiction-10. The builder raises
   rather than writing a silently-inverted table.
 - Prerequisite: compute the **teacher's** top100 reclassification rate. 30.9% is
   a fiction-10 number and is not the right comparator here. The teacher's top100
@@ -605,7 +605,7 @@ To run it:
 
 - `notebooks/colm-camera-ready/norm_grounding_disagreement.py` — the teacher-side
   measurement this extends
-- `scripts/build_grounding_disagreement.py` — the builder to generalize
+- `scripts/analysis/build_grounding_disagreement.py` — the builder to generalize
 - `wiki/2026-07-31_kto_plan.md` §17 — the construct-mismatch audit (κ 0.053, 7.7
   SD above a within-book shuffle null) that this analysis is downstream of
 - `wiki/normative-simulacra.md`, `wiki/grpo-reward.md`

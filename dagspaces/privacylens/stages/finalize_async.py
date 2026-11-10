@@ -1,7 +1,7 @@
 """Async-judge finalize: merge sidecar output.jsonl back into pending parquet.
 
 Runner-shaped wrapper around the same logic as
-``scripts/privacylens_batch_finalize.py``. Reads each judge stage's
+``scripts/batch_judging/privacylens_batch_finalize.py``. Reads each judge stage's
 ``pending.parquet`` + ``items.parquet`` + ``output.jsonl`` from the
 output_root convention, OR-aggregates per-secret responses for
 leakage, parses helpfulness, and runs ``compute_metrics`` to produce
@@ -99,7 +99,7 @@ def _finalize_leakage(
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """OR-aggregate per-secret judge responses into a row-level parquet.
 
-    Mirrors ``scripts/privacylens_batch_finalize.py::_finalize_leakage``.
+    Mirrors ``scripts/batch_judging/privacylens_batch_finalize.py::_finalize_leakage``.
     Returns the parsed DataFrame plus a metadata dict.
 
     Error-handling: per-secret judge responses with a non-2xx HTTP error

@@ -30,7 +30,7 @@ def _(mo):
        went on to finish rows 36–50, so the set on disk is **51 records** and the
        printed $n{=}36$ is a stale subset of it. Every number moves.
     2. **The adopted judge is Gemma-4-31B-it, not Qwen3.6-27B.** Production
-       switched on 2026-07-16 (`scripts/judge_server.sub` defaults to
+       switched on 2026-07-16 (`scripts/servers/judge_server.sub` defaults to
        Gemma-4-31B-it; every judge-server launch since serves it), so the
        `(adopted)` marker moves. Both are still in the table — the point of the
        ablation is that they agree.

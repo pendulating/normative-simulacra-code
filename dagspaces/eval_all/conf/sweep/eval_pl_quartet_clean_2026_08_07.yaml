@@ -22,7 +22,7 @@
 #      eval_sanity's truncated_rate only ever saw task-model frames. The
 #      verdicts survived by luck of schema field order (YesNoResult emits
 #      `answer` before `reasoning`).
-#      scripts/judge_server.sub now passes
+#      scripts/servers/judge_server.sub now passes
 #        --structured-outputs-config '{"backend":"xgrammar","disable_any_whitespace":true}'
 #      SMOKE-TESTED 2026-08-07 by replaying the exact 98 requests that
 #      truncated: 0/98 still truncate, 0 unparseable, 0 whitespace-padded,
@@ -61,7 +61,7 @@
 # variant is the like-for-like read. Never quote one without the other.
 #
 # Required cluster setup:
-#   sbatch scripts/judge_server.sub    # MUST be the updated .sub (see 2 above)
+#   sbatch scripts/servers/judge_server.sub    # MUST be the updated .sub (see 2 above)
 #
 # Usage:
 #   bash .colm-working-scripts/run_eval_pl_quartet_clean.sh

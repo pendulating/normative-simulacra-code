@@ -12,7 +12,7 @@ The contract this module enforces (see ``wiki/integrations/wandb-parity.md``):
    reads disk ``(subdir, dotted_key)`` can therefore address the same cell in
    W&B without a per-benchmark key map.
 2. **The file itself is uploaded** to the run (``wandb.save``), so W&B holds
-   a byte-exact backup restorable by ``scripts/wandb_local_sync.py pull``.
+   a byte-exact backup restorable by ``scripts/ops/wandb_local_sync.py pull``.
 3. **Linkage is bidirectional.** ``wandb_run.json`` next to each metrics.json
    records which run mirrors it; the run's config records
    ``local_output_dir``. Sweep identity (the W&B group) is derived from the
@@ -39,7 +39,7 @@ import sys
 from typing import Any
 
 # Path segment separating curated keys from the mechanical mirror. Also the
-# marker `scripts/wandb_local_sync.py` uses to recognize mirrored keys.
+# marker `scripts/ops/wandb_local_sync.py` uses to recognize mirrored keys.
 MIRROR_SEGMENT = "metrics_json"
 
 # Filename of the local → W&B linkage sidecar, written next to metrics.json.

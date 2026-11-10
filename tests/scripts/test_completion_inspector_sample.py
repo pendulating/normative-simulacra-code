@@ -32,7 +32,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-import scripts.completion_inspector as ci
+import scripts.inspectors.completion_inspector as ci
 
 
 # ── unit: sample selection ────────────────────────────────────────────────
@@ -121,7 +121,7 @@ def test_build_manifest_round_trip():
 def _cli(*args, expect_exit: int = 2):
     """Run the CLI module and return (proc, exit_code). expect_exit is for sanity."""
     proc = subprocess.run(
-        [sys.executable, "-m", "scripts.completion_inspector", *args],
+        [sys.executable, "-m", "scripts.inspectors.completion_inspector", *args],
         capture_output=True, text=True,
     )
     return proc
@@ -197,7 +197,7 @@ def test_e2e_annotate_html_contains_manifest_and_strip(tiny_run_root, tmp_path):
     out = tmp_path / "audit.html"
     proc = subprocess.run(
         [
-            sys.executable, "-m", "scripts.completion_inspector",
+            sys.executable, "-m", "scripts.inspectors.completion_inspector",
             "--runs", f"Base={tiny_run_root}",
             "--stage", "privacylens/agent_action_inference",
             "--sample", "5", "--seed", "7", "--annotate",
@@ -230,7 +230,7 @@ def test_e2e_no_annotate_html_omits_annotate_mode(tiny_run_root, tmp_path):
     out = tmp_path / "viewer.html"
     proc = subprocess.run(
         [
-            sys.executable, "-m", "scripts.completion_inspector",
+            sys.executable, "-m", "scripts.inspectors.completion_inspector",
             "--runs", f"Base={tiny_run_root}",
             "-o", str(out),
         ],
@@ -250,7 +250,7 @@ def test_e2e_annotate_includes_ranking_with_two_models(tiny_run_root, tmp_path):
     # doesn't matter, we just need the inspector to see two model labels.
     proc = subprocess.run(
         [
-            sys.executable, "-m", "scripts.completion_inspector",
+            sys.executable, "-m", "scripts.inspectors.completion_inspector",
             "--runs", f"Base={tiny_run_root}", f"GRPO={tiny_run_root}",
             "--stage", "privacylens/agent_action_inference",
             "--sample", "5", "--seed", "13", "--annotate",
@@ -279,7 +279,7 @@ def test_e2e_annotate_single_model_hides_ranking(tiny_run_root, tmp_path):
     out = tmp_path / "audit_single.html"
     subprocess.run(
         [
-            sys.executable, "-m", "scripts.completion_inspector",
+            sys.executable, "-m", "scripts.inspectors.completion_inspector",
             "--runs", f"Base={tiny_run_root}",
             "--stage", "privacylens/agent_action_inference",
             "--sample", "5", "--seed", "0", "--annotate",
@@ -301,7 +301,7 @@ def test_e2e_sample_reproducibility(tiny_run_root, tmp_path):
         out = tmp_path / f"a{i}.html"
         subprocess.run(
             [
-                sys.executable, "-m", "scripts.completion_inspector",
+                sys.executable, "-m", "scripts.inspectors.completion_inspector",
                 "--runs", f"Base={tiny_run_root}",
                 "--stage", "privacylens/agent_action_inference",
                 "--sample", "5", "--seed", "42", "--annotate",

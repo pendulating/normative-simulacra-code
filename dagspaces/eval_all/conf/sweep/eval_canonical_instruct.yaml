@@ -24,7 +24,7 @@
 # confaide, vlm_geoprivacy, mmlu. simpleqa_verified stays disabled by default.
 #
 # Required cluster setup — PrivacyLens is the only judge-dependent benchmark:
-#   sbatch scripts/judge_server.sub      # must report /v1/models before launch
+#   sbatch scripts/servers/judge_server.sub      # must report /v1/models before launch
 #
 # Judge: Gemma-4-31B-it on klara:8002 (judge_server.sub's default as of
 # 2026-07-16), the SAME judge as eval_canonical_sft_gemma4 so the PrivacyLens

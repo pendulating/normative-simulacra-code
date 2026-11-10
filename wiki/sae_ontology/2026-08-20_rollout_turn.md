@@ -198,7 +198,7 @@ there can shadow CUDA/torch libs. Preloading one library shadows one library.
 Same shape as the glib preload in `project_cu129_aux_package_build`.
 
 ⚠️ **This fix is scoped to one `.sub` on purpose.** It arguably belongs in
-`scripts/activate_stage_venv.sh`, since any stage that triggers a fresh
+`scripts/ops/activate_stage_venv.sh`, since any stage that triggers a fresh
 flashinfer JIT can hit it — but that file feeds 15 launchers and 34 run
 scripts. Promote it there only when a second stage hits the same wall, and not
 while unrelated jobs are running.

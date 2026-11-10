@@ -100,15 +100,15 @@ the mirror. A symlink would not help — the bytes must live on local disk.
 
 ```bash
 # one-time per node (or after any pip install into the shared venv):
-scripts/sync_venv_to_scratch.sh                     # default: .venv-vllm025cu129
+scripts/ops/sync_venv_to_scratch.sh                     # default: .venv-vllm025cu129
 # then build the fast-deploy tarball for other nodes:
-scripts/sync_venv_to_scratch.sh --make-tarball      # → .venv-mirrors/<name>.tar.zst
+scripts/ops/sync_venv_to_scratch.sh --make-tarball      # → .venv-mirrors/<name>.tar.zst
 ```
 
 Mechanics (all backward compatible; no behavior change on nodes without a
 mirror):
 
-- `scripts/sync_venv_to_scratch.sh` deploys to
+- `scripts/ops/sync_venv_to_scratch.sh` deploys to
   `/scratch/$USER/venvs/<name-without-leading-dot>`. First deploy prefers the
   NFS tarball (one sequential stream, ~2 min); otherwise a 24-way parallel
   rsync fan-out (latency-bound NFS work scales with streams). A final serial
@@ -116,7 +116,7 @@ mirror):
   stamped — **a mirror without the marker is never used**, so interrupted syncs
   are harmless. Re-run the script after changing the shared venv; it's
   incremental.
-- `scripts/activate_stage_venv.sh` (sourced from every GPU/train launcher's
+- `scripts/ops/activate_stage_venv.sh` (sourced from every GPU/train launcher's
   `setup:` block) activates the mirror and exports `TRAWLER_STAGE_PYTHON` —
   but only when the marker exists **and** records the same source venv as
   `TRAWLER_DRIVER_VENV`, so a mirror of the wrong venv can never silently swap
@@ -143,7 +143,7 @@ these paths were rewritten in place in `.venv`, `.venv-vllm025cu129` and
 - `sync_venv_to_scratch.sh` now treats a marker whose path differs only by the move
   (`/share/pierson/matt/UAIR` → `/share/ju/matt/normative-simulacra`) as the same
   venv and re-syncs in place. There is no sync on demand in this repo, so run it
-  once per node: `sbatch -p pierson -w <node> -c 8 --mem=16G --wrap "bash scripts/sync_venv_to_scratch.sh"`.
+  once per node: `sbatch -p pierson -w <node> -c 8 --mem=16G --wrap "bash scripts/ops/sync_venv_to_scratch.sh"`.
 - `.venv-mirrors/venv-vllm025cu129.tar.zst` was rebuilt on 2026-10-07 from the
   rewritten venv (bootstrap 389 s + reconcile, 959 s total for 15 GB on ju-compute-01;
   tarball 136 s, 5.2 GB). The `.venv-sae-cu129` mirror on ju-compute-01 was re-synced

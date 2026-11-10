@@ -1,5 +1,5 @@
 """Async-judge sidecar: small CPU process that ferries judge requests
-to a separately-hosted judge LLM (typically scripts/judge_server.sub)
+to a separately-hosted judge LLM (typically scripts/servers/judge_server.sub)
 while eval_all advances other benchmarks.
 
 Topology
@@ -750,7 +750,7 @@ def run_sidecar(
         except Exception as e:
             print(
                 f"[sidecar] WARNING: judge endpoint unreachable ({e}) — "
-                "is scripts/judge_server.sub up?",
+                "is scripts/servers/judge_server.sub up?",
                 file=sys.stderr,
             )
 

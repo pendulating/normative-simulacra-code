@@ -111,7 +111,7 @@ def judge_leakage(df: pd.DataFrame, cfg: DictConfig) -> pd.DataFrame:
     if not client.health_check():
         raise ConnectionError(
             f"Judge server not reachable at {judge_cfg.base_url}. "
-            "Start it via scripts/judge_server.sub or set judge.base_url."
+            "Start it via scripts/servers/judge_server.sub or set judge.base_url."
         )
     print(f"[judge_leakage] Connected to judge: {client.model_name}", flush=True)
 

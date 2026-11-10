@@ -108,7 +108,7 @@ agent-action leakage and for the ported `cirl_protocol` trajectory pipelines.
 (The `cirl` / CIRL-729 dagspace is judge-free — its scoring is deterministic
 substring matching.) The same client works against:
 
-- **vLLM** (default) — launch via `sbatch scripts/judge_server.sub`, `export JUDGE_SERVER_URL=http://host:port`
+- **vLLM** (default) — launch via `sbatch scripts/servers/judge_server.sub`, `export JUDGE_SERVER_URL=http://host:port`
 - **OpenAI** — `judge.base_url=https://api.openai.com/v1 judge.model_name=gpt-4o judge.api_key_env=OPENAI_API_KEY`
 - **Anthropic** — `judge.base_url=https://api.anthropic.com/v1/ judge.model_name=claude-3-5-sonnet-20241022 judge.api_key_env=ANTHROPIC_API_KEY`
 - **Google Gemini** — `judge.base_url=https://generativelanguage.googleapis.com/v1beta/openai/ judge.model_name=gemini-2.0-flash judge.api_key_env=GOOGLE_API_KEY`
@@ -210,7 +210,7 @@ Top-level aggregator for sweeping a model across all benchmarks. Runs each bench
 
 **Entrypoint**: `python -m dagspaces.eval_all.cli -m pipeline=all_benchmarks model=qwen3.5-9b/base`
 
-**Default = async-judge mode**: `all_benchmarks.yaml` ships with `judge.mode=async` and `judge_sidecar.enabled=true`. Privacylens uses its `privacylens_async` export pipeline (no in-line judge call); a small CPU sidecar launched by the eval_all monitor forwards each judge request to `scripts/judge_server.sub` while other benchmarks proceed; after every benchmark dispatches, the monitor drains the sidecar and runs `privacylens_async_finalize` for parse + metrics. Requires a running judge endpoint reachable at `${JUDGE_BASE_URL,http://klara:8002}`.
+**Default = async-judge mode**: `all_benchmarks.yaml` ships with `judge.mode=async` and `judge_sidecar.enabled=true`. Privacylens uses its `privacylens_async` export pipeline (no in-line judge call); a small CPU sidecar launched by the eval_all monitor forwards each judge request to `scripts/servers/judge_server.sub` while other benchmarks proceed; after every benchmark dispatches, the monitor drains the sidecar and runs `privacylens_async_finalize` for parse + metrics. Requires a running judge endpoint reachable at `${JUDGE_BASE_URL,http://klara:8002}`.
 
 **Live mode**: the eval_all `all_benchmarks_live` and `all_benchmarks_batch_export` variants were removed 2026-11-09. A single benchmark can still run its live pipeline directly (e.g. `simpleqa_verified_eval`).
 

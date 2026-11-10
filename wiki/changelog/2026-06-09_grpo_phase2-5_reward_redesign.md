@@ -76,7 +76,7 @@ held-out reward curve. `per_device_eval_batch_size` is pinned to
 
 ## Phase 5b — promotion gates (`dagspaces/grpo_training/gates.py`)
 
-`scripts/check_grpo_promotion_gates.py CHECKPOINT_DIR` (exits non-zero on
+`scripts/models/check_grpo_promotion_gates.py CHECKPOINT_DIR` (exits non-zero on
 failure; writes `promotion_gates.json`):
 
 | Gate | Pass condition | Default |

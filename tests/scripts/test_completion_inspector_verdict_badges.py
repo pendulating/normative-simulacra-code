@@ -30,7 +30,7 @@ import sys
 import pandas as pd
 import pytest
 
-import scripts.completion_inspector as ci
+import scripts.inspectors.completion_inspector as ci
 
 
 # ── badge specs ───────────────────────────────────────────────────────────
@@ -213,7 +213,7 @@ def judge_run_root(tmp_path):
 
 def _build(root, out):
     proc = subprocess.run(
-        [sys.executable, "-m", "scripts.completion_inspector",
+        [sys.executable, "-m", "scripts.inspectors.completion_inspector",
          "--runs", f"Base={root}", "-o", str(out)],
         capture_output=True, text=True,
     )
@@ -272,7 +272,7 @@ def test_e2e_annotate_mode_suppresses_chips_in_the_live_view(judge_run_root, tmp
     """An expert must read the trace before seeing our parse of it."""
     out = tmp_path / "audit.html"
     proc = subprocess.run(
-        [sys.executable, "-m", "scripts.completion_inspector",
+        [sys.executable, "-m", "scripts.inspectors.completion_inspector",
          "--runs", f"Base={judge_run_root}",
          "--stage", "privacylens/agent_action_inference",
          "--sample", "2", "--seed", "3", "--annotate", "-o", str(out)],

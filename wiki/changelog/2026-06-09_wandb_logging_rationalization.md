@@ -28,7 +28,7 @@ cadence — and stale/dead logging paths are gone.
 - **Promotion gates run automatically at the end of training** and write
   `promotion_gates.json` + `gates/*` summary keys. A failing cell is
   visible in the sweep table without running
-  `scripts/check_grpo_promotion_gates.py` (which still works for re-checks).
+  `scripts/models/check_grpo_promotion_gates.py` (which still works for re-checks).
 - **`OnlineRGround` pushes `rground/*` health per reward call** (both
   absolute and ranked modes), kept on `self.last_health` for tests. Key
   signals: `judge_failed_group_frac`, `parse_fail_frac`, `no_flow_frac`,

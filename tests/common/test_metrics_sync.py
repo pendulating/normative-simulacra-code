@@ -259,7 +259,7 @@ class TestOrchestratorMirrorHook:
 
 
 class TestSyncScriptDiscovery:
-    """scripts/wandb_local_sync.py local-side helpers (no wandb import)."""
+    """scripts/ops/wandb_local_sync.py local-side helpers (no wandb import)."""
 
     def _make_arm(self, root: Path) -> Path:
         arm = root / "3"
@@ -276,7 +276,7 @@ class TestSyncScriptDiscovery:
         return stage / "metrics.json"
 
     def test_discover_bench_and_model(self, tmp_path):
-        from scripts.wandb_local_sync import (
+        from scripts.ops.wandb_local_sync import (
             _bench_of,
             _model_override_near,
             discover_local,
@@ -294,7 +294,7 @@ class TestSyncScriptDiscovery:
                 == "qwen3.5-9b/sft-canonical-ckpt342")
 
     def test_discover_picks_up_sidecar(self, tmp_path):
-        from scripts.wandb_local_sync import discover_local
+        from scripts.ops.wandb_local_sync import discover_local
 
         mp = self._make_arm(tmp_path)
         (mp.parent / SIDECAR_FILENAME).write_text(json.dumps(

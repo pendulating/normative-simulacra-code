@@ -15,7 +15,7 @@
 #    (dagspaces/eval_all/judge_sidecar.py) at startup that watches each
 #    benchmark's output dir for manifests and forwards each row's request
 #    body to the cluster judge endpoint (typically
-#    scripts/judge_server.sub on klara). The sidecar logs throughput +
+#    scripts/servers/judge_server.sub on klara). The sidecar logs throughput +
 #    per-row failures to its own W&B run.
 #
 # 3. Other benchmarks (goldcoin, cirl, confaide, vlm_geoprivacy)
@@ -34,7 +34,7 @@
 # benchmark-by-benchmark wait the live pipeline imposes.
 #
 # Required cluster setup:
-#   sbatch scripts/judge_server.sub      # 2-GPU vLLM judge service
+#   sbatch scripts/servers/judge_server.sub      # 2-GPU vLLM judge service
 #                                        # on klara:8002 by default
 
 defaults:

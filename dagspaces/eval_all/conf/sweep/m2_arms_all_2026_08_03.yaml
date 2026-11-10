@@ -82,7 +82,7 @@
 #     resolves from artifacts, not from this config.
 #
 # Required cluster setup — PrivacyLens is the only judge-dependent benchmark:
-#   sbatch scripts/judge_server.sub     # must report /v1/models before launch
+#   sbatch scripts/servers/judge_server.sub     # must report /v1/models before launch
 #
 # Usage:
 #   bash .colm-working-scripts/run_eval_m2_arms.sh

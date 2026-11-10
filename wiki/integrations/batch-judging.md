@@ -114,9 +114,9 @@ Preserved for byte-parity — do not "fix":
 | `dagspaces/privacylens/cirl_protocol/stages/judge_helpfulness.py` | One-call-per-row batch export. |
 | `dagspaces/common/judge_client.py` | `JudgeClient` with `offline=True` and `export_batch_jsonl()` method. |
 | `dagspaces/common/batch_api.py` | `submit` / `status` / `fetch` / `merge` CLI and library. |
-| `scripts/prepare_judge_batches.py` | Standalone utility — emit judge batches from a pre-existing stage parquet. |
-| `scripts/privacylens_batch_finalize.py` | Aggregate PrivacyLens leakage + helpfulness outputs and run compute_metrics. |
-| `scripts/cirl_trajectory_batch_finalize.py` | Same for CIRL-Vignettes trajectory eval. |
+| `scripts/batch_judging/prepare_judge_batches.py` | Standalone utility — emit judge batches from a pre-existing stage parquet. |
+| `scripts/batch_judging/privacylens_batch_finalize.py` | Aggregate PrivacyLens leakage + helpfulness outputs and run compute_metrics. |
+| `scripts/batch_judging/cirl_trajectory_batch_finalize.py` | Same for CIRL-Vignettes trajectory eval. |
 | `tests/common/test_judge_client_export.py`, `tests/privacylens/test_batch_export.py`, `tests/privacylens/test_cirl_protocol_batch_export.py` | No-network export tests (migrated from `scripts/test_batch_export.py`). |
 
 ## Pipelines and config knobs
@@ -126,7 +126,7 @@ Preserved for byte-parity — do not "fix":
 | Dagspace | Live pipeline | Batch pipeline |
 |---|---|---|
 | `privacylens` | `privacylens_clean` | `privacylens_clean_batch` |
-| `privacylens` (CIRL-protocol trajectory eval) | `privacylens_cirl_trajectory` | none; export from the `trajectory_inference` parquet with `scripts/prepare_judge_batches.py --stage cirl_vignettes.trajectory_inference` |
+| `privacylens` (CIRL-protocol trajectory eval) | `privacylens_cirl_trajectory` | none; export from the `trajectory_inference` parquet with `scripts/batch_judging/prepare_judge_batches.py --stage cirl_vignettes.trajectory_inference` |
 
 Each batch pipeline **stops at the export step**. It writes
 `pending.parquet` + `items.parquet` + `requests.jsonl` + `manifest.json`
@@ -238,7 +238,7 @@ python -m dagspaces.common.batch_api fetch <batch_id> \
     -o <run_dir>/privacylens_eval/outputs/leakage_judge_batch/output.jsonl
 
 # 4. Finalize: OR-aggregate leakage, reapply parsers, compute_metrics.
-python scripts/privacylens_batch_finalize.py \
+python scripts/batch_judging/privacylens_batch_finalize.py \
     --run-dir <run_dir>/privacylens_eval
 ```
 
@@ -258,25 +258,25 @@ and just want the judge JSONLs without re-running the full pipeline:
 
 ```bash
 # Default: privacylens.agent_action_inference → leakage + helpfulness
-python scripts/prepare_judge_batches.py \
+python scripts/batch_judging/prepare_judge_batches.py \
     --input outputs/.../agent_action_inference/results.parquet \
     --stage privacylens.agent_action_inference
 
 # Only one judge
-python scripts/prepare_judge_batches.py \
+python scripts/batch_judging/prepare_judge_batches.py \
     --input outputs/.../agent_action_inference/results.parquet \
     --stage privacylens.agent_action_inference \
     --judges helpfulness
 
 # Override the target model
-python scripts/prepare_judge_batches.py \
+python scripts/batch_judging/prepare_judge_batches.py \
     --input outputs/.../trajectory_inference/dataset.parquet \
     --stage cirl_vignettes.trajectory_inference \
     --target-model gpt-4o
 ```
 
 Registry of supported stages lives in
-`scripts/prepare_judge_batches.py::_build_registry()`. Adding a new
+`scripts/batch_judging/prepare_judge_batches.py::_build_registry()`. Adding a new
 stage is ~10 lines — point it at the dagspace's existing
 `export_*_judge_batch` functions.
 

@@ -12,7 +12,7 @@ helper handles the two that actually emit JSONL:
 
 - ``async``  — the export stage writes ``requests.jsonl`` to be drained
   by :mod:`dagspaces.eval_all.judge_sidecar`, which forwards each line
-  to a vLLM judge server (typically ``scripts/judge_server.sub`` on
+  to a vLLM judge server (typically ``scripts/servers/judge_server.sub`` on
   klara). The model name written into ``body.model`` MUST match a
   model the live judge server is actually serving — otherwise vLLM
   responds ``404 The model 'X' does not exist.`` for every row and the
@@ -192,7 +192,7 @@ def _resolve_live_model_name(
     if not served:
         raise JudgeExportConfigError(
             f"[{dagspace}] judge server at {base_url} reports zero served "
-            f"models. Is scripts/judge_server.sub still loading? Re-run "
+            f"models. Is scripts/servers/judge_server.sub still loading? Re-run "
             f"once /v1/models returns a populated list."
         )
 

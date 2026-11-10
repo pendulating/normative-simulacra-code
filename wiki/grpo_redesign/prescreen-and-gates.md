@@ -46,7 +46,7 @@ but remain the convention for tidiness.
 
 ## Promotion gates (UPDATED 2026-07-28 — m1 gave them teeth)
 
-`scripts/check_grpo_promotion_gates.py` runs on the training output **before
+`scripts/models/check_grpo_promotion_gates.py` runs on the training output **before
 any benchmark eval is spent** (house rule; see ablation-protocol.md). The m1
 wave exposed two holes: `min_reward_gain=0.0` promoted four flat cells
 (core's gain: +0.0027), and no gate consulted discrimination — core held

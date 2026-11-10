@@ -24,7 +24,7 @@ Gates (all computed from artifacts the training stage already writes):
                           not discrimination — format, hedge mass — and the
                           m1 wave promoted four cells at the blanket floor).
 
-Use via ``scripts/check_grpo_promotion_gates.py <checkpoint_dir>`` (exits
+Use via ``scripts/models/check_grpo_promotion_gates.py <checkpoint_dir>`` (exits
 non-zero on failure, for sweep scripting) or import ``check_promotion_gates``.
 """
 

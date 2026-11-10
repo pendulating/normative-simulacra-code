@@ -767,7 +767,7 @@ def run_grpo_training_stage(
     # Run the promotion gates immediately and put the verdict next to the
     # training curves — a cell that fails gates should be visible in the
     # sweep table without anyone remembering to run the checker script.
-    # (scripts/check_grpo_promotion_gates.py still works for re-checks.)
+    # (scripts/models/check_grpo_promotion_gates.py still works for re-checks.)
     try:
         from ..gates import check_promotion_gates
         _gates_report = check_promotion_gates(output_dir)

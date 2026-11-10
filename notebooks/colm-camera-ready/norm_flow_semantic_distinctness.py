@@ -462,7 +462,7 @@ def _(CORPUS, STAGE_DIR, TEXTS, Y, np, pd):
     stage.to_parquet(_out, index=False)
     print(f"[stage] {_out}  ({len(stage):,} rows)")
     print("next: paraphrase both constructs into one neutral template, then embed "
-          "with scripts/embed_camera_ready_norms_flows.py")
+          "with scripts/analysis/embed_camera_ready_norms_flows.py")
     return (stage,)
 
 

@@ -98,7 +98,7 @@ cell most likely to be quoted alone).
 
 ## Gates before eval spend (house rule, unchanged)
 
-`scripts/check_grpo_promotion_gates.py` must pass on a cell's training run
+`scripts/models/check_grpo_promotion_gates.py` must pass on a cell's training run
 before any benchmark eval is launched for it. A cell that fails gates is
 reported as failed-at-gates, not silently rerun.
 

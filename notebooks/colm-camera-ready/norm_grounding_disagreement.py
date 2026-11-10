@@ -85,7 +85,7 @@ def _(mo):
     | norm universe (production index) | `outputs/2026-07-25_universe_fiction10_polarity/` |
     | per-flow join | `outputs/2026-08-03_grounding_disagreement/flow_grounding_labels.parquet` |
 
-    The join is built by `scripts/build_grounding_disagreement.py` through
+    The join is built by `scripts/analysis/build_grounding_disagreement.py` through
     **production code paths** — `NormRetriever` with the `governs_info_flow`
     filter over the production per-book embedding index (2,870 / 10,032 norms),
     `deontic.flow_appropriateness` for the label. The flow-side query is

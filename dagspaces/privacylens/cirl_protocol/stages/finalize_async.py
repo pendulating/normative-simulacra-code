@@ -1,6 +1,6 @@
 """Async-judge finalize for CIRL-Vignettes trajectory evaluation.
 
-Runner-shaped port of ``scripts/cirl_trajectory_batch_finalize.py`` (which
+Runner-shaped port of ``scripts/batch_judging/cirl_trajectory_batch_finalize.py`` (which
 now delegates here). After ``pipeline=cirl_trajectory_async`` has exported
 judge requests and the eval_all sidecar has filled each stage's
 ``output.jsonl`` (+ ``done.flag``), this:

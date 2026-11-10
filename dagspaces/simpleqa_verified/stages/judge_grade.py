@@ -121,7 +121,7 @@ def _build_live_judge_client(cfg: DictConfig):
     if not url:
         raise RuntimeError(
             "[simpleqa_verified] No judge endpoint. Set judge.base_url or "
-            "JUDGE_SERVER_URL. (sbatch scripts/judge_server.sub for the "
+            "JUDGE_SERVER_URL. (sbatch scripts/servers/judge_server.sub for the "
             "in-cluster vLLM judge.)"
         )
 

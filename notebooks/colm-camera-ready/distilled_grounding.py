@@ -82,7 +82,7 @@ def _():
         _d.mkdir(parents=True, exist_ok=True)
 
     # Per-arm grounding tables, written by
-    #   scripts/build_grounding_disagreement.py --arm <name> --flows <parquet>
+    #   scripts/analysis/build_grounding_disagreement.py --arm <name> --flows <parquet>
     GROUND_DIR = PROJECT_ROOT / "outputs/2026-08-06_distilled_grounding"
 
     # Training records — the contamination bookkeeping is DERIVED here, never

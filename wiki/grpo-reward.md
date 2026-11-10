@@ -7,7 +7,7 @@ GRPO (Shao et al. 2024) samples `G` completions per prompt, scores each with a s
 ## Judge
 
 - **Keeper-era judge (all v9–v12a paper runs): Qwen3.6-27B** (`/share/ju/matt/zoo/models/Qwen3.6-27B`, TP=2 on klara:8002), declared in `conf/config.yaml` (`judge_model.model_source`, which must equal the served model name). Decoding: temperature 0.0, guided JSON — the judge is deterministic up to server nondeterminism.
-- ⚠️ **Launch-time mismatch hazard (since 2026-07-16):** the Gemma stack migration changed `scripts/judge_server.sub`'s default to **Gemma-4-31B-it**. Reproducing keeper-era reward requires `JUDGE_MODEL=/share/ju/matt/zoo/models/Qwen3.6-27B` when launching the server; otherwise the served name mismatches `judge_model.model_source` and judge calls fail.
+- ⚠️ **Launch-time mismatch hazard (since 2026-07-16):** the Gemma stack migration changed `scripts/servers/judge_server.sub`'s default to **Gemma-4-31B-it**. Reproducing keeper-era reward requires `JUDGE_MODEL=/share/ju/matt/zoo/models/Qwen3.6-27B` when launching the server; otherwise the served name mismatches `judge_model.model_source` and judge calls fail.
 - Pre-Qwen3.6 runs (Qwen2.5-72B-Instruct-AWQ) are flagged OBSOLETE in their model yamls.
 - Embeddings for norm retrieval: Qwen3-Embedding-8B (server on port 8001). `R_context` uses a separate local `all-MiniLM-L6-v2` — the two are unrelated.
 

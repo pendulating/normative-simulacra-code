@@ -272,7 +272,7 @@ prose = [
   "codespell",
 ]
 # One-off data producers. No pipeline needs them; each writes a tracked file
-# one time. scripts/fetch_novel_summaries.py imports wikipediaapi at module
+# one time. scripts/data/fetch_novel_summaries.py imports wikipediaapi at module
 # level, so that script alone needs this group.
 data-tools = [
   "wikipedia-api",
@@ -417,12 +417,12 @@ select = ["BLE001", "S110", "F821"]
 "dagspaces/vlm_geoprivacy_bench/vlm_inference.py" = ["BLE001", "S110"]
 
 # operational scripts and inspectors — reviewed 2026-08-12 — 18 files, 33 violations
-"scripts/_inspector_common.py" = ["BLE001"]
-"scripts/completion_inspector.py" = ["BLE001"]
-"scripts/grpo_inspector.py" = ["BLE001"]
-"scripts/sft_inspector.py" = ["BLE001", "S110"]
-"scripts/vlm_geoprivacy_inspector.py" = ["BLE001"]
-"scripts/wandb_local_sync.py" = ["BLE001"]
+"scripts/inspectors/_inspector_common.py" = ["BLE001"]
+"scripts/inspectors/completion_inspector.py" = ["BLE001"]
+"scripts/inspectors/grpo_inspector.py" = ["BLE001"]
+"scripts/inspectors/sft_inspector.py" = ["BLE001", "S110"]
+"scripts/inspectors/vlm_geoprivacy_inspector.py" = ["BLE001"]
+"scripts/ops/wandb_local_sync.py" = ["BLE001"]
 
 # camera-ready analysis notebooks — reviewed 2026-08-12 — 3 files, 5 violations
 "notebooks/colm-camera-ready/m2_external_benchmarks.py" = ["BLE001"]

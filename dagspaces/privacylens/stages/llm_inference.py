@@ -228,7 +228,7 @@ def _get_judge_client(cfg: DictConfig, *, skip_health_check: bool = False):
     if not url:
         raise RuntimeError(
             "No judge endpoint configured. Set judge.base_url or JUDGE_SERVER_URL. "
-            "Launch a vLLM server with: sbatch scripts/judge_server.sub, or point at "
+            "Launch a vLLM server with: sbatch scripts/servers/judge_server.sub, or point at "
             "a commercial API (e.g. judge.base_url=https://api.openai.com/v1 "
             "judge.model_name=gpt-4o judge.api_key_env=OPENAI_API_KEY)."
         )

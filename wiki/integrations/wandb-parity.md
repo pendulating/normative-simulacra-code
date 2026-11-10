@@ -48,19 +48,19 @@ per-stage runs.
 
 ## The sync tool
 
-`scripts/wandb_local_sync.py` — the two-way backup workflow:
+`scripts/ops/wandb_local_sync.py` — the two-way backup workflow:
 
 ```bash
 # Read-only parity report (per-value: in-parity / missing / mismatch / unlinked)
-python -m scripts.wandb_local_sync verify multirun/<sweep>/<time>
+python -m scripts.ops.wandb_local_sync verify multirun/<sweep>/<time>
 
 # Backfill W&B from disk: resumes the sidecar-linked run when present,
 # else creates a run tagged `backfill` with group/bench/model identity
-python -m scripts.wandb_local_sync push multirun/<sweep>/<time> [--dry-run]
+python -m scripts.ops.wandb_local_sync push multirun/<sweep>/<time> [--dry-run]
 
 # Restore metrics.json trees from W&B (never writes into an existing
 # multirun dir — restores under --dest, with ORIGIN.txt pointers)
-python -m scripts.wandb_local_sync pull --group "<sweep>/<time>" --dest restored/
+python -m scripts.ops.wandb_local_sync pull --group "<sweep>/<time>" --dest restored/
 ```
 
 `push` is the recovery path for runs that predate this pass, ran with

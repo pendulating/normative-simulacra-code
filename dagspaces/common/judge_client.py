@@ -1,7 +1,7 @@
 """OpenAI-compatible judge client for evaluation dagspaces.
 
 Talks to any service speaking the OpenAI ``/v1/chat/completions`` API:
-- vLLM servers (default; launched via ``scripts/judge_server.sub``)
+- vLLM servers (default; launched via ``scripts/servers/judge_server.sub``)
 - OpenAI (``https://api.openai.com/v1``)
 - Anthropic (``https://api.anthropic.com/v1/``, OpenAI-compat beta endpoint)
 - Google Gemini (``https://generativelanguage.googleapis.com/v1beta/openai/``)

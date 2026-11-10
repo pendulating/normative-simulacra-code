@@ -91,7 +91,7 @@ dataset rows with identical formatted prompts would merge two TRL groups of
 1. **Judge identity needed precision, not correction.** Keeper-era GRPO
    runs (v9–v12a, all paper results) used **Qwen3.6-27B** — still the
    dagspace default (`conf/config.yaml:32`). But the 2026-07-16 Gemma stack
-   migration changed `scripts/judge_server.sub:54` to default to
+   migration changed `scripts/servers/judge_server.sub:54` to default to
    **Gemma-4-31B-it**. Launching the judge server today without
    `JUDGE_MODEL=` serves a model whose name mismatches the dagspace's
    `judge_model.model_source` → API calls fail (or, if overridden

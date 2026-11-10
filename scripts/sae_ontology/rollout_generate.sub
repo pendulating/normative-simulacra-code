@@ -40,7 +40,7 @@ if [ -e "$_sys_stdcxx" ]; then
     export LD_PRELOAD="$_sys_stdcxx${LD_PRELOAD:+:$LD_PRELOAD}"
 fi
 source "${TRAWLER_VENV_ACTIVATE:-$REPO/.venv-vllm025cu129/bin/activate}"
-source "$REPO/scripts/activate_stage_venv.sh" || true
+source "$REPO/scripts/ops/activate_stage_venv.sh" || true
 
 OUT="${ROLLOUT_OUT:-$REPO/outputs/sae_rollouts/ci_extraction_fiction.parquet}"
 mkdir -p "$(dirname "$OUT")" .slurm_jobs/sae-rollouts

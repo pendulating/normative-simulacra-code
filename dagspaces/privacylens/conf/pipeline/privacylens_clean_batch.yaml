@@ -31,7 +31,7 @@
 #       -o <run_dir>/.../outputs/helpfulness_judge_batch/output.jsonl
 #
 #   # 4. Finalize: merge outputs + parse + compute_metrics
-#   python scripts/privacylens_batch_finalize.py \
+#   python scripts/batch_judging/privacylens_batch_finalize.py \
 #       --run-dir <run_dir>/privacylens_eval
 
 defaults:

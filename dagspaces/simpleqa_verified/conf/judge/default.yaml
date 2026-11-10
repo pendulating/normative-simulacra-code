@@ -7,7 +7,7 @@
 #   - async:        write requests.jsonl for the eval_all sidecar to drain
 #   - batch_export: write requests.jsonl for OpenAI Batch API submission
 #
-# Live + async use the same in-cluster vLLM judge (scripts/judge_server.sub
+# Live + async use the same in-cluster vLLM judge (scripts/servers/judge_server.sub
 # on klara:8002 by default). batch_export targets OpenAI and uses
 # judge.batch.target_model — only set when running the batch-export pipeline.
 judge:

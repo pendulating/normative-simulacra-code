@@ -606,7 +606,7 @@ def make_direct_gold_fn(
     (reward-direct-spec.md).
 
     **act_polarity must already be present on the universe norms** (merged by
-    ``scripts/apply_act_polarity.py``). Norms lacking it fall back to
+    ``scripts/data/apply_act_polarity.py``). Norms lacking it fall back to
     "performing" inside ``flow_appropriateness``, which preserves pre-fix
     semantics — such a universe must not be trusted as gold, since 19% of
     labels invert.

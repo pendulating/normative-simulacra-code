@@ -3,7 +3,7 @@
 The model zoo lives on NFS (``/share/ju/matt/zoo/models``). Weight
 loading is bandwidth-bound sequential reads paid on every vLLM engine
 spin-up and every training start, so the canonical models are mirrored to
-node-local /scratch by ``scripts/sync_model_registry_to_scratch.sh`` (one
+node-local /scratch by ``scripts/ops/sync_model_registry_to_scratch.sh`` (one
 mirror per node — the same pattern as the venv mirror). This module resolves
 a model path to the local mirror when a completed, matching mirror exists on
 the current node, and returns the original path otherwise.

@@ -51,7 +51,7 @@
 # Required cluster setup — PrivacyLens is the only judge-dependent benchmark
 # (and is not expected in the current repair list, but a derived plan may
 # include it):
-#   sbatch scripts/judge_server.sub     # must serve Gemma-4-31B-it
+#   sbatch scripts/servers/judge_server.sub     # must serve Gemma-4-31B-it
 #
 # Usage:
 #   bash scripts/run_eval_quartet_repair.sh

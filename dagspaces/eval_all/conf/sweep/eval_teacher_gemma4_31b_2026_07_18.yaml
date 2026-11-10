@@ -63,7 +63,7 @@
 #   the one that hangs on this hardware). See wiki/slurm-and-env.md.
 #
 # Required cluster setup — PrivacyLens is the only judge-dependent benchmark:
-#   sbatch scripts/judge_server.sub      # must report /v1/models before launch
+#   sbatch scripts/servers/judge_server.sub      # must report /v1/models before launch
 # Confirm the served judge is Gemma-4-31B-it before trusting the row:
 #   curl -s $JUDGE_SERVER_URL/v1/models | python -m json.tool
 # Note the judge server itself holds 2 GPUs on klara for the same weights, so

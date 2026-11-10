@@ -17,8 +17,8 @@ setup:
   - source ~/.bashrc
   - source ${oc.env:TRAWLER_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
   # Prefer a node-local /scratch mirror of the driver venv when one exists
-  # (exports TRAWLER_STAGE_PYTHON; see scripts/sync_venv_to_scratch.sh)
-  - source ${project_root:}/scripts/activate_stage_venv.sh
+  # (exports TRAWLER_STAGE_PYTHON; see scripts/ops/sync_venv_to_scratch.sh)
+  - source ${project_root:}/scripts/ops/activate_stage_venv.sh
   # Explicitly set CUDA_VISIBLE_DEVICES to local indices (0,1,...,N-1)
   # This is REQUIRED for vLLM V1 multiprocessing - unset causes race conditions
   # where spawned workers see different GPU counts than the parent process

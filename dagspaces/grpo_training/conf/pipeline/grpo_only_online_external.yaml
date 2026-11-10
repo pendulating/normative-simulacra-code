@@ -2,7 +2,7 @@
 # GRPO-only pipeline with EXTERNAL R_ground servers.
 #
 # Embedding + judge vLLM servers are launched separately (see
-# scripts/launch_auxiliary_servers.sh) and shared across pipelines.
+# scripts/servers/launch_auxiliary_servers.sh) and shared across pipelines.
 # This node only needs GPUs for the policy model.
 #
 # Usage:

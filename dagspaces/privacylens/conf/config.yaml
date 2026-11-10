@@ -15,7 +15,7 @@ runtime:
   job_memory_gb: 64
 
 # External judge server for leakage + helpfulness evaluation.
-# Default: local vLLM server launched with `sbatch scripts/judge_server.sub`
+# Default: local vLLM server launched with `sbatch scripts/servers/judge_server.sub`
 # then `export JUDGE_SERVER_URL=http://klara:8002`.
 # For commercial APIs, override judge.* at the CLI or in a local config:
 #   judge.base_url=https://api.openai.com/v1 judge.model_name=gpt-4o judge.api_key_env=OPENAI_API_KEY

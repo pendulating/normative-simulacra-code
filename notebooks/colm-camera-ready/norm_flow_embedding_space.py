@@ -66,9 +66,9 @@ def _(mo):
     | norms | `outputs/2026-07-12_fiction10_norms_gemma4/18-36-28/COLM_norms_fiction_gemma4/outputs/extraction/structured_norms.parquet` | 2026-07-12 | `gemma-4-31b/instruct` | `norm_extraction_fiction` |
     | flows | `outputs/2026-07-12_fiction10_flows_gemma4/23-14-17/COLM_flows_fiction_gemma4/outputs/ci_extraction/ci_flows.parquet` | 2026-07-12 | `gemma-4-31b/instruct` | `ci_extraction_fiction` |
 
-    Embeddings are built by `scripts/embed_camera_ready_norms_flows.py` against
+    Embeddings are built by `scripts/analysis/embed_camera_ready_norms_flows.py` against
     the standing Qwen3-Embedding-8B vLLM server
-    (`scripts/embedding_server.sub`), cached under
+    (`scripts/servers/embedding_server.sub`), cached under
     `outputs/camera_ready/embeddings/`. Norm serialization is byte-identical to
     production (`norm_universe._build_norm_text`), and exact-duplicate norms are
     dropped per book before embedding, per methods §3.

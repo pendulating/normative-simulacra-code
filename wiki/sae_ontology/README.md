@@ -330,7 +330,7 @@ reach the right answer, which is the point of having two.
 
 **Running it by hand needs `LD_LIBRARY_PATH`.** `sentence-transformers` pulls
 `torchcodec`, whose dlopen fails without the bundled FFmpeg 7.1 libs. Every
-SLURM launcher sources `scripts/activate_stage_venv.sh`, which sets it, so the
+SLURM launcher sources `scripts/ops/activate_stage_venv.sh`, which sets it, so the
 DAG path is fine. The stage now raises a message naming the fix rather than a
 raw `OSError`.
 
@@ -340,7 +340,7 @@ measured rather than hidden.
 
 `scripts/embed_norms_and_flows.py` and `scripts/recluster_norms_qwen3emb.py`
 embedded and clustered these fields (removed 2026-11-10, last present at commit 0a4724e); the surviving embedding
-script is `scripts/embed_camera_ready_norms_flows.py`.
+script is `scripts/analysis/embed_camera_ready_norms_flows.py`.
 Qwen stays the embedding family (`project_gemma_stack_migration`) even though
 the subject is Gemma-4. The embedder is infrastructure, not a subject.
 
@@ -516,7 +516,7 @@ Stage 3 writes it directly. The version coupling is one function and one test.
 `gemma-4-12b/instruct`, `gemma-4-31b/instruct` and `qwen3.5-9b/instruct` are
 dense checkpoints, so stage 1 passes them through. The A2 configs set
 `model_source` to the stock 12B and `lora_path` to the adapter, so stage 1
-merges each of the three checkpoints. `scripts/merge_lora.py` already exists.
+merges each of the three checkpoints. `scripts/models/merge_lora.py` already exists.
 
 Note that `gemma-4-12b` is absent from the vLLM 0.19.1 registry
 ([canonical-models.md](../canonical-models.md)). That does not bite here —
@@ -546,7 +546,7 @@ uv pip install --python .venv-sae-cu129/bin/python sae-lens \
     --extra-index-url https://download.pytorch.org/whl/cu129 \
     --index-strategy unsafe-best-match
 uv pip install --python .venv-sae-cu129/bin/python "wandb==0.28.0"   # see below
-scripts/sync_venv_to_scratch.sh /share/ju/matt/normative-simulacra/.venv-sae-cu129
+scripts/ops/sync_venv_to_scratch.sh /share/ju/matt/normative-simulacra/.venv-sae-cu129
 ```
 
 Result: `sae-lens 6.49.1`, `transformer-lens 3.7.2`, `transformers 5.15.0`,
@@ -563,7 +563,7 @@ matches the canonical venv, so the two stay consistent.
 Wiring, so the /scratch mirror still works: add a launcher
 `conf/hydra/launcher/slurm_sae_1x.yaml`. Its `setup:` block re-exports
 `TRAWLER_DRIVER_VENV` to the SAE venv **before** it sources
-`scripts/activate_stage_venv.sh`. That script keys the mirror lookup off
+`scripts/ops/activate_stage_venv.sh`. That script keys the mirror lookup off
 `TRAWLER_DRIVER_VENV` and checks the `src=` line in `.sync_complete`, so the
 re-export makes the mirror match. Add `TRAWLER_SAE_VENV_ACTIVATE` to
 `server.env`. Stages 1, 3, 6 keep the canonical venv. Stages 4 and 5 use the

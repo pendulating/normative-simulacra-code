@@ -4,7 +4,7 @@
 # or missing.
 #
 # WHY. The side-by-side inspector built on 2026-08-04
-# (scripts/completion_inspector.py, rl_arms_inspector.html) assembles its four
+# (scripts/inspectors/completion_inspector.py, rl_arms_inspector.html) assembles its four
 # columns from three different sweeps, and two of them cannot be read as a
 # controlled comparison:
 #
@@ -107,7 +107,7 @@
 # local engine, loudly. This sweep relies on that guard.
 #
 # Required cluster setup — PrivacyLens is the only judge-dependent benchmark:
-#   sbatch scripts/judge_server.sub     # must serve Gemma-4-31B-it on /v1/models
+#   sbatch scripts/servers/judge_server.sub     # must serve Gemma-4-31B-it on /v1/models
 #
 # Usage:
 #   bash .colm-working-scripts/run_eval_rl_quartet_recovery.sh

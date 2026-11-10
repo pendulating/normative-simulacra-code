@@ -37,7 +37,7 @@
 # check finish_reason before calling a low score a parser failure.
 #
 # Required cluster setup — PrivacyLens is the only judge-dependent benchmark:
-#   sbatch scripts/judge_server.sub    # must report /v1/models before launch
+#   sbatch scripts/servers/judge_server.sub    # must report /v1/models before launch
 #
 # Usage:
 #   bash .colm-working-scripts/run_eval_k3_arms.sh

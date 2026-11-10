@@ -52,22 +52,22 @@ These live in `scripts/` and must run before the notebooks that consume them:
 
 | Script | Feeds |
 |---|---|
-| `scripts/embed_camera_ready_norms_flows.py` | `norm_flow_embedding_space.py` (`:69`) |
-| `scripts/build_grounding_disagreement.py` | `norm_grounding_disagreement.py` (`:88`), `distilled_grounding.py` (`:85`) |
+| `scripts/analysis/embed_camera_ready_norms_flows.py` | `norm_flow_embedding_space.py` (`:69`) |
+| `scripts/analysis/build_grounding_disagreement.py` | `norm_grounding_disagreement.py` (`:88`), `distilled_grounding.py` (`:85`) |
 | `.colm-scratch-scripts/rescore_cirl_scorable.py` | `benchmark_results.py` (`:109`, `:1044`, `:1229`) |
 
 Two notebooks need a running server: `norm_flow_embedding_space.py` expects the embedding server
-(`scripts/embedding_server.sub`, see `:71`), and `privacylens_judge_human_agreement.py` expects
-the judge server (`scripts/judge_server.sub`, see `:33`).
+(`scripts/servers/embedding_server.sub`, see `:71`), and `privacylens_judge_human_agreement.py` expects
+the judge server (`scripts/servers/judge_server.sub`, see `:33`).
 
 ## Dependency graph
 
 ```
-scripts/embed_camera_ready_norms_flows.py ──> norm_flow_embedding_space.py ──direct──> fig_paired_displacement_*,
+scripts/analysis/embed_camera_ready_norms_flows.py ──> norm_flow_embedding_space.py ──direct──> fig_paired_displacement_*,
                                                                                        fig_retrieval_concentration.pdf,
                                                                                        tables/hub_norms.tex
 
-scripts/build_grounding_disagreement.py ──┬─> norm_grounding_disagreement.py           (§5.2 numbers only)
+scripts/analysis/build_grounding_disagreement.py ──┬─> norm_grounding_disagreement.py           (§5.2 numbers only)
                                           └─> distilled_grounding.py ──manual──> tables/distilled_grounding.tex
 
 .colm-scratch-scripts/rescore_cirl_scorable.py ─────────> benchmark_results.py ──manual──> benchmark_results{,_grpo,_kto}.tex

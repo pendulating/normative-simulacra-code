@@ -105,7 +105,7 @@ have saved — *except* in the kill branch:
   `core` — if `cannot_determine_frac` is flat-high and `em_mean_by_force/no`
   is dead, abort the wave early and stop the grid (the honest-failure exit).
 
-Gates (`scripts/check_grpo_promotion_gates.py`) per cell on completion;
+Gates (`scripts/models/check_grpo_promotion_gates.py`) per cell on completion;
 benchmark evals launch on lanes as they free.
 
 ### Phase D — wave 2: branch-dependent fill (up to 4 lanes)
@@ -187,7 +187,7 @@ are noted there as follow-ups if they surface.
 
 ## Standing rules (inherited, not new)
 
-- Gates before eval spend (`scripts/check_grpo_promotion_gates.py`).
+- Gates before eval spend (`scripts/models/check_grpo_promotion_gates.py`).
 - The reporting table in ablation-protocol.md is the pre-registration;
   deviations get dated entries there.
 - T=1.0 rollouts / greedy eval; optimizer preset never varies per cell.
