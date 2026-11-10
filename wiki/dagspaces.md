@@ -27,7 +27,7 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 
 **Gotcha — prompt defaults**: always use the fiction-specific pipeline variants when processing Gutenberg text (`COLM_norms_fiction_prefetched_gemma4`, `COLM_flows_fiction_prefetched_gemma4`). The base `ci_extraction.yaml` defaults to **prescriptive** prompts (written for religious texts) and will produce misaligned output on fiction.
 
-**Building larger / different corpora**: the legacy `COLM_fetch_fiction` pipeline is hardcoded to a 10-book list and re-downloads from gutenberg.org on every run. For top-K-by-popularity, top-K-authors × N, or arbitrary ID lists with a durable on-disk cache, use `dagspaces.common.gutenberg` instead — see [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md). It produces a `chunks.parquet` with a superset of the legacy schema, so the `*_prefetched_gemma4` pipelines consume it via `FICTION_CHUNKS_PATH` unchanged.
+**Building larger / different corpora**: `COLM_fetch_fiction` takes a fixed book list from its data config (the 10 novels); since 2026-11-09 its `fetch_gutenberg` stage reads and fills the same `$GUTENBERG_CACHE_ROOT` cache as `dagspaces.common.gutenberg` (URL-sourced texts such as *1984* are cached as `url_<id>`) and raises when a book cannot be fetched. For top-K-by-popularity, top-K-authors × N, or arbitrary ID lists with a durable on-disk cache, use `dagspaces.common.gutenberg` instead — see [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md). It produces a `chunks.parquet` with a superset of the legacy schema, so the `*_prefetched_gemma4` pipelines consume it via `FICTION_CHUNKS_PATH` unchanged.
 
 ---
 

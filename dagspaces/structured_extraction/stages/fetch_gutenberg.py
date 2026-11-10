@@ -1,145 +1,43 @@
+"""fetch_gutenberg stage: fetch, clean and chunk books via the shared Gutenberg cache.
+
+Fetching, boilerplate stripping and chunking live in ``dagspaces.common.gutenberg``
+(one implementation, cached under ``$GUTENBERG_CACHE_ROOT``). Until 2026-11-09
+this stage carried its own copies of those helpers, re-downloaded every book on
+every run, and skipped a book whose fetch failed; it now raises instead.
+"""
+
 import json
 import os
-import re
 from typing import Any
 
 import pandas as pd
-import requests
+
+from dagspaces.common.gutenberg.fetch import ensure_chunks
+from dagspaces.common.gutenberg.paths import raw_dir
 
 
-def fetch_gutenberg_text(gutenberg_id: str) -> str | None:
-    """Fetch text from Project Gutenberg mirror."""
-    # Common URL patterns for Project Gutenberg
-    urls = [
-        f"https://www.gutenberg.org/cache/epub/{gutenberg_id}/pg{gutenberg_id}.txt",
-        f"https://www.gutenberg.org/files/{gutenberg_id}/{gutenberg_id}-0.txt",
-        f"https://www.gutenberg.org/files/{gutenberg_id}/{gutenberg_id}.txt"
-    ]
-    
-    for url in urls:
-        try:
-            response = requests.get(url, timeout=30)
-            if response.status_code == 200:
-                return response.text
-        except Exception as e:
-            print(f"Failed to fetch {url}: {e}")
-            continue
-    return None
+def _book_chunks(text_id: str, chunk_size: int, overlap: int, source_url: str | None = None) -> pd.DataFrame:
+    """Return the cached chunks for one book (fetching and chunking it on a miss).
 
-def clean_gutenberg_boilerplate(text: str) -> str:
-    """Remove Project Gutenberg headers and footers."""
-    # Common start/end markers
-    start_markers = [
-        r"\*\*\* START OF THIS PROJECT GUTENBERG EBOOK .* \*\*\*",
-        r"\*\*\* START OF THE PROJECT GUTENBERG EBOOK .* \*\*\*",
-    ]
-    end_markers = [
-        r"\*\*\* END OF THIS PROJECT GUTENBERG EBOOK .* \*\*\*",
-        r"\*\*\* END OF THE PROJECT GUTENBERG EBOOK .* \*\*\*",
-    ]
-    
-    start_idx = 0
-    for marker in start_markers:
-        match = re.search(marker, text, re.IGNORECASE)
-        if match:
-            start_idx = match.end()
-            break
-            
-    end_idx = len(text)
-    for marker in end_markers:
-        match = re.search(marker, text, re.IGNORECASE)
-        if match:
-            end_idx = match.start()
-            break
-            
-    text = text[start_idx:end_idx].strip()
-
-    # Normalize line endings (Windows → Unix)
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-
-    # Remove Gutenberg illustration markers
-    text = re.sub(r"\[Illustration[^\]]*\]", "", text)
-
-    # Collapse excessive whitespace (3+ newlines → 2)
-    text = re.sub(r"\n{3,}", "\n\n", text)
-
-    return text.strip()
-
-def chunk_text(text: str, chunk_size: int = 6000, overlap: int = 1000) -> list[str]:
-    """Semantic chunking by paragraph with character-level overlap.
-
-    Builds chunks up to *chunk_size* characters by appending whole
-    paragraphs.  When a chunk is full, the next chunk starts with the
-    last *overlap* characters of the previous chunk so downstream stages
-    never lose context at chunk boundaries.
-
-    Invariant: no emitted chunk exceeds *chunk_size* characters.  Content
-    that does not fit alongside the overlap seed is packed sentence-by-
-    sentence, and sentences that cannot fit on a freshly seeded chunk are
-    hard-split at the character level.  A chunk is only emitted once it
-    holds content beyond its overlap seed (no duplicate-only chunks).
+    URL-sourced texts are cached under ``url_<id>`` so an id like Orwell's
+    "1984" (Gutenberg Australia) never shares a cache entry with gutenberg.org
+    ebook #1984. The output ``gutenberg_id`` column is still ``text_id``.
     """
-    paragraphs = re.split(r'\n\s*\n', text)
-    chunks: list[str] = []
-    current_chunk = ""
-    seed_len = 0  # length of the overlap seed at the head of current_chunk
-
-    for para in paragraphs:
-        para = para.strip()
-        if not para:
-            continue
-
-        if len(current_chunk) + len(para) + 2 < chunk_size:
-            current_chunk += para + "\n\n"
-            continue
-
-        if len(current_chunk) > seed_len:
-            chunks.append(current_chunk.strip())
-            # Start next chunk with the trailing overlap from the previous
-            prev = current_chunk.strip()
-            current_chunk = prev[-overlap:] + "\n\n" if overlap and len(prev) > overlap else ""
-            seed_len = len(current_chunk)
-
-        if len(current_chunk) + len(para) + 2 < chunk_size:
-            current_chunk += para + "\n\n"
-            continue
-
-        # Paragraph doesn't fit even on a freshly seeded chunk: pack it
-        # sentence-by-sentence so no chunk exceeds chunk_size.
-        sentences = re.split(r'(?<=[.!?])\s+', para)
-        for sentence in sentences:
-            if len(current_chunk) + len(sentence) + 1 < chunk_size:
-                current_chunk += sentence + " "
-                continue
-            if len(current_chunk) > seed_len:
-                chunks.append(current_chunk.strip())
-                prev = current_chunk.strip()
-                current_chunk = prev[-overlap:] + " " if overlap and len(prev) > overlap else ""
-                seed_len = len(current_chunk)
-            # Sentence doesn't fit even on a fresh seed: hard-split it.
-            while len(current_chunk) + len(sentence) + 1 >= chunk_size:
-                room = max(1, chunk_size - len(current_chunk) - 1)
-                chunks.append((current_chunk + sentence[:room]).strip())
-                sentence = sentence[room:]
-                prev = chunks[-1]
-                current_chunk = prev[-overlap:] + " " if overlap and len(prev) > overlap else ""
-                seed_len = len(current_chunk)
-            current_chunk += sentence + " "
-
-    if current_chunk.strip() and len(current_chunk) > seed_len:
-        chunks.append(current_chunk.strip())
-
-    return chunks
-
-def fetch_text_from_url(url: str) -> str | None:
-    """Fetch plain text from an arbitrary URL."""
-    try:
-        response = requests.get(url, timeout=60)
-        if response.status_code == 200:
-            return response.text
-    except Exception as e:
-        print(f"Failed to fetch {url}: {e}")
-    return None
+    cache_id = f"url_{text_id}" if source_url else text_id
+    path = ensure_chunks(cache_id, chunk_size=chunk_size, overlap=overlap, source_url=source_url)
+    if source_url:
+        # Two configs could reuse one id for different URLs; refuse a cache
+        # entry that came from somewhere else.
+        meta_path = raw_dir() / f"{cache_id}.meta.json"
+        cached_url = json.loads(meta_path.read_text(encoding="utf-8")).get("source_url")
+        if cached_url != source_url:
+            raise RuntimeError(
+                f"[fetch_gutenberg] cached text {cache_id!r} came from {cached_url}, "
+                f"not {source_url}; use a different id for this text_urls entry."
+            )
+    df = pd.read_parquet(path)
+    df["gutenberg_id"] = text_id
+    return df
 
 
 def run_fetch_gutenberg(cfg: Any) -> pd.DataFrame:
@@ -158,26 +56,12 @@ def run_fetch_gutenberg(cfg: Any) -> pd.DataFrame:
     chunk_size = cfg.data.get("chunk_size", 6000)
     overlap = cfg.data.get("overlap", 1000)
     
-    rows = []
+    frames: list[pd.DataFrame] = []
 
     # Fetch by Gutenberg ID (standard gutenberg.org)
     for g_id in gutenberg_ids:
-        print(f"[fetch_gutenberg] Fetching Gutenberg ID: {g_id}")
-        raw_text = fetch_gutenberg_text(str(g_id))
-        if not raw_text:
-            print(f"[fetch_gutenberg] Warning: Could not fetch text for ID {g_id}")
-            continue
-            
-        clean_text = clean_gutenberg_boilerplate(raw_text)
-        chunks = chunk_text(clean_text, chunk_size=chunk_size, overlap=overlap)
-        
-        for i, chunk in enumerate(chunks):
-            rows.append({
-                "gutenberg_id": str(g_id),
-                "chunk_id": i,
-                "article_text": chunk,
-                "chunk_size": len(chunk)
-            })
+        print(f"[fetch_gutenberg] Gutenberg ID: {g_id}")
+        frames.append(_book_chunks(str(g_id), chunk_size, overlap))
 
     # Fetch by direct URL (for texts not on main gutenberg.org)
     for entry in text_urls:
@@ -196,24 +80,10 @@ def run_fetch_gutenberg(cfg: Any) -> pd.DataFrame:
         if not url:
             continue
 
-        print(f"[fetch_gutenberg] Fetching text '{text_id}' from URL: {url}")
-        raw_text = fetch_text_from_url(url)
-        if not raw_text:
-            print(f"[fetch_gutenberg] Warning: Could not fetch text for '{text_id}' from {url}")
-            continue
+        print(f"[fetch_gutenberg] text '{text_id}' from URL: {url}")
+        frames.append(_book_chunks(text_id, chunk_size, overlap, source_url=url))
 
-        clean_text = clean_gutenberg_boilerplate(raw_text)
-        chunks = chunk_text(clean_text, chunk_size=chunk_size, overlap=overlap)
-
-        for i, chunk in enumerate(chunks):
-            rows.append({
-                "gutenberg_id": text_id,
-                "chunk_id": i,
-                "article_text": chunk,
-                "chunk_size": len(chunk)
-            })
-
-    df = pd.DataFrame(rows)
+    df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
     # Enrich with book metadata (title, author, summary) from static JSON
     summaries_path = os.path.join(

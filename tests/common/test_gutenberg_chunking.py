@@ -3,17 +3,13 @@
 The pre-fix chunker seeded the next chunk with the trailing overlap and then
 appended the next paragraph without re-checking the size budget, producing
 chunks up to ``chunk_size + overlap`` characters (~7000 on the COLM 6000/1000
-settings). Both implementations — the legacy stage and the shared
-``dagspaces.common.gutenberg`` copy — carried the same bug and share these
-tests.
+settings). The structured_extraction fetch stage carried a second copy with
+the same bug until 2026-11-09; it now imports this one.
 """
 
 import pytest
 
 from dagspaces.common.gutenberg.chunking import chunk_text as common_chunk_text
-from dagspaces.structured_extraction.stages.fetch_gutenberg import (
-    chunk_text as legacy_chunk_text,
-)
 
 CHUNK_SIZE = 6000
 OVERLAP = 1000
@@ -21,8 +17,8 @@ OVERLAP = 1000
 
 @pytest.mark.parametrize(
     "chunk_text",
-    [common_chunk_text, legacy_chunk_text],
-    ids=["common_gutenberg", "structured_extraction_stage"],
+    [common_chunk_text],
+    ids=["common_gutenberg"],
 )
 class TestChunkSizeInvariant:
     def test_overlap_seed_plus_paragraph_respects_budget(self, chunk_text):
