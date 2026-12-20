@@ -47,72 +47,70 @@ _VLLM_LOGS_SILENCED = False
 
 
 def ensure_dotenv() -> None:
-    """Load project-root ``.env`` and ``server.env`` into ``os.environ``.
+    """Load the site settings (``server.env``) and the secrets (``.env``) into ``os.environ``.
 
-    Walks up from this file's directory to find the project root, then
-    loads both ``.env`` (pipeline inputs, checkpoint paths) and
-    ``server.env`` (SLURM partition, project paths, NCCL settings).
-    Existing env vars are NOT overwritten (``override=False``).
-    Idempotent — subsequent calls are no-ops.
+    Both files are in the project root (``dagspaces.common.paths.project_root``).
+    ``server.env`` holds the site settings: the SLURM partition, the venv, the
+    caches and the NCCL keys; ``TEXT_FORWARD_SERVER_ENV`` can name a different
+    file. ``.env`` holds the API keys and pipeline inputs. Each file is
+    optional and loads without the other (before 2026-12-20, server.env loaded
+    only when a .env existed). A variable the environment already sets is not
+    overwritten. Then the two roots are exported (``_export_roots``). A second
+    call does nothing. Same behavior as image-forward's ``ensure_dotenv``.
     """
     global _DOTENV_LOADED
     if _DOTENV_LOADED:
         return
+    _DOTENV_LOADED = True
+    from dagspaces.common.paths import project_root as _project_root
+
+    root = str(_project_root())
     try:
         from dotenv import load_dotenv as _load
-
-        search_dir = os.path.dirname(os.path.abspath(__file__))
-        # Walk up to repo root (max 5 levels: common/ -> dagspaces/ -> repo/)
-        for _ in range(5):
-            env_file = os.path.join(search_dir, ".env")
+    except ImportError:
+        _load = None
+    if _load is not None:
+        site_env = os.environ.get("TEXT_FORWARD_SERVER_ENV") or os.path.join(root, "server.env")
+        for env_file in (site_env, os.path.join(root, ".env")):
             if os.path.isfile(env_file):
                 _load(env_file, override=False)
-                # Also load server.env for SLURM/cluster settings
-                server_env = os.path.join(search_dir, "server.env")
-                if os.path.isfile(server_env):
-                    _load(server_env, override=False)
-                break
-            search_dir = os.path.dirname(search_dir)
-    except ImportError:
-        pass
-    _DOTENV_LOADED = True
+    _export_roots(root)
 
 
-# This file is <root>/dagspaces/common/stage_utils.py.
-_CHECKOUT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+def _export_roots(root: str) -> None:
+    """Export ``TEXT_FORWARD_PROJECT_ROOT`` and ``TEXT_FORWARD_HOME``.
+
+    The launchers source scripts from the framework checkout, and the stage
+    jobs get both roots. A value the environment already sets stays.
+    """
+    from dagspaces.common.paths import framework_home
+
+    if root and not os.environ.get("TEXT_FORWARD_PROJECT_ROOT"):
+        os.environ["TEXT_FORWARD_PROJECT_ROOT"] = root
+    if not os.environ.get("TEXT_FORWARD_HOME"):
+        os.environ["TEXT_FORWARD_HOME"] = str(framework_home())
 
 
 def project_root() -> str:
-    """The repo root: ``TRAWLER_PROJECT_ROOT``, else this checkout's location.
+    """The project root as a string (``dagspaces.common.paths.project_root``).
 
-    Same precedence as ``ensure_dotenv`` (process env, then ``.env``, then
-    ``server.env``), but reads only this one key and exports nothing, so it
-    is safe to call from a config resolver in the launch driver, before
-    ``ensure_dotenv`` has run. Backs the ``${project_root:}`` resolver that
-    every config uses in place of a literal path (the repo moved 2026-09-29).
+    Backs the ``${project_root:}`` resolver that every config uses in place of
+    a literal path. Safe to call before ``ensure_dotenv``: with no root in the
+    environment, the project is the folder above the current one that holds
+    ``server.env`` (this checkout when run inside it), else the checkout.
 
     Raises:
-        RuntimeError: if the configured root is not a directory. Launching
-            jobs against a missing tree is worse than a hard failure here.
+        RuntimeError: if the root is not a directory. Launching jobs against
+            a missing tree is worse than a hard failure here.
     """
-    root = os.environ.get("TRAWLER_PROJECT_ROOT")
-    if not root:
-        try:
-            from dotenv import dotenv_values
-        except ImportError:
-            dotenv_values = None
-        if dotenv_values is not None:
-            for name in (".env", "server.env"):
-                env_file = os.path.join(_CHECKOUT_ROOT, name)
-                if os.path.isfile(env_file):
-                    root = dotenv_values(env_file).get("TRAWLER_PROJECT_ROOT")
-                    if root:
-                        break
-    root = root or _CHECKOUT_ROOT
+    from dagspaces.common.paths import framework_home
+    from dagspaces.common.paths import project_root as _project_root
+
+    root = str(_project_root())
     if not os.path.isdir(root):
         raise RuntimeError(
-            f"TRAWLER_PROJECT_ROOT={root} is not a directory; set it in "
-            f"{os.path.join(_CHECKOUT_ROOT, '.env')}"
+            f"project root {root} (TEXT_FORWARD_PROJECT_ROOT / TRAWLER_PROJECT_ROOT) is "
+            f"not a directory; set it in {os.path.join(framework_home(), 'server.env')}"
         )
     return root
 

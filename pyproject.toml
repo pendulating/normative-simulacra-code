@@ -301,7 +301,8 @@ markers = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["dagspaces*"]
+# hydra_plugins: the text-forward search-path plugin (project config folders).
+include = ["dagspaces*", "hydra_plugins*"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
