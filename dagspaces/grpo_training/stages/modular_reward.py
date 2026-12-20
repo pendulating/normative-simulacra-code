@@ -1363,6 +1363,14 @@ def build_modular_dataset(
             }
         )
 
+    from ..extraction_compat import is_new_ci_schema, is_null, reasoning_row_failed
+
+    # A new-schema ci_reasoning row that failed (error set, null
+    # has_information_exchange) has no gold; it is skipped rather than entered
+    # as an unknown-gold chunk. Old-schema chunks never take this branch.
+    new_reasoning = is_new_ci_schema(chunks_df)
+    n_reasoning_failed = 0
+
     rows: list[dict[str, Any]] = []
     meta: dict[str, dict[str, Any]] = {}
     n_empty_pool = 0
@@ -1377,8 +1385,13 @@ def build_modular_dataset(
             continue
         source_id = str(rec.get("source_id", ""))
         chunk_id = str(rec.get("chunk_id", rec.get("chunk_index", "")))
+        if new_reasoning and reasoning_row_failed(rec):
+            n_reasoning_failed += 1
+            continue
         gold = rec.get("has_information_exchange")
-        if gold is None and rec.get("ci_flow_count") is not None:
+        if is_null(gold):
+            gold = None
+        if gold is None and not is_null(rec.get("ci_flow_count")):
             gold = int(rec["ci_flow_count"]) > 0
         gold = bool(gold) if gold is not None else None
         if gold is False:
@@ -1425,6 +1438,10 @@ def build_modular_dataset(
             # blind to the passage (2026-07-24 review F1). Carry it here.
             "chunk_text": str(chunk_text),
         }
+
+    if new_reasoning:
+        print(f"[modular_reward] new ci_reasoning schema: skipped {n_reasoning_failed} "
+              f"failed-reasoning chunks (no gold)")
 
     # --- T-VIGNETTE rows ----------------------------------------------------
     battery_cfg = grpo_cfg.get("battery", {}) or {}
@@ -1616,6 +1633,8 @@ def build_modular_dataset(
         "battery_compositions": battery_compositions,
         "prescreen_report": report,
     }
+    if new_reasoning:
+        metadata["n_src_failed_reasoning_chunks_skipped"] = n_reasoning_failed
     try:
         _os.makedirs(output_dir, exist_ok=True)
         with open(_os.path.join(output_dir, "training_metadata.json"), "w") as f:

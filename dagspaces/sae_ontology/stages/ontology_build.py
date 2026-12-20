@@ -73,6 +73,50 @@ def _assert_corpus_size(name: str, df: pd.DataFrame, *, debug: bool) -> None:
         )
 
 
+#: Per corpus: the new-schema marker column, the error columns, and the index
+#: column that is null on a carried row (no norms / no information exchange).
+_NEW_SCHEMA = {
+    "norms": ("norm_extraction_error",
+              ("norm_extraction_error", "norm_reasoning_error", "__postprocess_error__"),
+              "extracted_norm_index"),
+    "flows": ("ci_extraction_error",
+              ("ci_extraction_error", "ci_reasoning_error", "__postprocess_error__"),
+              "ci_flow_index"),
+}
+
+
+def _usable_rows(name: str, df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int] | None]:
+    """Drop the rows of a new-schema extraction that are not extracted norms/flows.
+
+    The lfpw-ported norm/flow extraction stages keep failed calls and flagged
+    rows (an error column set) and one carried row per chunk with nothing to
+    extract (null index column), all with null label columns. Counting them
+    would let a failed run pass the row floor and inflate the ``empty`` locate
+    count. Old-schema frames (no marker column) are returned unchanged with
+    ``None`` counts.
+    """
+    marker, error_cols, index_col = _NEW_SCHEMA[name]
+    if marker not in df.columns:
+        return df, None
+    error = pd.Series(False, index=df.index)
+    for col in error_cols:
+        if col in df.columns:
+            error |= df[col].notna()
+    carried = (df[index_col].isna() & ~error) if index_col in df.columns else error & False
+    counts = {
+        "rows_in": int(len(df)),
+        "error_rows_dropped": int(error.sum()),
+        "carried_rows_dropped": int(carried.sum()),
+    }
+    print(
+        f"[ontology_build] {name}: new extraction schema, dropped "
+        f"{counts['error_rows_dropped']} error/flagged rows and "
+        f"{counts['carried_rows_dropped']} carried rows of {len(df)}",
+        flush=True,
+    )
+    return df[~(error | carried)].reset_index(drop=True), counts
+
+
 def _primary_atom(value: object, vocab: set[str]) -> str:
     """The one L1 atom that represents a context string.
 
@@ -95,6 +139,9 @@ def run_ontology_build(
     """Build the ladder, locate the spans, and write the three outputs."""
     onto_cfg = cfg.ontology
     debug = bool(getattr(cfg.runtime, "debug", False))
+
+    norms, norms_dropped = _usable_rows("norms", norms)
+    flows, flows_dropped = _usable_rows("flows", flows)
 
     _assert_corpus_size("norms", norms, debug=debug)
     _assert_corpus_size("flows", flows, debug=debug)
@@ -200,6 +247,10 @@ def run_ontology_build(
         "locator": {name: s.as_dict() for name, s in stats.items()},
         "cluster_tail": bool(onto_cfg.cluster_tail),
     }
+    # Only new-schema inputs drop rows; old-schema stats stay byte-identical.
+    dropped = {k: v for k, v in (("norms", norms_dropped), ("flows", flows_dropped)) if v}
+    if dropped:
+        payload["rows_dropped_before_build"] = dropped
     with open(output_paths["stats"], "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2)
 

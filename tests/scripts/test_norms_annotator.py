@@ -773,3 +773,174 @@ def test_export_flows_schema_html_carries_flow_labels(flows_parquet_pair, tmp_pa
     manifest = json.loads(manifest_path.read_text())
     assert manifest["schema_key"] == "flows"
     assert manifest["gate_column"] == "has_information_exchange"
+
+
+# ── new (lfpw-ported) extraction schema ─────────────────────────────────
+# The new stages write one norm_reasoning row per chunk with
+# `has_prescriptive_content` (no `has_norms`), one norm_extraction row per
+# extracted norm (several share a `norm_index`, told apart by
+# `extracted_norm_index`), keep error/flagged/carried rows with null label
+# columns, rename ci_is_new_flow -> ci_novel_flow, and store ci_norms_invoked
+# as a parquet list. Old-schema behaviour is covered by every test above.
+
+def _new_norm_row(gb_id, ch_id, ni, ei, subject, *, error=None):
+    filled = ei is not None and error is None
+    return {
+        "gutenberg_id": gb_id, "chunk_id": ch_id,
+        "norm_index": ni, "extracted_norm_index": ei,
+        "norm_extraction_error": error,
+        "norm_snippet": None if ni is None else f"snippet {gb_id}:{ch_id}:{ni}",
+        "norm_reasoning_trace": None if ni is None else "trace",
+        "norm_preliminary_normative_force": None if ni is None else "obligatory",
+        "raz_norm_subject": subject if filled else None,
+        "raz_norm_act": "tell" if filled else None,
+        "raz_act_polarity": "performing" if filled else None,
+        "raz_condition_of_application": "always" if filled else None,
+        "raz_normative_force": "obligatory" if filled else None,
+        "raz_norm_articulation": f"{subject} must tell." if filled else None,
+        "raz_governs_info_flow": True if filled else None,
+        "raz_context": "family" if filled else None,
+        "raz_confidence_qual": "high" if filled else None,
+        "norm_quality_flags": [] if filled else None,
+        "article_text": f"Text of {gb_id}:{ch_id}", "chunk_size": 13,
+        "book_title": f"Book {gb_id}", "book_author": f"Author {gb_id}",
+        "book_summary": f"Summary of book {gb_id}",
+    }
+
+
+@pytest.fixture
+def new_norms_parquet_pair(tmp_path):
+    reasoning = pd.DataFrame([
+        {"gutenberg_id": "100", "chunk_id": c, "article_text": f"Text of 100:{c}",
+         "chunk_size": 13, "book_title": "Book 100", "book_author": "Author 100",
+         "has_prescriptive_content": gate, "norm_reasoning_error": err}
+        for c, gate, err in [(0, True, None), (1, False, None), (2, None, "JSONDecodeError"),
+                             (3, True, None)]
+    ])
+    extraction = pd.DataFrame([
+        # chunk 0: reasoning entry 0 yields two norms (written out of order),
+        # entry 1 yields one
+        _new_norm_row("100", 0, 1, 0, "Carol"),
+        _new_norm_row("100", 0, 0, 1, "Bob"),
+        _new_norm_row("100", 0, 0, 0, "Alice"),
+        # chunk 1: carried (no prescriptive content)
+        _new_norm_row("100", 1, None, None, None),
+        # chunk 3: one failed call (kept as one row) and one good norm
+        _new_norm_row("100", 3, 0, None, None, error="ValidationError: x"),
+        _new_norm_row("100", 3, 1, 0, "Dan"),
+    ])
+    for c in ("norm_index", "extracted_norm_index"):
+        extraction[c] = extraction[c].astype("Int64")
+    rpath, epath = tmp_path / "nr.parquet", tmp_path / "ne.parquet"
+    reasoning.to_parquet(rpath)
+    extraction.to_parquet(epath)
+    return rpath, epath
+
+
+def test_new_norms_schema_manifest(new_norms_parquet_pair, capsys):
+    rpath, epath = new_norms_parquet_pair
+    m = na._build_manifest(rpath, epath, n=4, seed=0, books=None, schema_key="norms")
+    assert m["gate_column"] == "has_prescriptive_content"
+    by_key = {c["key"]: c for c in m["chunks"]}
+    # Gate: True, False, failed (null -> gated-out), True.
+    assert [by_key[f"100:{i}"]["has_norms"] for i in range(4)] == [True, False, False, True]
+    assert m["stats"]["chunks_with_norms"] == 2
+    assert m["stats"]["reasoning_rows_with_null_gate"] == 1
+    # Items: chunk 0 has three norms with distinct ordinals in
+    # (norm_index, extracted_norm_index) order; carried and failed rows are not items.
+    c0 = by_key["100:0"]["model_norms"]
+    assert [(n["norm_index"], n["raz_norm_subject"]) for n in c0] == [
+        (0, "Alice"), (1, "Bob"), (2, "Carol")]
+    assert by_key["100:1"]["model_norms"] == []
+    assert [n["raz_norm_subject"] for n in by_key["100:3"]["model_norms"]] == ["Dan"]
+    assert m["stats"]["total_model_norms"] == 4
+    # Removed columns are absent rather than crashing; new ones are shown.
+    ro = [t[0] for t in m["readonly_fields"]]
+    assert "raz_act_polarity" in ro
+    assert "raz_act_polarity" in c0[0] and "raz_norm_source" not in c0[0]
+    assert "skipping 1 error/flagged rows and 1 carried rows" in capsys.readouterr().err
+
+
+def test_new_norms_schema_merge_picks_the_right_row(new_norms_parquet_pair, tmp_path):
+    rpath, epath = new_norms_parquet_pair
+    manifest = na._build_manifest(rpath, epath, n=4, seed=0, books=None, schema_key="norms")
+    mpath = tmp_path / "m.manifest.json"
+    mpath.write_text(json.dumps(manifest))
+    # Two norms share norm_index 0 in chunk 0; each must keep its own decision.
+    decisions = {"100:0": {"0": {"decision": "confirm"},
+                           "1": {"decision": "reject"},
+                           "2": {"decision": "modify",
+                                 "modified_fields": {"raz_norm_subject": "Carol (fixed)"}}}}
+    apath = tmp_path / "a.json"
+    _write_annotations(apath, manifest, decisions=decisions)
+    out = tmp_path / "gold.parquet"
+    assert na.cmd_merge(argparse.Namespace(
+        manifest=str(mpath), annotations=str(apath), output=str(out))) == 0
+    df = pd.read_parquet(out)
+    c0 = df[df["chunk_id"] == 0].set_index("raz_norm_subject")
+    assert c0.loc["Alice", "annot_decision"] == "confirm"
+    assert c0.loc["Alice", "gold_raz_norm_subject"] == "Alice"
+    assert c0.loc["Bob", "annot_decision"] == "reject"
+    assert c0.loc["Carol", "gold_raz_norm_subject"] == "Carol (fixed)"
+    # The reasoning-entry index survives beside the ordinal.
+    assert int(c0.loc["Carol", "source_norm_index"]) == 1
+    assert int(c0.loc["Bob", "extracted_norm_index"]) == 1
+    # No carried / failed rows reach the gold table.
+    assert df["raz_norm_subject"].notna().all()
+
+
+@pytest.fixture
+def new_flows_parquet_pair(tmp_path):
+    reasoning = _make_flows_reasoning_df().drop(columns=["ci_flow_count"])
+    reasoning["ci_reasoning_error"] = None
+    reasoning["has_information_exchange"] = reasoning["has_information_exchange"].astype(object)
+    reasoning.loc[4, ["has_information_exchange", "ci_reasoning_error"]] = [None, "JSONDecodeError"]
+    rows = []
+    for r in _make_flows_extraction_df().to_dict("records"):
+        r = dict(r)
+        r["ci_novel_flow"] = r.pop("ci_is_new_flow")
+        r["ci_norms_invoked"] = ["confidentiality", "discretion"]
+        r["ci_extraction_error"] = None
+        rows.append(r)
+    carried = {k: None for k in rows[0]}
+    carried.update({"gutenberg_id": "11", "chunk_id": 1, "ci_flow_index": None,
+                    "article_text": "Text of 11:1"})
+    rows.append(carried)
+    extraction = pd.DataFrame(rows)
+    extraction["ci_flow_index"] = extraction["ci_flow_index"].astype("Int64")
+    rpath, epath = tmp_path / "fr.parquet", tmp_path / "fe.parquet"
+    reasoning.to_parquet(rpath)
+    extraction.to_parquet(epath)
+    return rpath, epath
+
+
+def test_new_flows_schema_manifest_and_merge(new_flows_parquet_pair, tmp_path):
+    rpath, epath = new_flows_parquet_pair
+    m = na._build_manifest(rpath, epath, n=5, seed=0, books=None, schema_key="flows")
+    assert m["gate_column"] == "has_information_exchange"
+    # 3 gated-in; 11:1 gated-out; 135:1 failed (null gate) reads as gated-out.
+    assert m["stats"]["chunks_with_norms"] == 3
+    assert m["stats"]["chunks_without_norms"] == 2
+    assert m["stats"]["total_model_norms"] == 3  # the carried 11:1 row is not an item
+    item = next(c for c in m["chunks"] if c["key"] == "11:0")["model_norms"][0]
+    # The list column is shown as the old JSON-string form; novel_flow is surfaced.
+    assert json.loads(item["ci_norms_invoked"]) == ["confidentiality", "discretion"]
+    assert item["ci_novel_flow"] is True
+    assert "ci_novel_flow" in [t[0] for t in m["readonly_fields"]]
+
+    mpath = tmp_path / "m.manifest.json"
+    mpath.write_text(json.dumps(m))
+    apath = tmp_path / "a.json"
+    _write_annotations(apath, m, decisions={
+        "11:0": {"0": {"decision": "confirm"}},
+        "11:2": {"0": {"decision": "modify",
+                       "modified_fields": {"ci_norms_invoked": '["discretion"]'}}},
+    })
+    out = tmp_path / "gold.parquet"
+    assert na.cmd_merge(argparse.Namespace(
+        manifest=str(mpath), annotations=str(apath), output=str(out))) == 0
+    df = pd.read_parquet(out)
+    assert len(df) == 3
+    gold = df.set_index("ci_sender")["gold_ci_norms_invoked"]
+    assert json.loads(gold["Pip"]) == ["confidentiality", "discretion"]
+    assert json.loads(gold["Estella"]) == ["discretion"]

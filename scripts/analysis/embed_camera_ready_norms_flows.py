@@ -53,6 +53,7 @@ ROOT = Path(project_root())
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from dagspaces.grpo_training.extraction_compat import usable_ci_flows  # noqa: E402
 from dagspaces.grpo_training.stages.norm_universe import _build_norm_text  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -181,6 +182,11 @@ def load_frames(corpus: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     print(f"  [{corpus}] norms: {n_before} -> {len(norms)} after per-book exact dedup "
           f"({(n_before - len(norms)) / max(n_before, 1):.2%} dropped)")
 
+    # New-schema ci_extraction (lfpw-ported) also holds error, flagged and
+    # carried no-exchange rows with null CI fields; none is a flow. No-op on
+    # the old (COLM) schema. (Null norm rows already fail the articulation
+    # filter above.)
+    flows = usable_ci_flows(flows, label=corpus).reset_index(drop=True)
     _recs = flows.to_dict("records")
     for _v in FLOW_TEXT_VARIANTS:
         flows[f"embed_text_{_v}"] = [flow_to_text(r, _v) for r in _recs]
@@ -255,7 +261,8 @@ def main() -> int:
     # once, so a stale .npy can never be paired with a re-filtered frame.
     meta_cols_norm = [
         "gutenberg_id", "chunk_id", "book_title", "book_author", "raz_norm_articulation",
-        "raz_norm_subject", "raz_norm_act", "raz_normative_force", "raz_norm_source",
+        "raz_norm_subject", "raz_norm_act", "raz_act_polarity", "raz_normative_force",
+        "raz_norm_source",
         "raz_governs_info_flow", "raz_context", "raz_confidence_qual",
         "norm_quality_passed", "embed_text",
     ]

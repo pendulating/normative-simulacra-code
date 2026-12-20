@@ -107,5 +107,5 @@ negative_selection: all
 # 2026-11-09; set the toggles directly instead.
 flow_context: true            # ci_context
 flow_appropriateness: true    # ci_appropriateness
-flow_norms_meta: true         # bundles ci_norms_invoked + ci_norm_source + ci_is_new_flow
+flow_norms_meta: true         # bundles ci_norms_invoked + ci_norm_source + ci_novel_flow (old schema: ci_is_new_flow)
 flow_confidence: true         # ci_confidence_qual

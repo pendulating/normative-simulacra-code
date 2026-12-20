@@ -75,11 +75,38 @@ def dedup_universe_norms(df: pd.DataFrame, source_col: str) -> pd.DataFrame:
     return deduped
 
 
+def drop_unusable_norm_rows(df: pd.DataFrame) -> pd.DataFrame:
+    """Drop new-schema norm_extraction rows that are not extracted norms.
+
+    The lfpw-ported norm_extraction keeps failed calls, flagged rows
+    (``norm_extraction_error`` set) and carried no-prescriptive-content chunks
+    (null ``extracted_norm_index``) as rows with null raz_* columns. The
+    articulation filter drops them too; this makes the exclusion explicit and
+    counted. Old-schema frames (no ``norm_extraction_error``) are returned
+    unchanged.
+    """
+    if "norm_extraction_error" not in df.columns:
+        return df
+    bad = df["norm_extraction_error"].notna()
+    if "__postprocess_error__" in df.columns:
+        bad |= df["__postprocess_error__"].notna()
+    if "extracted_norm_index" in df.columns:
+        bad |= df["extracted_norm_index"].isna()
+    print(f"[norm_universe] new norm_extraction schema: dropped {int(bad.sum())} "
+          f"error/flagged/carried rows of {len(df)}")
+    return df[~bad].reset_index(drop=True)
+
+
 # Norm fields to include in the JSON universe
 _NORM_FIELDS = [
     "raz_prescriptive_element",
     "raz_norm_subject",
     "raz_norm_act",
+    # New extraction schema only (lfpw-ported norm_extraction). R-DIRECT reads
+    # act_polarity off the universe norms; old universes got it from
+    # scripts/data/apply_act_polarity.py. Absent columns are skipped below, so
+    # old-schema universes are unchanged.
+    "raz_act_polarity",
     "raz_condition_of_application",
     "raz_normative_force",
     "raz_norm_articulation",
@@ -127,6 +154,8 @@ def run_norm_universe_stage(
         pre = len(df)
         df = df[df[source_col].astype(str) == book_id_str].reset_index(drop=True)
         print(f"[norm_universe] Filtered to book_id={book_id_str}: {len(df)}/{pre} norms")
+
+    df = drop_unusable_norm_rows(df)
 
     # Filter to norms with valid articulations
     mask = df["raz_norm_articulation"].notna() & (df["raz_norm_articulation"] != "")

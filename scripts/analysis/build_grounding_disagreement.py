@@ -71,6 +71,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from dagspaces.common.stage_utils import ensure_dotenv  # noqa: E402
+from dagspaces.grpo_training.extraction_compat import (  # noqa: E402
+    as_str_list,
+    is_null,
+    usable_ci_flows,
+)
 from dagspaces.grpo_training.stages.clients import NormRetriever  # noqa: E402
 from dagspaces.grpo_training.stages.deontic import (  # noqa: E402
     canonical_force,
@@ -135,6 +140,25 @@ def teacher_queries(flows: pd.DataFrame) -> list[str]:
     return out
 
 
+def norms_invoked_strings(col: pd.Series | None) -> pd.Series | None:
+    """``ci_norms_invoked`` as JSON strings, whichever schema wrote it.
+
+    The old (COLM) extraction stored a JSON string, kept as is; the new
+    (lfpw-ported) one stores a parquet list, which ``astype("string")`` would
+    turn into a numpy repr that ``analyze_norms_invoked.parse_cited`` cannot
+    read. Lists are JSON-encoded the way the old stage encoded them.
+    """
+    if col is None:
+        return None
+    if not col.map(lambda v: isinstance(v, (list, tuple, np.ndarray))).any():
+        return col.astype("string")
+    return pd.Series(
+        [None if is_null(v) else (v if isinstance(v, str) else json.dumps(as_str_list(v)))
+         for v in col],
+        index=col.index, dtype="string",
+    )
+
+
 def cohen_kappa(a: pd.Series, b: pd.Series) -> tuple[float, float, float]:
     """(kappa, observed agreement, chance agreement) for two label series."""
     labels = sorted(set(a) | set(b))
@@ -192,6 +216,10 @@ def main() -> int:
               "The §17 audit describes the teacher's flows only.")
 
     flows = pd.read_parquet(flows_path)
+    # New-schema ci_extraction (lfpw-ported) also holds error, flagged and
+    # carried no-exchange rows with null CI fields; none is a flow. No-op on
+    # the old (COLM) schema, so the teacher audit is unaffected.
+    flows = usable_ci_flows(flows, label="build").reset_index(drop=True)
     universes = json.loads((universe / "norm_universes.json").read_text())
     print(f"[build] arm {args.arm}  flows {len(flows)}  "
           f"universe books {len(universes)}")
@@ -310,10 +338,7 @@ def main() -> int:
         "ci_flow_snippet": flows.get("ci_flow_snippet"),
         # For a policy arm this is the norm THAT POLICY cited unprompted — the
         # object §4.2 of the plan analyses against the book's actual universe.
-        "ci_norms_invoked": (
-            flows["ci_norms_invoked"].astype("string")
-            if "ci_norms_invoked" in flows.columns else None
-        ),
+        "ci_norms_invoked": norms_invoked_strings(flows.get("ci_norms_invoked")),
         "flow_query": queries,
     })
     out = pd.concat([out.reset_index(drop=True), ret.reset_index(drop=True)], axis=1)

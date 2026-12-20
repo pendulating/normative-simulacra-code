@@ -28,6 +28,14 @@ from typing import Any
 import pandas as pd
 from omegaconf import OmegaConf
 
+from ..extraction_compat import (
+    as_str_list,
+    ci_extraction_row_masks,
+    is_new_ci_schema,
+    novel_flow,
+    reasoning_row_failed,
+)
+
 # Story-level information transfer between characters. Used to curate SFT
 # negatives (see `negative_selection` below). The gold reasoning ALWAYS contains
 # the boilerplate "...regulates the exchange of information between agents" (the
@@ -232,17 +240,12 @@ def _reconstruct_flows(
         if toggles.flow_appropriateness:
             flow["appropriateness"] = row.get("ci_appropriateness")
         if toggles.flow_norms_meta:
-            norms = row.get("ci_norms_invoked", [])
-            if isinstance(norms, str):
-                try:
-                    norms = json.loads(norms)
-                except (json.JSONDecodeError, TypeError):
-                    norms = []
-            if not isinstance(norms, list):
-                norms = []
-            flow["norms_invoked"] = norms
+            # Old schema: a JSON string; new schema: a parquet list (numpy array).
+            flow["norms_invoked"] = as_str_list(row.get("ci_norms_invoked", []))
             flow["norm_source"] = row.get("ci_norm_source")
-            flow["is_new_flow"] = bool(row.get("ci_is_new_flow", False))
+            # The SFT target keeps the trained key is_new_flow; the new stages
+            # write ci_novel_flow (old: ci_is_new_flow).
+            flow["is_new_flow"] = novel_flow(row, group_df.columns)
         if toggles.flow_confidence:
             flow["confidence"] = row.get("ci_confidence_qual")
 
@@ -259,6 +262,13 @@ def run_sft_data_prep_stage(
 
     Groups the per-flow exploded extraction rows back to chunk level and
     builds combined reasoning-then-extraction completions.
+
+    Reads both structured_extraction schemas (see ``extraction_compat``):
+    the old COLM one (``ci_is_new_flow``, JSON-string ``ci_norms_invoked``),
+    on which the output is byte-identical to the pre-2026-12 stage, and the
+    lfpw-ported one (``ci_novel_flow``, list ``ci_norms_invoked``, failed /
+    carried / flagged rows). The SFT target keeps the trained ``is_new_flow``
+    key either way.
 
     Args:
         ci_reasoning_df: DataFrame from ci_reasoning stage with columns:
@@ -315,8 +325,36 @@ def run_sft_data_prep_stage(
     if text_col is None:
         raise ValueError("[sft_data_prep] No text column found in reasoning data")
 
+    # New-schema inputs (lfpw-ported stages) carry rows that are not usable
+    # extractions. None of them may become a pair: a failed ci_reasoning row
+    # (error set, null has_information_exchange) is neither a positive nor a
+    # negative; a ci_extraction row with an error (including a flagged
+    # every-flow-failed-the-snippet-check row) disqualifies its whole chunk as
+    # a positive; a carried no-exchange row (null ci_flow_index) is not a flow,
+    # so its chunk stays a negative candidate. Old-schema inputs skip nothing.
+    new_reasoning = is_new_ci_schema(ci_reasoning_df)
+    new_extraction = is_new_ci_schema(ci_extraction_df)
+    n_reasoning_failed = 0
+    error_chunk_keys: set = set()
+    n_error_rows = n_carried_rows = 0
+    if new_extraction:
+        masks = ci_extraction_row_masks(ci_extraction_df)
+        n_error_rows = int(masks["error"].sum())
+        n_carried_rows = int(masks["carried"].sum())
+        if n_error_rows:
+            error_chunk_keys = {
+                tuple(k) for k in ci_extraction_df.loc[masks["error"], group_cols]
+                .itertuples(index=False, name=None)
+            }
+        ci_extraction_df = ci_extraction_df[
+            ~(masks["error"] | masks["carried"])
+        ].reset_index(drop=True)
+
     reasoning_group_cols = [c for c in group_cols if c in ci_reasoning_df.columns]
     for _, row in ci_reasoning_df.iterrows():
+        if new_reasoning and reasoning_row_failed(row):
+            n_reasoning_failed += 1
+            continue
         key = tuple(row.get(c) for c in reasoning_group_cols)
         reasoning_lookup[key] = {
             "article_text": row.get(text_col),
@@ -327,9 +365,13 @@ def run_sft_data_prep_stage(
 
     # Group extraction rows back to chunk level
     pairs: list[dict[str, Any]] = []
+    n_error_chunks_skipped = 0
     for group_key, group_df in ci_extraction_df.groupby(group_cols):
         if not isinstance(group_key, tuple):
             group_key = (group_key,)
+        if error_chunk_keys and group_key in error_chunk_keys:
+            n_error_chunks_skipped += 1
+            continue
 
         # Look up reasoning for this chunk
         reasoning_key = group_key[:len(reasoning_group_cols)]
@@ -371,6 +413,17 @@ def run_sft_data_prep_stage(
         })
 
     n_positive = len(pairs)
+
+    if new_reasoning or new_extraction:
+        n_error_chunks = len(error_chunk_keys)
+        print(
+            f"[sft_data_prep] new extraction schema: skipped {n_reasoning_failed} "
+            f"failed ci_reasoning rows (no positive, no negative); "
+            f"{n_error_rows} ci_extraction error/flagged rows in {n_error_chunks} "
+            f"chunks (no positive; {n_error_chunks_skipped} of those chunks also had "
+            f"usable flows); {n_carried_rows} carried no-exchange rows (not flows; "
+            f"their chunks stay negative candidates)"
+        )
 
     # Include chunks with has_information_exchange=False as negative examples.
     # These teach the model to produce empty flows when no exchange is present,

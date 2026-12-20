@@ -772,6 +772,12 @@ def make_direct_chunk_gold(
             )
         extraction_df = _pd.read_parquet(path)
 
+    # New-schema ci_extraction (lfpw-ported stages) also holds error, flagged
+    # and carried no-exchange rows with null CI fields; none is a teacher
+    # flow. No-op on the old (COLM) schema.
+    from ..extraction_compat import usable_ci_flows
+    extraction_df = usable_ci_flows(extraction_df, label="direct_chunk_gold")
+
     df = extraction_df.copy()
     sid_col = "gutenberg_id" if "gutenberg_id" in df.columns else "source_id"
     df["_key"] = list(
