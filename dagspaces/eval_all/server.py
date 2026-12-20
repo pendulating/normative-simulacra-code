@@ -233,8 +233,17 @@ def launch_vllm_server(
     reasoning_parser = None
     if server_cfg.get("reasoning_parser", "auto") != "none":
         explicit = server_cfg.get("reasoning_parser")
+        model_parser = (
+            model_cfg["reasoning_parser"]
+            if "reasoning_parser" in model_cfg
+            else "auto"
+        )
         if explicit and explicit != "auto":
             reasoning_parser = str(explicit)
+        elif model_parser != "auto":
+            # model.reasoning_parser names it (null = the model has none);
+            # the client-side split in vllm_inference reads the same key.
+            reasoning_parser = None if model_parser is None else str(model_parser)
         else:
             from dagspaces.common.vllm_inference import _detect_reasoning_parser
             reasoning_parser = _detect_reasoning_parser(model_path)

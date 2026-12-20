@@ -7,8 +7,9 @@ harmony protocol and ``<think>`` block handling.
 
 Public API
 ----------
-split_reasoning(text, model_source, thinking_enabled, tokenizer)
-    Primary entry point — vLLM parser with regex fallback.
+split_reasoning(text, model_source, thinking_enabled, tokenizer, *, parser_name, on_failure)
+    Primary entry point — vLLM parser with regex fallback, or with
+    ``on_failure="raise"`` a :class:`ReasoningParseError` instead.
 fallback_strip_reasoning(text)
     Regex-only stripping (no parser, no tokenizer needed).
 strip_think_blocks(text)
@@ -287,11 +288,30 @@ def model_needs_reasoning_budget(model_cfg: Any) -> bool:
     return False
 
 
+class ReasoningParseError(RuntimeError):
+    """The output could not be split into reasoning and content.
+
+    Raised by :func:`_split_reasoning` only under ``on_failure="raise"``.
+    ``run_vllm_inference`` catches it per row and marks the row with
+    ``__reasoning_error__`` (and the raw text in ``generated_raw_text``), so a
+    run continues and the failure stays visible in the output.
+    """
+
+
+# Sentinel: "no explicit parser given; detect it from the model path".
+AUTO_PARSER = object()
+
+REASONING_FAILURE_POLICIES = ("regex", "raise")
+
+
 def _split_reasoning(
     text: str,
     model_source: str,
     thinking_enabled: bool,
     tokenizer,
+    *,
+    parser_name: Any = AUTO_PARSER,
+    on_failure: str = "regex",
 ) -> tuple[str, str]:
     """Split model output into ``(reasoning, content)``.
 
@@ -300,9 +320,15 @@ def _split_reasoning(
     ``<think>...</think>``, Gemma-4 ``thought\\n...\\n``, etc.) and are
     maintained upstream alongside each model's chat template.
 
-    Fallback path: regex (``_fallback_strip_reasoning``) when no parser
-    matches the model family, the parser fails, or the parser returns
-    content that still contains raw reasoning tags.
+    Failure handling depends on ``on_failure``:
+
+    * ``"regex"`` (default, the historical behavior): fall back to regex
+      (``_fallback_strip_reasoning``) when no parser applies, the parser
+      fails, or it returns content that still contains raw reasoning tags.
+    * ``"raise"`` (lfpw d-0002, "fail loudly"): raise
+      :class:`ReasoningParseError` in the last two cases instead. A model with
+      no parser returns its text as content, and still raises if that text
+      carries ``<think>`` tags.
 
     Args:
         text: raw decoded model output.
@@ -312,10 +338,18 @@ def _split_reasoning(
             output correctly (unterminated ``<think>`` is reasoning when
             enabled, content when disabled).
         tokenizer: the tokenizer used for generation (parsers need it).
+        parser_name: an explicit vLLM parser name (``model.reasoning_parser``,
+            lfpw d-0003), or ``None`` for a model that emits no reasoning
+            block. Default: detect it from ``model_source``.
+        on_failure: ``"regex"`` or ``"raise"``.
 
     Returns:
         ``(reasoning, content)`` — either may be the empty string.
     """
+    if on_failure not in REASONING_FAILURE_POLICIES:
+        raise ValueError(
+            f"on_failure must be one of {REASONING_FAILURE_POLICIES}, got {on_failure!r}"
+        )
     if not text:
         return "", ""
 
@@ -329,7 +363,11 @@ def _split_reasoning(
         # Treat it as content — there is no reasoning channel to separate.
         return "", text.strip()
 
-    parser_name = _detect_reasoning_parser(model_source)
+    if parser_name is AUTO_PARSER:
+        parser_name = _detect_reasoning_parser(model_source)
+    elif parser_name is not None:
+        parser_name = str(parser_name)
+
     if parser_name is not None:
         try:
             from vllm.reasoning import ReasoningParserManager
@@ -343,10 +381,21 @@ def _split_reasoning(
             reasoning = (reasoning or "").strip()
             content = (content or "").strip()
             # Safety: if parser handed back content that still contains raw
-            # reasoning tags, something went wrong — fall through to regex.
+            # reasoning tags, something went wrong.
             if "<think>" not in content and "</think>" not in content:
                 return reasoning, content
+            if on_failure == "raise":
+                raise ReasoningParseError(
+                    f"content still contains think tags after parser {parser_name!r}; "
+                    f"content starts: {content[:200]!r}"
+                )
+        except ReasoningParseError:
+            raise
         except Exception as e:
+            if on_failure == "raise":
+                raise ReasoningParseError(
+                    f"reasoning parser {parser_name!r} failed: {type(e).__name__}: {e}"
+                ) from e
             # Fall through to the regex path — but say so ONCE per parser.
             # This function runs per completion, so a per-call warning would
             # drown the log. Silence, though, means a broken vLLM parser
@@ -361,6 +410,14 @@ def _split_reasoning(
                     f"fallback for EVERY completion. The two paths do not "
                     f"agree on all outputs. {type(e).__name__}: {e}"
                 )
+    elif on_failure == "raise":
+        content = text.strip()
+        if "<think>" in content or "</think>" in content:
+            raise ReasoningParseError(
+                f"model has no reasoning parser but its output contains think tags; "
+                f"content starts: {content[:200]!r}"
+            )
+        return "", content
 
     # Fallback path.
     content = _fallback_strip_reasoning(text)

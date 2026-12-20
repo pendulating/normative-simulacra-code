@@ -30,8 +30,14 @@ def _remap_lora_keys_for_vlm(lora_path: str, model_source: str, stage_name: str)
     Qwen3_5ForConditionalGeneration) expect ``model.language_model.layers.X...``.
 
     If the base model uses a ``language_model`` prefix and the adapter does not,
-    creates a remapped copy of the adapter in a ``_vlm_remapped/`` subdirectory.
-    Returns the (possibly new) lora_path.
+    writes a remapped copy of the adapter to a new temporary directory and
+    returns that path; otherwise returns ``lora_path`` unchanged.
+
+    Each call remaps afresh into its own directory. The adapter directory is
+    never written, and an earlier remap is never reused: the old
+    ``<lora_path>/_vlm_remapped/`` cache served a stale remap after an adapter
+    was retrained in place, and concurrent callers (GRPO ranks) wrote the same
+    files. Fix ported from lfpw (2026-10-08).
     """
     import glob
 
@@ -63,16 +69,14 @@ def _remap_lora_keys_for_vlm(lora_path: str, model_source: str, stage_name: str)
         return lora_path
 
     # Create remapped adapter
-    remapped_dir = os.path.join(lora_path, "_vlm_remapped")
+    import tempfile
+
+    remapped_dir = tempfile.mkdtemp(prefix="trawler-vlm-remapped-lora-")
     remapped_sf = os.path.join(remapped_dir, "adapter_model.safetensors")
-    if os.path.exists(remapped_sf):
-        print(f"[{stage_name}] Using cached VLM-remapped LoRA: {remapped_dir}")
-        return remapped_dir
 
     print(
         f"[{stage_name}] Remapping LoRA keys: model.layers → model.language_model.layers"
     )
-    os.makedirs(remapped_dir, exist_ok=True)
 
     # Remap and save weights
 
@@ -121,6 +125,104 @@ from dagspaces.common.reasoning import (  # noqa: E402, F401
     model_needs_reasoning_budget,
     strips_think_blocks,
 )
+from dagspaces.common.reasoning import (  # noqa: E402
+    AUTO_PARSER,
+    REASONING_FAILURE_POLICIES,
+    ReasoningParseError,
+)
+
+# ---------------------------------------------------------------------------
+# Row-failure policies
+#
+# The same edge cases used to have one hard-coded answer here, a different one
+# in image-forward and a third in lfpw. They are config settings now. The
+# defaults keep the historical behavior, so a benchmark run does not change;
+# structured_extraction sets the strict values in its config.yaml.
+#
+#   runtime.on_context_overflow   clamp | fail_row
+#       Prompt + max_tokens exceeds max_model_len. ``clamp`` lowers max_tokens
+#       to fit (the answer is shorter). ``fail_row`` marks the row with
+#       __preprocess_error__ and skips it (lfpw d-0030). A prompt that leaves
+#       no usable room fails the row under both.
+#   runtime.on_template_error     plain | fail_row
+#       The chat template raises. ``plain`` sends "role: content" text instead;
+#       ``fail_row`` marks and skips the row (lfpw d-0029).
+#   runtime.reasoning_fallback    regex | raise
+#       The reasoning parser fails or leaves think tags. ``regex`` strips with
+#       the regex fallback; ``raise`` marks the row with __reasoning_error__
+#       and keeps the raw output in generated_raw_text (lfpw d-0002, d-0020).
+#   model.reasoning_parser        <vLLM parser name> | null | auto (default)
+#       Names the parser instead of detecting it from the model path
+#       (lfpw d-0003). ``null`` means the model emits no reasoning block.
+# ---------------------------------------------------------------------------
+
+CONTEXT_OVERFLOW_POLICIES = ("clamp", "fail_row")
+TEMPLATE_ERROR_POLICIES = ("plain", "fail_row")
+
+
+def _select_policy(cfg, key: str, allowed: tuple[str, ...], default: str) -> str:
+    value = OmegaConf.select(cfg, key, default=None) if OmegaConf.is_config(cfg) else None
+    if value is None:
+        return default
+    value = str(value)
+    if value not in allowed:
+        raise ValueError(f"{key} must be one of {allowed}, got {value!r}")
+    return value
+
+
+def _row_policies(cfg) -> dict[str, Any]:
+    """Resolve the row-failure policies and the reasoning parser from ``cfg``."""
+    parser: Any = AUTO_PARSER
+    model_cfg = OmegaConf.select(cfg, "model", default=None) if OmegaConf.is_config(cfg) else None
+    if model_cfg is not None and "reasoning_parser" in model_cfg:
+        value = model_cfg["reasoning_parser"]
+        if value is None:
+            parser = None
+        elif str(value) != "auto":
+            parser = str(value)
+    return {
+        "on_context_overflow": _select_policy(
+            cfg, "runtime.on_context_overflow", CONTEXT_OVERFLOW_POLICIES, "clamp"
+        ),
+        "on_template_error": _select_policy(
+            cfg, "runtime.on_template_error", TEMPLATE_ERROR_POLICIES, "plain"
+        ),
+        "reasoning_fallback": _select_policy(
+            cfg, "runtime.reasoning_fallback", REASONING_FAILURE_POLICIES, "regex"
+        ),
+        "reasoning_parser": parser,
+    }
+
+
+def _resolved_parser_name(policies: dict[str, Any], model_source: str) -> str | None:
+    parser = policies["reasoning_parser"]
+    return _detect_reasoning_parser(model_source) if parser is AUTO_PARSER else parser
+
+
+def _split_row(
+    row: dict[str, Any],
+    raw_text: str,
+    model_source: str,
+    thinking_enabled: bool,
+    tokenizer,
+    policies: dict[str, Any],
+    stage_name: str,
+) -> tuple[str, str]:
+    """Split one completion; under ``reasoning_fallback=raise`` mark a failure on the row."""
+    try:
+        return _split_reasoning(
+            raw_text,
+            model_source,
+            thinking_enabled,
+            tokenizer,
+            parser_name=policies["reasoning_parser"],
+            on_failure=policies["reasoning_fallback"],
+        )
+    except ReasoningParseError as e:
+        print(f"[{stage_name}] ROW FAILED (reasoning split): {e}", flush=True)
+        row["__reasoning_error__"] = str(e)
+        row["generated_raw_text"] = raw_text
+        return "", ""
 
 # ---------------------------------------------------------------------------
 # GPU / environment helpers
@@ -527,6 +629,48 @@ def _sp_to_openai_kwargs(
     return kwargs, extra_body
 
 
+def _load_split_tokenizer(model_source: str, stage_name: str, parser_name: Any = AUTO_PARSER):
+    """Load the tokenizer that the client-side reasoning split needs, once.
+
+    In server mode the client splits reasoning itself when the server returns
+    no ``reasoning_content``. vLLM's reasoning parsers read the tokenizer's
+    vocabulary, and ``tokenizer=None`` makes every parser fail, which sent
+    every such row to the regex fallback (the two paths do not agree on all
+    outputs). The in-process path passes the engine's tokenizer; here we load
+    the model's own.
+
+    The tokenizer goes through vLLM's ``get_cached_tokenizer``: a parser is
+    built per completion and calls ``get_vocab()``, which on a plain HF
+    tokenizer copies the whole vocabulary each time (lfpw measured about 6.5
+    requests/s from that alone). Fix ported from lfpw b1a31f7 and 57391aa.
+
+    Returns ``None`` when no parser applies (no reasoning family, or harmony,
+    which is split without a parser) or when the tokenizer cannot be loaded;
+    in the second case the split falls back to regex, as before, and says so.
+    """
+    if not model_source:
+        return None
+    if parser_name is AUTO_PARSER:
+        parser_name = _detect_reasoning_parser(model_source)
+    if _is_harmony_model(model_source) or parser_name is None:
+        return None
+    try:
+        from transformers import AutoTokenizer
+        from vllm.tokenizers.hf import get_cached_tokenizer
+
+        return get_cached_tokenizer(
+            AutoTokenizer.from_pretrained(model_source, trust_remote_code=True)
+        )
+    except Exception as exc:  # noqa: BLE001 - falls back loudly below
+        print(
+            f"[{stage_name}] WARNING: could not load the tokenizer of "
+            f"{model_source!r} for the client-side reasoning split, so rows "
+            f"without server-side reasoning_content use the regex fallback. "
+            f"{type(exc).__name__}: {exc}"
+        )
+        return None
+
+
 def _run_server_inference(
     df: pd.DataFrame,
     cfg,
@@ -599,6 +743,10 @@ def _run_server_inference(
     except Exception as exc:
         print(f"[vllm_inference] WARNING: could not read chat_template_kwargs: {exc}")
     _model_source = str(getattr(cfg.model, "model_source", "") or "")
+    _policies = _row_policies(cfg)
+    _split_tokenizer = _load_split_tokenizer(
+        _model_source, stage_name, _policies["reasoning_parser"]
+    )
 
     # Preprocess all rows
     print(f"[{stage_name}] Preprocessing {len(df)} rows...")
@@ -649,12 +797,17 @@ def _run_server_inference(
         # vLLM reasoning parsers populate reasoning_content when configured
         reasoning = (getattr(msg, "reasoning_content", None) or "") if msg else ""
         if not reasoning:
-            # Server didn't parse reasoning — do it client-side.
-            reasoning, content = _split_reasoning(
+            # Server didn't parse reasoning — do it client-side. Under
+            # reasoning_fallback=raise a failure marks this row only; it must
+            # not escape the worker thread and abort the stage.
+            reasoning, content = _split_row(
+                row,
                 content,
                 _model_source,
                 _thinking_enabled,
-                tokenizer=None,
+                _split_tokenizer,
+                _policies,
+                stage_name,
             )
         finish_reason = getattr(choice, "finish_reason", None) if choice else None
 
@@ -1368,6 +1521,7 @@ def _run_transformers_text_inference(
 
     _thinking_enabled = resolve_thinking_mode(cfg.model, default=True)
     _strip_thinking = not _thinking_enabled
+    _policies = _row_policies(cfg)
 
     # Preprocess rows
     print(f"[{stage_name}] Preprocessing {len(df)} rows...")
@@ -1434,11 +1588,14 @@ def _run_transformers_text_inference(
         for j in range(len(batch_prompts)):
             gen_ids = output_ids[j, prompt_len:]
             raw_text = tokenizer.decode(gen_ids, skip_special_tokens=True).strip()
-            reasoning, content = _split_reasoning(
+            reasoning, content = _split_row(
+                preprocessed_rows[valid_indices[start + j]],
                 raw_text,
                 model_source,
                 _thinking_enabled,
                 tokenizer,
+                _policies,
+                stage_name,
             )
             generated_texts.append(content)
             generated_reasonings.append(reasoning)
@@ -1582,10 +1739,15 @@ def run_vllm_inference(
     _thinking_enabled = resolve_thinking_mode(cfg.model, default=True)
     _strip_thinking = not _thinking_enabled  # retained for legacy log lines
     _model_source = str(engine_kwargs.get("model", "") or "")
-    _parser_name = _detect_reasoning_parser(_model_source)
+    _policies = _row_policies(cfg)
+    _parser_name = _resolved_parser_name(_policies, _model_source)
     print(
-        f"[{stage_name}] Reasoning extraction: parser={_parser_name or 'regex-fallback'}, "
-        f"thinking_enabled={_thinking_enabled}"
+        f"[{stage_name}] Reasoning extraction: parser={_parser_name or 'regex-fallback'}"
+        f"{' (model.reasoning_parser)' if _policies['reasoning_parser'] is not AUTO_PARSER else ''}, "
+        f"thinking_enabled={_thinking_enabled}, row policies: "
+        f"context_overflow={_policies['on_context_overflow']}, "
+        f"template_error={_policies['on_template_error']}, "
+        f"reasoning_fallback={_policies['reasoning_fallback']}"
     )
 
     # Check for data parallelism
@@ -1680,6 +1842,8 @@ def run_vllm_inference(
         valid_indices: list[int] = []
         _oversized_count = 0
         _clamped_count = 0
+        _overflow_failed_count = 0
+        _template_failed_count = 0
         # Need at least this many generation tokens for a usable answer; if the
         # prompt leaves less room than this, the row is genuinely unservable.
         _MIN_GEN_TOKENS = 16
@@ -1698,7 +1862,19 @@ def run_vllm_inference(
                         add_generation_prompt=True,
                         **chat_template_kwargs,
                     )
-                except Exception:
+                except Exception as e:
+                    if _policies["on_template_error"] == "fail_row":
+                        # lfpw d-0029: no plain-text fallback; mark and skip.
+                        row["__preprocess_error__"] = (
+                            f"chat template failed: {type(e).__name__}: {e}"
+                        )
+                        print(
+                            f"[{stage_name}] ROW FAILED (chat template) row {i}: {e}",
+                            flush=True,
+                        )
+                        failed_set.add(i)
+                        _template_failed_count += 1
+                        continue
                     # Fallback: simple concatenation
                     parts = []
                     for msg in messages:
@@ -1726,6 +1902,15 @@ def run_vllm_inference(
                     failed_set.add(i)
                     _oversized_count += 1
                     continue
+                if max_new > room and _policies["on_context_overflow"] == "fail_row":
+                    # lfpw d-0030: never lower max_tokens; mark and skip the row.
+                    row["__preprocess_error__"] = (
+                        f"Prompt plus max_tokens exceeds context: {prompt_tokens} + "
+                        f"{max_new} > {_max_model_len}"
+                    )
+                    failed_set.add(i)
+                    _overflow_failed_count += 1
+                    continue
                 if max_new > room:
                     # Generation budget overflows the window but the prompt fits
                     # with room to spare — clamp max_tokens rather than dropping
@@ -1746,6 +1931,17 @@ def run_vllm_inference(
             print(
                 f"[{stage_name}] WARNING: {_oversized_count} prompts exceed model "
                 f"context length ({_max_model_len}) and will be skipped"
+            )
+        if _overflow_failed_count:
+            print(
+                f"[{stage_name}] WARNING: {_overflow_failed_count} rows FAILED: prompt "
+                f"plus max_tokens exceeds the {_max_model_len}-token context window "
+                f"(runtime.on_context_overflow=fail_row)"
+            )
+        if _template_failed_count:
+            print(
+                f"[{stage_name}] WARNING: {_template_failed_count} rows FAILED: chat "
+                f"template raised (runtime.on_template_error=fail_row)"
             )
         if _clamped_count:
             print(
@@ -1836,11 +2032,14 @@ def run_vllm_inference(
 
                 out = next(output_iter)
                 raw_text = out.get("generated_text", "")
-                reasoning, content = _split_reasoning(
+                reasoning, content = _split_row(
+                    row,
                     raw_text,
                     _model_source,
                     _thinking_enabled,
                     tokenizer,
+                    _policies,
+                    stage_name,
                 )
                 row["generated_text"] = content
                 row["generated_reasoning"] = reasoning
@@ -1850,6 +2049,10 @@ def run_vllm_inference(
                     "total_tokens": out.get("prompt_tokens", 0)
                     + out.get("completion_tokens", 0),
                 }
+                # The single-process path always set finish_reason; this path
+                # did not, so a stage could not tell a length cut from a stop.
+                if out.get("finish_reason") is not None:
+                    row["finish_reason"] = out["finish_reason"]
                 try:
                     result = postprocess(row)
                 except Exception as e:
@@ -2036,11 +2239,14 @@ def run_vllm_inference(
                 prompt_idx = next(prompt_idx_iter)
                 record = completed_outputs[prompt_idx]
                 raw_text = record.get("generated_text", "")
-                reasoning, content = _split_reasoning(
+                reasoning, content = _split_row(
+                    row,
                     raw_text,
                     _model_source,
                     _thinking_enabled,
                     tokenizer,
+                    _policies,
+                    stage_name,
                 )
                 row["generated_text"] = content
                 row["generated_reasoning"] = reasoning
