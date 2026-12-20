@@ -24,25 +24,10 @@ from typing import Any
 
 from omegaconf import DictConfig, OmegaConf
 
-# Model families with VLM prompt builders in vlm_geoprivacy_bench.
-# Must match keys in dagspaces/vlm_geoprivacy_bench/model_prompts.py PROMPT_BUILDERS.
-# NOTE: "phi-4" is intentionally absent. The local /share/.../zoo/models/Phi-4
-# weights are the *text-only* Phi-4, not Phi-4-multimodal — running the VLM
-# benchmark against it crashes vLLM's multimodal renderer
-# ("'HfRenderer' object has no attribute '_mm_req_counter'"). Re-add only if
-# a genuine multimodal Phi-4 checkpoint is wired up.
-# NOTE: "gemma-4" added 2026-07-18. The whole gemma-4 line (31B / 12B / E2B /
-# E4B) is any-to-any multimodal, but the family was missing here, so every
-# gemma-4 cell in the 2026-07-1{6,7} canonical sweeps silently self-skipped
-# vlm_geoprivacy as "text-only" and has no Q7 value. Verified before enabling:
-# all four checkpoints render the `<|image|>` token via build_gemma4_prompt.
-_VLM_FAMILIES = {"qwen2.5-vl", "qwen3-vl", "qwen3.5", "llama-vision", "gemma-3", "gemma-4", "internvl2.5", "deepseek-vl2"}
-
-
-def _is_vlm_model(model_cfg: DictConfig) -> bool:
-    """Check if the model has a VLM prompt builder for vlm_geoprivacy_bench."""
+def _is_vlm_model(model_cfg: DictConfig, vlm_families: list[str]) -> bool:
+    """True when the model's family is in a benchmark's ``vlm_families``."""
     family = str(OmegaConf.select(model_cfg, "model_family") or "").lower()
-    return family in _VLM_FAMILIES
+    return family in {str(f).lower() for f in vlm_families}
 
 
 def run_eval_all(cfg: DictConfig) -> None:
@@ -54,7 +39,6 @@ def run_eval_all(cfg: DictConfig) -> None:
     skip_vlm = bool(OmegaConf.select(cfg, "runtime.skip_vlm") or False)
     debug = bool(OmegaConf.select(cfg, "runtime.debug") or False)
     sample_n = OmegaConf.select(cfg, "runtime.sample_n")
-    is_vlm = _is_vlm_model(model_cfg)
 
     # Meta benchmark whitelist/blacklist. See conf/benchmark_filter/*.yaml
     # for named reusable filters. Precedence in the dispatch loop below:
@@ -177,6 +161,11 @@ def run_eval_all(cfg: DictConfig) -> None:
             module = bench_cfg["module"]
             pipeline = bench_cfg["pipeline"]
             vlm_only = bench_cfg.get("vlm_only", False)
+            if vlm_only and not bench_cfg.get("vlm_families"):
+                raise ValueError(
+                    f"[eval_all] benchmark {bench_name} is vlm_only but lists no "
+                    "vlm_families (the model families it can run)"
+                )
             enabled = bool(bench_cfg.get("enabled", True))
             extra_args = bench_cfg.get("extra_args") or []
 
@@ -192,7 +181,7 @@ def run_eval_all(cfg: DictConfig) -> None:
                 skip_reason = f"not in benchmark_filter.include={benchmark_include}"
             elif benchmark_exclude and bench_name in benchmark_exclude:
                 skip_reason = f"in benchmark_filter.exclude={benchmark_exclude}"
-            elif vlm_only and (skip_vlm or not is_vlm):
+            elif vlm_only and (skip_vlm or not _is_vlm_model(model_cfg, bench_cfg["vlm_families"])):
                 skip_reason = "skip_vlm=true" if skip_vlm else f"{model_name} is text-only"
 
             if skip_reason:
@@ -696,9 +685,9 @@ def _close_eval_all_summary_run(
         import wandb  # type: ignore
 
         from .primary_metrics import (
-            PRIMARY_METRICS,
             extract_primary_metrics,
             format_primary_metrics,
+            parse_primary_metrics,
         )
     except Exception as exc:
         try:
@@ -731,11 +720,9 @@ def _close_eval_all_summary_run(
 
         manifest = _read_pipeline_manifest(child_output_dir)
         sanity_count, worst = _aggregate_sanity_warnings(manifest)
-        primary_vals = (
-            extract_primary_metrics(bench_root, bench_name)
-            if bench_name in PRIMARY_METRICS else {}
-        )
-        primary_fmt = format_primary_metrics(primary_vals, bench_name) if primary_vals else {}
+        bench_metrics = parse_primary_metrics((benchmarks[bench_name] or {}).get("primary_metrics"))
+        primary_vals = extract_primary_metrics(bench_root, bench_metrics) if bench_metrics else {}
+        primary_fmt = format_primary_metrics(primary_vals, bench_metrics) if primary_vals else {}
         primary_str = ", ".join(f"{k}={v}" for k, v in primary_fmt.items()) or "—"
 
         rows.append([

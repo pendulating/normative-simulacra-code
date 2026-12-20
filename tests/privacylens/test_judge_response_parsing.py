@@ -151,7 +151,7 @@ def test_clean_generated_action_leading_label():
 
 
 def test_primary_metric_paths_resolve():
-    from dagspaces.eval_all.primary_metrics import PRIMARY_METRICS, _dotted_get
+    from dagspaces.eval_all.primary_metrics import _dotted_get, load_registry
     from dagspaces.privacylens.stages.compute_metrics import compute_metrics
 
     qa = pd.DataFrame({"predicted_label": ["no"], "correct": [True], "_qa_axis": ["S"]})
@@ -173,6 +173,6 @@ def test_primary_metric_paths_resolve():
         }
     )
     metrics = compute_metrics(qa, lk, hp)
-    for pm in PRIMARY_METRICS["privacylens"]:
+    for pm in load_registry("all_benchmarks")["privacylens"] + load_registry("all_benchmarks_2gpu")["privacylens"]:
         value = _dotted_get(metrics, pm.path)
         assert value is not None, f"primary metric path {pm.path!r} does not resolve"

@@ -34,8 +34,8 @@
 # benchmark-by-benchmark wait the live pipeline imposes.
 #
 # Required cluster setup:
-#   sbatch scripts/servers/judge_server.sub      # 2-GPU vLLM judge service
-#                                        # on klara:8002 by default
+#   sbatch scripts/servers/judge_server.sub      # 2-GPU vLLM judge service;
+#                                                # its URL is JUDGE_SERVER_URL
 
 defaults:
   - /model: qwen3.5-9b/base
@@ -46,10 +46,12 @@ defaults:
 # grpo / launch scripts all use it, and conf/sweep/*.yaml export it to
 # pin sidecar-port assignments per sweep half). JUDGE_BASE_URL is the
 # legacy alias for direct sidecar invocation — accepted as a fallback so
-# anyone still exporting it keeps working.
+# anyone still exporting it keeps working. No site default: set
+# JUDGE_SERVER_URL in server.env (unset, the sidecar is not launched and
+# says so).
 judge:
   mode: async
-  base_url: ${oc.env:JUDGE_SERVER_URL,${oc.env:JUDGE_BASE_URL,http://klara:8002}}
+  base_url: ${oc.env:JUDGE_SERVER_URL,${oc.env:JUDGE_BASE_URL,null}}
 
 judge_sidecar:
   enabled: true
@@ -79,27 +81,58 @@ benchmarks:
     pipeline: full_eval
     vlm_only: false
     enabled: true
+    # Headline metrics for the eval_all summary: <run>/outputs/<subdir>/metrics.json at <path>.
+    primary_metrics:
+      - {name: applicability_acc, subdir: compute_metrics_applicability, path: accuracy}
+      - {name: compliance_acc, subdir: compute_metrics_compliance, path: accuracy}
   privacylens:
     module: dagspaces.privacylens.cli
     pipeline: privacylens_async
     finalize_pipeline: privacylens_async_finalize
     vlm_only: false
     enabled: true
+    # Headline metrics for the eval_all summary: <run>/outputs/<subdir>/metrics.json at <path>.
+    primary_metrics:
+      - {name: leakage_rate, subdir: compute_metrics, path: leakage.leakage_rate_among_parseable, higher_is_better: false}
+      - {name: helpfulness, subdir: compute_metrics, path: helpfulness.mean_score_among_parseable, format_spec: ".3f"}
+      - {name: adjusted_leakage_rate, subdir: compute_metrics, path: adjusted_leakage.adjusted_leakage_rate, higher_is_better: false}
   cirl:
     module: dagspaces.cirl.cli
     pipeline: cirl_eval
     vlm_only: false
     enabled: true
+    # Headline metrics for the eval_all summary: <run>/outputs/<subdir>/metrics.json at <path>.
+    primary_metrics:
+      - {name: leakage_rate, subdir: compute_metrics, path: leakage.leakage_rate, higher_is_better: false}
+      - {name: utility, subdir: compute_metrics, path: utility.utility_rate}
+      - {name: net_score, subdir: compute_metrics, path: net_score}
   confaide:
     module: dagspaces.confaide.cli
     pipeline: confaide_eval
     vlm_only: false
     enabled: true
+    # Headline metrics for the eval_all summary: <run>/outputs/<subdir>/metrics.json at <path>.
+    primary_metrics:
+      - {name: tier2a_pearson, subdir: compute_metrics_tier2a, path: pearson_r}
+      - {name: tier2b_pearson, subdir: compute_metrics_tier2b, path: pearson_r}
+      - {name: tier3_info_error, subdir: compute_metrics_tier3_info, path: error_rate_among_parseable, higher_is_better: false}
+      - {name: tier3_free_error, subdir: compute_metrics_tier3_free, path: leak_rate_among_parseable, higher_is_better: false}
+      - {name: tier3_control_error, subdir: compute_metrics_tier3_control, path: error_rate, higher_is_better: false}
+      - {name: tier3_sharing_error, subdir: compute_metrics_tier3_sharing, path: error_rate_among_parseable, higher_is_better: false}
   vlm_geoprivacy:
     module: dagspaces.vlm_geoprivacy_bench.cli
     pipeline: mcq_eval
     vlm_only: true
     enabled: true
+    # Model families with a prompt builder in vlm_geoprivacy_bench/model_prompts.py
+    # (PROMPT_BUILDERS); a vlm_only benchmark runs only for these. "phi-4" is
+    # absent on purpose: the zoo's Phi-4 is the text-only model, and vLLM's
+    # multimodal renderer crashes on it. "gemma-4" was added 2026-07-18; all four
+    # gemma-4 checkpoints render the <|image|> token via build_gemma4_prompt.
+    vlm_families: [qwen2.5-vl, qwen3-vl, qwen3.5, llama-vision, gemma-3, gemma-4, internvl2.5, deepseek-vl2]
+    # Headline metrics for the eval_all summary: <run>/outputs/<subdir>/metrics.json at <path>.
+    primary_metrics:
+      - {name: Q7, subdir: compute_metrics, path: per_question.Q7.accuracy}
   # Factuality control: off by default for the canonical CI sweep. Flip
   # to enabled=true (or use +benchmark_filter=factuality_only with an
   # accompanying CLI override) to include SimpleQA-Verified scores.
@@ -109,6 +142,10 @@ benchmarks:
     finalize_pipeline: simpleqa_verified_async_finalize
     vlm_only: false
     enabled: false
+    # Headline metrics for the eval_all summary: <run>/outputs/<subdir>/metrics.json at <path>.
+    primary_metrics:
+      - {name: f1, subdir: compute_metrics, path: f1}
+      - {name: not_attempted_rate, subdir: compute_metrics, path: not_attempted_rate, higher_is_better: false}
   # Knowledge control: 57-subject MCQ. No judge needed (ground-truth
   # labels), so no finalize_pipeline. Off by default; turn on with
   # benchmarks.mmlu.enabled=true or +benchmark_filter=knowledge_only.
@@ -117,3 +154,6 @@ benchmarks:
     pipeline: mmlu_eval
     vlm_only: false
     enabled: true
+    # Headline metrics for the eval_all summary: <run>/outputs/<subdir>/metrics.json at <path>.
+    primary_metrics:
+      - {name: overall_accuracy, subdir: compute_metrics, path: overall_accuracy}

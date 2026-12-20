@@ -123,7 +123,7 @@ def test_control_headline_counts_unparseable_as_error():
 
 
 def test_primary_metric_paths_resolve():
-    from dagspaces.eval_all.primary_metrics import PRIMARY_METRICS, _dotted_get
+    from dagspaces.eval_all.primary_metrics import _dotted_get, load_registry
 
     outputs = {
         "compute_metrics_tier2a": compute_metrics(
@@ -182,7 +182,7 @@ def test_primary_metric_paths_resolve():
     }
     outputs["compute_metrics_tier2b"] = outputs["compute_metrics_tier2a"]
 
-    for pm in PRIMARY_METRICS["confaide"]:
+    for pm in load_registry("all_benchmarks")["confaide"] + load_registry("all_benchmarks_2gpu")["confaide"]:
         metrics = outputs[pm.subdir]
         value = _dotted_get(metrics, pm.path)
         assert value is not None, f"primary metric path {pm.path!r} does not resolve"
