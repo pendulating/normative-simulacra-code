@@ -1,0 +1,17 @@
+# Adopted 2026-12-20 from lfpw@a3cecf1.
+# The abstraction stage (d-0102): "abstract this:" followed by one value. The
+# user's wording is the whole instruction (d-0102.1); the JSON line, which
+# names the field guided decoding enforces (Abstraction in
+# abstraction_schema.py, d-0102.5), was added by Claude (d-0102.7). No system
+# prompt (d-0102.7). Slot filled by the stage: {{value}}, one unique string
+# of the CI flows' sender, subject, recipient, context, transmission principle
+# or information type (level 1), or one unique abstraction of the level
+# before (level 2 on, d-0102.4, d-0102.9).
+name: abstract_this
+
+system_prompt: ""
+
+prompt_template: |
+  abstract this: {{value}}
+
+  Output valid JSON with "abstraction".

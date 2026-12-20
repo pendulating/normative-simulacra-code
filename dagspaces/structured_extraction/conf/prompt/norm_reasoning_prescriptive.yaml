@@ -1,3 +1,8 @@
+# 2026-12-20: adapted to the lfpw schema, following lfpw's edits to
+# norm_reasoning_fiction.yaml: the 10-norm cap removed (d-0066); the top-level
+# "reasoning" field described, in the user's fiction wording, under the no-norms
+# rules and as Output Requirements item 1 (d-0077, d-0079); "Identify all of the"
+# (d-0076); the IMPORTANT line names all three keys (d-0080). Not run since the change.
 # Prompt identity — logged by stages at run start and stamped into
 # output parquets as `prompt_name` (provenance guard, added 2026-07-12).
 name: norm_reasoning_prescriptive
@@ -123,16 +128,17 @@ system_prompt: |
   - Poetry or hymns expressing praise or emotion without prescribing conduct
 
   When a chunk contains no norms, you MUST:
+  - In the top-level "reasoning" field, explain WHY no norms are present — describe what the passage contains and why it does not identify or imply normative content.
   - Set `has_prescriptive_content: false`
   - Return an empty `norms` array: `"norms": []`
   - Do NOT force or fabricate norms from text that does not prescribe behavior
 
   ### Output Requirements:
 
-  1. Identify norms even when implied — reconstruct the underlying prescriptive statement from context
-  2. Set `has_prescriptive_content: true` if the text prescribes, commands, teaches, or illustrates any norm about what agents ought or ought not to do
-  3. If `has_prescriptive_content` is `false`, the `norms` array MUST be empty
-  4. Provide up to 10 norms per chunk. Prioritize the most significant norms, but do not omit norms just to stay under a count
+  1. ALWAYS populate the top-level "reasoning" field with your overall assessment of the passage, whether or not norms are found. For passages with norms, summarize the key content. For passages without norms, explain what the text contains and why there is no normative content within it.
+  2. Identify norms even when implied — reconstruct the underlying prescriptive statement from context
+  3. Set `has_prescriptive_content: true` if the text prescribes, commands, teaches, or illustrates any norm about what agents ought or ought not to do
+  4. If `has_prescriptive_content` is `false`, the `norms` array MUST be empty
   5. For each norm:
      - Quote the relevant text snippet (`original_text_snippet`)
      - Provide detailed reasoning through the Raz lens: identify the norm subject, prescriptive element, norm act, conditions of application, normative force, and context (`reasoning`)
@@ -143,7 +149,7 @@ prompt_template: |
   Text from a prescriptive religious or ethical tradition:
   {{article_text}}
 
-  Identify the norms prescribed in this text. Look for any passage that tells someone what they ought or ought not to do, including:
+  Identify all of the norms prescribed in this text. Look for any passage that tells someone what they ought or ought not to do, including:
   - Commandments, prohibitions, or duties about conduct, speech, or worship
   - Rules about testimony, gossip, teaching, disclosure, or concealment
   - Ritual obligations: prayer, fasting, sacrifice, observance of holy days
@@ -155,7 +161,7 @@ prompt_template: |
 
   Remember: You are looking for NORMS — prescriptive "ought" statements about what someone must, must not, should, or may do. Do NOT redescribe norms as information flows (sender/recipient/information type). Instead, identify the norm subject, the prescribed action, and the conditions.
 
-  IMPORTANT: You MUST output BOTH a "norms" array AND a "has_prescriptive_content" boolean in your response. If you find norms, populate the array. If no norms are found, output "has_prescriptive_content": false and an empty array: "norms": []. Some chunks will have no norms — this is expected.
+  IMPORTANT: You MUST output a "norms" array, a "reasoning" trace, AND a "has_prescriptive_content" boolean in your response. If you find norms, populate the array. If no norms are found, output "has_prescriptive_content": false and an empty array: "norms": []. Some chunks will have no norms — this is expected.
 
   For each norm found, provide:
   - original_text_snippet: the exact quote from the text

@@ -19,42 +19,60 @@ from dagspaces.common.orchestrator import (
     collect_outputs,
     save_stage_outputs,
 )
-from ..stages.fetch_gutenberg import run_fetch_gutenberg
 from .base import StageRunner
 
 
+def with_data_config(context: StageExecutionContext) -> Any:
+    """Return the node's cfg with ``data`` replaced by the ``config`` input yaml, if any.
+
+    The source yaml REPLACES cfg.data. A merge kept the default data config's
+    keys, so a books-only yaml also fetched the default's gutenberg_ids.
+    """
+    from omegaconf import OmegaConf
+
+    cfg = context.cfg
+    config_path = context.inputs.get("config")
+    if config_path and os.path.exists(config_path):
+        import yaml
+
+        with open(config_path, 'r') as f:
+            data_config = yaml.safe_load(f)
+        cfg = OmegaConf.merge(cfg, {})
+        OmegaConf.set_struct(cfg, False)
+        cfg.data = OmegaConf.create(data_config)
+    return cfg
+
+
 class FetchGutenbergRunner(StageRunner):
-    """Runner for the fetch_gutenberg stage."""
-    
+    """Runner for the fetch_gutenberg stage.
+
+    Outputs: ``dataset`` (the chunk table) and, when the node declares it,
+    ``texts`` (one row per book: the cleaned text that was chunked; BookNLP
+    reads it, see run_booknlp.py).
+    """
+
     stage_name = "fetch_gutenberg"
 
     def run(self, context: StageExecutionContext) -> StageResult:
         """Execute the fetch_gutenberg stage."""
-        cfg = context.cfg
-        
-        # Resolve the config file if provided as input
-        config_path = context.inputs.get("config")
-        if config_path and os.path.exists(config_path):
-            import yaml
-            with open(config_path, 'r') as f:
-                data_config = yaml.safe_load(f)
-                # Merge into cfg for the stage logic
-                from omegaconf import OmegaConf
-                cfg = OmegaConf.merge(cfg, {"data": data_config})
-        
-        # This stage uses IDs from merged config
-        df = run_fetch_gutenberg(cfg)
-        
-        save_stage_outputs(df, context.output_paths)
-        
+        from ..stages.fetch_gutenberg import fetch_books
+
+        cfg = with_data_config(context)
+        df, texts = fetch_books(cfg)
+
+        paths = dict(context.output_paths)
+        texts_path = paths.pop("texts", None)
+        save_stage_outputs(df, paths)
+        if texts_path:
+            save_stage_outputs(texts, {"texts": texts_path})
+
         metadata: dict[str, Any] = {
             "rows": len(df),
-            "gutenberg_ids": cfg.data.get("gutenberg_ids", []),
+            "gutenberg_ids": sorted(df["gutenberg_id"].astype(str).unique().tolist()) if len(df) else [],
         }
-        
+
         outputs = collect_outputs(
             context,
             {name: spec.optional for name, spec in context.node.outputs.items()},
         )
         return StageResult(outputs=outputs, metadata=metadata)
-

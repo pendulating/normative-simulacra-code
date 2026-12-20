@@ -1,3 +1,13 @@
+# Adopted 2026-12-20 from lfpw@a3cecf1:dagspaces/historical_norms/name_detection.py; it replaces
+# the COLM 2026 version (tag colm-extraction-2026). "trawler" below is this repo;
+# d-NNNN ids are lfpw's decisions (/share/ju/matt/lfpw/notebooks/decisions.jsonl).
+# Ported from trawler@e7100b0:dagspaces/historical_norms/name_detection.py (2026-10-12, d-0069).
+# Changes from trawler:
+#   - no built-in character list is passed: trawler's 10-novel hand list lived in
+#   norm_extraction.py and is not ported (d-0075); the blocklist layer is empty
+#   unless a caller supplies names.
+#   - a missing spaCy or en_core_web_sm raises instead of degrading to the other
+#   layers, as row and stage failures are loud elsewhere (d-0009, d-0020).
 """Layered person-name detection for norm / flow extraction QA.
 
 Replaces the manually curated per-book character blocklist as the *primary*
@@ -59,7 +69,7 @@ _NER_UNAVAILABLE = False
 
 
 def _get_nlp():
-    """Lazy spaCy singleton (NER components only); None when unavailable."""
+    """Lazy spaCy singleton (NER components only); raises when unavailable."""
     global _NLP, _NER_UNAVAILABLE
     if _NLP is None and not _NER_UNAVAILABLE:
         try:
@@ -70,11 +80,10 @@ def _get_nlp():
             )
         except Exception as e:
             _NER_UNAVAILABLE = True
-            print(
-                f"[name_detection] WARNING: spaCy NER unavailable ({e}). "
-                f"Falling back to blocklist + title-pattern checks only — "
-                f"unlisted character names will NOT be flagged."
-            )
+            raise RuntimeError(
+                f"[name_detection] spaCy NER unavailable ({e}); en_core_web_sm is a "
+                f"project dependency (d-0075)."
+            ) from e
     return _NLP
 
 
@@ -151,7 +160,7 @@ class PersonNameDetector:
         return out
 
     def field_flags(self, field_name: str, text: str | None) -> list[str]:
-        """Flags for one field, in the established ``norm_quality_flags`` format.
+        """Return flags for one field, in the established ``norm_quality_flags`` format.
 
         ``named_char_in_<field>:<name>`` (blocklist),
         ``titled_name_in_<field>`` (regex),

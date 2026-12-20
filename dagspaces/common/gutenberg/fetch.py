@@ -14,7 +14,7 @@ import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
-from .chunking import chunk_text, clean_gutenberg_boilerplate
+from .chunking import CLEANER_VERSION, chunk_text, clean_gutenberg_boilerplate
 from .paths import chunks_dir, raw_dir
 
 log = logging.getLogger(__name__)
@@ -171,6 +171,7 @@ def ensure_text(
                 "raw_text_chars": len(raw),
                 "clean_text_chars": len(cleaned),
                 "sha256": hashlib.sha256(cleaned.encode("utf-8")).hexdigest(),
+                "cleaner_version": CLEANER_VERSION,
                 "fetched_at": datetime.now(timezone.utc).isoformat(),
             },
             indent=2,

@@ -15,8 +15,8 @@ defaults:
   - override /hydra/launcher: slurm_monitor
 
 # Override prompts to use fiction variants
-prompt_reasoning: ${prompt_norm_reasoning_fiction}
-prompt_extraction: ${prompt_norm_extraction_fiction}
+prompt_norm_reasoning: ${prompt_norm_reasoning_fiction}
+prompt_norm_extraction: ${prompt_norm_extraction_fiction}
 
 runtime:
   debug: false
@@ -64,7 +64,12 @@ pipeline:
           runtime.debug: ${runtime.debug}
           runtime.sample_n: ${runtime.sample_n}
           runtime.job_memory_gb: 256
-          sampling_params.max_tokens: 4096
+          sampling_params.max_tokens: 6144
+          # lfpw d-0067: rows cut at 6144 are rerun once at 16384. The model's
+          # default max_model_len (16384) cannot hold a 16384-token rerun, and
+          # under runtime.on_context_overflow=fail_row the row would be failed.
+          length_rerun.max_tokens: 16384
+          model.engine_kwargs.max_model_len: 24576
         launcher: slurm_gpu_2x
         wandb_suffix: reasoning
 
@@ -84,6 +89,7 @@ pipeline:
           runtime.debug: ${runtime.debug}
           runtime.sample_n: ${runtime.sample_n}
           runtime.job_memory_gb: 256
-          sampling_params.max_tokens: 8192
+          # lfpw d-0072: rows cut here are rerun once at twice this (in the stage).
+          sampling_params.max_tokens: 2048
         launcher: slurm_gpu_2x
         wandb_suffix: extraction

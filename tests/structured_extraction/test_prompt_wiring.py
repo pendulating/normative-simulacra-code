@@ -29,10 +29,13 @@ PIPELINE_DIR = CONF_DIR / "pipeline"
 # The four runtime prompt keys stages resolve, and the config packages their
 # named variants live under (interpolation targets in pipeline bodies).
 ACTIVE_PROMPT_KEYS = (
-    "prompt_reasoning",
-    "prompt_extraction",
+    "prompt_norm_reasoning",
+    "prompt_norm_extraction",
     "prompt_ci_reasoning",
     "prompt_ci_extraction",
+    "prompt_party_multiparty",
+    "prompt_party_linking",
+    "prompt_abstraction",
 )
 
 
@@ -92,7 +95,7 @@ class TestKnownVariants:
         "pipeline,key,expected",
         [
             # Base pipeline sets nothing -> config.yaml prescriptive defaults.
-            ("norm_extraction", "prompt_reasoning", "norm_reasoning_prescriptive"),
+            ("norm_extraction", "prompt_norm_reasoning", "norm_reasoning_prescriptive"),
             ("norm_extraction", "prompt_ci_reasoning", "ci_reasoning_prescriptive"),
         ],
     )

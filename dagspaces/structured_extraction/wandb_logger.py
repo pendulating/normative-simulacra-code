@@ -32,7 +32,6 @@ WandbConfig, WandbLogger = make_wandb_shim(
             'fetch_gutenberg',
             'norm_extraction',
             'norm_reasoning',
-            'norm_role_abstraction',
         }
     ),
     full_column_key_prefixes=frozenset(
@@ -42,7 +41,6 @@ WandbConfig, WandbLogger = make_wandb_shim(
             'fetch_gutenberg/',
             'norm_extraction/',
             'norm_reasoning/',
-            'norm_role_abstraction/',
         }
     ),
     extra_internal_columns=frozenset(

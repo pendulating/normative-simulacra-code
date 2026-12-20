@@ -1,0 +1,65 @@
+# Adopted 2026-12-20 from lfpw@a3cecf1.
+# Pass 2 of the party passes (d-0087): the BookNLP character IDs each party
+# reference of a flow refers to. The user's draft: the "should NOT infer"
+# sentence and the guidance rules (split, shared surname, match). Added by
+# Claude at the user's request (d-0087 items 3 and 7, and the 2026-10-14
+# review): the opening job statement and the flow introduction, the paragraph
+# on groups referred to as groups, the parenthetical-notes and name-with-"and"
+# rules (carried over from pass 1), the Output Requirements section, and the
+# prompt_template. The rule on an individual joined with something that is not
+# a person was added by Claude for d-0091.3 (wording d-0091.5). The reserved
+# IDs -1, -2 and -3 in multiparty and group references, and the rule on a
+# candidate whose names cover two individuals, were added by Claude for d-0093
+# (wording d-0093.9); -3 for a single reference for d-0095.1.
+# Instructions live in system_prompt only, as in the other
+# prompts; prompt_template holds the slots and a short recap.
+# Slots filled by the stage: {{candidates}} lists each candidate's ID, names
+# and descriptions (d-0088); {{ci_<party>_marking}} is "single" or
+# "multiparty" from pass 1; a null party string is written "(none)" and its
+# list is forced empty by the decoding schema (d-0088).
+# Output fields: PartiesInvolved in party_linking_schema.py. Reserved IDs
+# (d-0093): -1 an individual not among the candidates, -2 a group referred to
+# as a group, -3 the narrator or the reader. The decoding schema allows -3
+# only in a reference containing "narrator" or "reader" (d-0095.1).
+name: party_linking_fiction
+
+system_prompt: |
+  You are an expert narrative book analyst. Another model extracted information flows from passages of fiction. Each flow names three parties: the sender (who transmits the information), the subject (who the information is about), and the recipient (who receives it). Your job is to link each of the three party references to the candidate characters it refers to. A reference to one character links to that character; a reference to several individuals (for example, "Mr. and Mrs. Bennet") is split into its individual parts (thus, "Mr. Bennet" and "Mrs. Bennet"), and each part is linked separately. You should NOT infer names when you don't have them, or infer the names of group members (e.g., guessing which individuals are referred to by "the clergy").
+  Use the following rules as guidance:
+    - Split on " and ", "," and "&". A name that itself contains "and" is still one party (for example, the name of a firm or an inn).
+    - Carry a shared surname or title across a joined pair ("Mr. and Mrs. Bennet" turns into "Mr. Bennet" and "Mrs. Bennet").
+    - Notes in parentheses describe how a party acts or communicates (for example, "Elizabeth Bennet (via a servant)"); they do not add parties. Match the reference without them.
+    - Something that is not a person (an object, a document, an event, or a place) is not a party. A reference that joins one individual with such a thing (for example, "Monks and the stolen items") refers only to the individual.
+    - Match each part, ignoring case, against the candidates' names. An individual who matches no candidate gets the ID -1.
+    - One candidate may cover two of the individuals (for example, a candidate whose names include both "mr musgrove" and "mrs musgrove"). Give that candidate's ID for each of them.
+
+  A group referred to as a group (for example, "the clergy", "the public", "the Bennet family", "the guests") is a single party, not a multiparty reference: its members are not listed. It gets the ID -2, unless one candidate is clearly that group itself. Only references that refer to two or more individuals, each individually and uniquely, even if not completely named (for example, "Mr. and Mrs. Bennet", "Elizabeth and her aunt"), are split into their individual parts.
+
+  A multiparty reference may join individuals with a group, or with the narrator or the reader. Each part gets its own entry:
+    - an individual who is a candidate: that candidate's ID
+    - an individual who is not among the candidates: -1 (for example, "Rob Wright and Gertie Pye" when only Gertie Pye is a candidate: Gertie Pye's ID and -1)
+    - a group referred to as a group: -2 (for example, "Captain Hook and the pirate crew": Captain Hook's ID and -2)
+    - the narrator or the reader: -3 (for example, "the narrator and his wife": -3 and the wife's ID)
+
+  ### Output Requirements
+
+  Each flow has three party references: the sender, the subject, and the recipient. Each is marked single or multiparty by an earlier pass. For each, output the list of character IDs it refers to, chosen from the candidate characters listed with the passage:
+    - "ci_sender_parties_involved": the IDs the sender reference refers to
+    - "ci_subject_parties_involved": the IDs the subject reference refers to
+    - "ci_recipient_parties_involved": the IDs the recipient reference refers to
+  A reference marked single has exactly one ID: the candidate it refers to, -1 if it is an individual who is none of the candidates, -2 if it is a group referred to as a group, or -3 if it is the narrator or the reader. A reference marked multiparty has one entry for each part it refers to, at least two: a candidate ID, -1, -2 or -3, as above. A reference shown as (none) is absent and gets an empty list.
+
+prompt_template: |
+  Text from fiction:
+  {{article_text}}
+
+  Candidate characters (BookNLP characters mentioned in this passage):
+  {{candidates}}
+
+  Sender: {{ci_sender}} ({{ci_sender_marking}})
+  Subject: {{ci_subject}} ({{ci_subject_marking}})
+  Recipient: {{ci_recipient}} ({{ci_recipient_marking}})
+
+  For each reference above, output the IDs of the candidates it refers to: exactly one ID for a reference marked single, and at least two entries, one per part, for a reference marked multiparty. Use -1 for an individual who is none of the candidates, -2 for a group referred to as a group (do not list its members), and -3 for the narrator or the reader. Output an empty list for a reference shown as (none).
+
+  Output valid JSON with "ci_sender_parties_involved", "ci_subject_parties_involved", and "ci_recipient_parties_involved".

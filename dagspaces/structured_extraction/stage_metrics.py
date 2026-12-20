@@ -72,8 +72,11 @@ def compute_stage_quality_metrics(stage: str, df: pd.DataFrame) -> dict[str, Any
             m.update(_len_stats(df["article_text"], "chunk_len"))
 
     elif stage == "ci_reasoning":
-        if "ci_reasoning_parse_error" in df.columns:
-            m[f"{_PREFIX}/parse_error_rate"] = _error_rate(df, "ci_reasoning_parse_error")
+        if "ci_reasoning_error" in df.columns:
+            m[f"{_PREFIX}/parse_error_rate"] = _error_rate(df, "ci_reasoning_error")
+        if "ci_reasoning_first_error" in df.columns:
+            # Rows rerun at length_rerun.max_tokens after a length cut (lfpw d-0058).
+            m[f"{_PREFIX}/length_rerun_rows"] = int(df["ci_reasoning_first_error"].notna().sum())
         if "has_information_exchange" in df.columns:
             m[f"{_PREFIX}/has_exchange_rate"] = _frac(df["has_information_exchange"])
         if "ci_flow_count" in df.columns:
@@ -82,20 +85,32 @@ def compute_stage_quality_metrics(stage: str, df: pd.DataFrame) -> dict[str, Any
                 m[f"{_PREFIX}/flows_per_chunk_mean"] = round(float(fc.mean()), 3)
                 m[f"{_PREFIX}/flows_per_chunk_max"] = float(fc.max())
                 m[f"{_PREFIX}/zero_flow_frac"] = float((fc == 0).mean())
+                if "ci_snippet_in_chunk_count" in df.columns:
+                    sc = pd.to_numeric(df["ci_snippet_in_chunk_count"], errors="coerce").dropna()
+                    if fc.sum() > 0:
+                        # Flows whose snippet is found in its chunk (lfpw d-0038).
+                        m[f"{_PREFIX}/snippet_in_chunk_rate"] = float(sc.sum() / fc.sum())
 
     elif stage == "ci_extraction":
-        if "extraction_error" in df.columns:
-            m[f"{_PREFIX}/extraction_error_rate"] = _error_rate(df, "extraction_error")
+        if "ci_extraction_error" in df.columns:
+            m[f"{_PREFIX}/extraction_error_rate"] = _error_rate(df, "ci_extraction_error")
+        if "ci_flow_index" in df.columns:
+            flows = df["ci_flow_index"].notna()
+            m[f"{_PREFIX}/flow_rows"] = int(flows.sum())
+            # Chunks with no information exchange, kept once with null flow
+            # columns (lfpw d-0048), plus flagged rows (an error is set).
+            m[f"{_PREFIX}/carried_rows"] = int((~flows).sum())
         if "ci_appropriateness" in df.columns:
             m.update(_value_fracs(df, "ci_appropriateness",
                                   ("appropriate", "inappropriate", "ambiguous")))
-        # No flow_quality_passed_rate: the check that produced it was removed
-        # 2026-07-13 (it enforced a role requirement the CI prompt never stated).
-        # See stages/ci_extraction.py.
+        if "ci_novel_flow" in df.columns:
+            m[f"{_PREFIX}/novel_flow_rate"] = _frac(df["ci_novel_flow"])
 
     elif stage == "norm_reasoning":
-        if "reasoning_error" in df.columns:
-            m[f"{_PREFIX}/parse_error_rate"] = _error_rate(df, "reasoning_error")
+        if "norm_reasoning_error" in df.columns:
+            m[f"{_PREFIX}/parse_error_rate"] = _error_rate(df, "norm_reasoning_error")
+        if "norm_reasoning_first_error" in df.columns:
+            m[f"{_PREFIX}/length_rerun_rows"] = int(df["norm_reasoning_first_error"].notna().sum())
         if "has_prescriptive_content" in df.columns:
             m[f"{_PREFIX}/prescriptive_content_rate"] = _frac(df["has_prescriptive_content"])
         if "norm_count" in df.columns:
@@ -103,12 +118,15 @@ def compute_stage_quality_metrics(stage: str, df: pd.DataFrame) -> dict[str, Any
             if not nc.empty:
                 m[f"{_PREFIX}/norms_per_chunk_mean"] = round(float(nc.mean()), 3)
                 m[f"{_PREFIX}/norms_per_chunk_max"] = float(nc.max())
+                if "norm_snippet_in_chunk_count" in df.columns and nc.sum() > 0:
+                    sc = pd.to_numeric(df["norm_snippet_in_chunk_count"], errors="coerce").dropna()
+                    m[f"{_PREFIX}/snippet_in_chunk_rate"] = float(sc.sum() / nc.sum())
 
-    elif stage in ("norm_extraction", "norm_role_abstraction"):
-        if "extraction_failed" in df.columns:
-            m[f"{_PREFIX}/extraction_error_rate"] = _frac(df["extraction_failed"])
-        if "role_abstraction_failed" in df.columns:
-            m[f"{_PREFIX}/role_abstraction_error_rate"] = _frac(df["role_abstraction_failed"])
+    elif stage == "norm_extraction":
+        if "norm_extraction_error" in df.columns:
+            m[f"{_PREFIX}/extraction_error_rate"] = _error_rate(df, "norm_extraction_error")
+        if "extracted_norm_index" in df.columns:
+            m[f"{_PREFIX}/norm_rows"] = int(df["extracted_norm_index"].notna().sum())
         if "norm_quality_passed" in df.columns:
             m[f"{_PREFIX}/norm_quality_passed_rate"] = _frac(df["norm_quality_passed"])
         if "raz_governs_info_flow" in df.columns:
@@ -118,9 +136,39 @@ def compute_stage_quality_metrics(stage: str, df: pd.DataFrame) -> dict[str, Any
                 df, "raz_normative_force",
                 ("obligatory", "prohibited", "permitted", "recommended", "discouraged"),
             ))
-        if "raz_confidence_quant" in df.columns:
-            cq = pd.to_numeric(df["raz_confidence_quant"], errors="coerce").dropna()
-            if not cq.empty:
-                m[f"{_PREFIX}/confidence_mean"] = round(float(cq.mean()), 3)
+
+    elif stage == "front_matter":
+        if "status" in df.columns:
+            m[f"{_PREFIX}/books_failed"] = int((df["status"] == "failed").sum())
+        if "cut_chars" in df.columns and "cleaned_chars" in df.columns:
+            cut = pd.to_numeric(df["cut_chars"], errors="coerce") / df["cleaned_chars"]
+            if cut.notna().any():
+                m[f"{_PREFIX}/cut_frac_mean"] = round(float(cut.mean()), 4)
+
+    elif stage == "party_multiparty":
+        if "party_multiparty_error" in df.columns:
+            m[f"{_PREFIX}/error_rate"] = _error_rate(df, "party_multiparty_error")
+        for p in ("sender", "subject", "recipient"):
+            if f"is_ci_{p}_multiparty" in df.columns:
+                m[f"{_PREFIX}/{p}_multiparty_rate"] = _frac(df[f"is_ci_{p}_multiparty"])
+
+    elif stage == "party_linking":
+        if "party_linking_error" in df.columns:
+            m[f"{_PREFIX}/error_rate"] = _error_rate(df, "party_linking_error")
+        for p in ("sender", "subject", "recipient"):
+            col = f"ci_{p}_link_status"
+            if col in df.columns:
+                m.update({f"{_PREFIX}/{p}_status_{k}": int(v)
+                          for k, v in df[col].value_counts().items()})
+
+    elif stage == "abstraction_level":
+        if "abstraction_error" in df.columns:
+            m[f"{_PREFIX}/error_rate"] = _error_rate(df, "abstraction_error")
+        if "abstraction" in df.columns and "value" in df.columns:
+            folded = df["abstraction"].dropna().astype(str).str.casefold().str.split().str.join(" ")
+            m[f"{_PREFIX}/unique_abstractions"] = int(folded.nunique())
+            m[f"{_PREFIX}/fixed_points"] = int(
+                (df["abstraction"].astype(str).str.casefold().str.split().str.join(" ")
+                 == df["value"].astype(str).str.casefold()).sum())
 
     return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in m.items()}

@@ -1,3 +1,20 @@
+# Adopted 2026-12-20 from lfpw@a3cecf1 (replaces the COLM 2026 prompt, tag colm-extraction-2026).
+# Copied from trawler@e7100b0:dagspaces/historical_norms/conf/prompt/norm_extraction_fiction.yaml
+# (2026-10-12, d-0065). Changed: the book-context placeholder removed from prompt_template
+# (no book metadata, d-0008); the norm_source bullet removed (d-0071); the
+# confidence_quant bullet removed, and the confidence guidance line reads "Think
+# introspectively and evaluate your own confidence honestly:" with the 9–10 and
+# 0–2 scores removed (d-0076); the Unconditional condition bullet reads "some norms
+# apply without restriction in the society, and may be viewed as ubiquitous or
+# universal", the "may be null only if" guidance bullet removed, "A single passage
+# may reveal multiple norms" replaced by the user's sentence, the checklist's revise
+# or discard sentences removed, and an act_polarity metadata bullet added (trawler's
+# schema description plus the user's example) (d-0077); edited by the user (d-0079):
+# the C1 sentence reads "parse the norm(s)", the condition bullet's label
+# "Unconditional:" reads "Universal:", "(or null if unconditional)" is removed
+# from prompt_template item 4, and trawler's dated note "(added 2026-07-25 — …)" is
+# removed from the act_polarity bullet; edited by the user (d-0080): the prescriptive
+# element bullet reads "the **deontic**" in place of "**polarity**". All else verbatim.
 # Prompt identity — logged by stages at run start and stamped into
 # output parquets as `prompt_name` (provenance guard, added 2026-07-12).
 name: norm_extraction_fiction
@@ -8,7 +25,7 @@ system_prompt: |
 
   ### The Raz Norm Tuple (4 Components)
 
-  1. **Prescriptive element ("ought")**: The deontic force of the norm — the sense in which the action is prescribed, prohibited, or permitted. In fiction, this is usually implicit — reconstructed from social consequences, narrator commentary, or characters' reflections. Express it as the society's expectation: "is expected to," "must," "must not," "ought to," "should," "may," "is forbidden to," etc. This captures both **polarity** (obligatory vs. prohibited vs. permissible) and **strength** (strict duty vs. recommendation vs. counsel).
+  1. **Prescriptive element ("ought")**: The deontic force of the norm — the sense in which the action is prescribed, prohibited, or permitted. In fiction, this is usually implicit — reconstructed from social consequences, narrator commentary, or characters' reflections. Express it as the society's expectation: "is expected to," "must," "must not," "ought to," "should," "may," "is forbidden to," etc. This captures both the **deontic** (obligatory vs. prohibited vs. permissible) and **strength** (strict duty vs. recommendation vs. counsel).
 
   2. **Norm subject**: The role or class of persons **upon whom the obligation expressed in the norm falls**. In fiction, this must be a social role, not a named character: "a gentleman's daughter," "an unmarried woman of marriageable age," "a man of good standing," "a servant," "a guest," "a widow," "a member of the gentry." The norm subject is the person who must (or must not) act — not the person affected by the action.
 
@@ -19,7 +36,7 @@ system_prompt: |
      - Institutional: "at a ball or assembly," "during a formal introduction"
      - Temporal: "during the mourning period," "upon first acquaintance"
      - Situational: "when a gentleman has expressed interest," "upon receiving an invitation"
-     - Unconditional: some norms apply without restriction — use null in this case
+     - Universal: some norms apply without restriction in the society, and may be viewed as ubiquitous or universal
 
   ### CRITICAL DISTINCTION: Norms vs. Information Flows
 
@@ -40,6 +57,8 @@ system_prompt: |
 
   ### Metadata to Extract for Each Norm
 
+  - **act_polarity**: Whether norm_act names the regulated action itself ('performing') or names the WITHHOLDING of it ('refraining'). This describes how the act is PHRASED and is INDEPENDENT of normative_force — the same expectation can be written either way: 'discuss a family's finances' + prohibited, OR 'refrain from discussing a family's finances' + obligatory. Required to derive whether the underlying information flow is appropriate: a norm that obliges REFRAINING from a disclosure makes that disclosure INappropriate, not appropriate. Tag what was actually written in norm_act. act_polarity captures cases like 'it is prohibited to not be kind', where the prohibited would be the prescriptive element, and refraining would be the act_polarity.
+
   - **context**: The societal sphere or domain the norm governs (courtship, family, class/status, gender, social propriety, hospitality, economic conduct, governance, information/speech, religious observance, professional conduct, etc.)
 
   - **normative_force**: The deontic classification of the norm:
@@ -50,11 +69,6 @@ system_prompt: |
     - "discouraged" — the society frowns on this action without strictly forbidding it; it marks poor judgment or indelicacy
 
   - **norm_articulation**: The norm stated as a complete sentence, as the depicted society itself would articulate it. Be concrete and specific: "An unmarried gentleman's daughter must not correspond privately with a man to whom she is not engaged" rather than "discretion in correspondence"; "A gentleman is obligated to pay a call on any new neighbor of good standing within a fortnight of their arrival" rather than "visiting obligations."
-
-  - **norm_source**: How the norm surfaces in the text:
-    - "explicit" — directly articulated by the narrator or a character as a social rule
-    - "implicit" — revealed through behavior, consequences, social reactions, or characters' reflections on propriety
-    - "both" — both articulated and illustrated
 
   - **governs_information_flow**: Whether the norm's prescribed act regulates the transmission, disclosure, concealment, or withholding of information between agents. Set to `true` for norms about gossip, correspondence, confessions, discretion about private matters, or disclosure of personal information. Set to `false` for norms about courtship conduct, deference, family duty, hospitality, dress, or other non-informational behavior.
 
@@ -67,11 +81,9 @@ system_prompt: |
     - "certain" — clearly grounded in narrative evidence with only minor interpretive judgment
     - "very_certain" — the norm is directly articulated by the narrator or unambiguously demonstrated through behavior and consequences
 
-  - **confidence_quant**: A numeric confidence score from 0 to 10. 0 = no basis in the text; 10 = all four Raz components directly and unambiguously evident. Must be congruent with confidence_qual (e.g., "certain" pairs with 7–8, not 3).
-
   ### Norm Validation Checklist (Apply to Every Candidate Norm)
 
-  Before including each norm in your output, verify it passes ALL of the following tests. If a candidate norm fails any test, either revise it until it passes or discard it entirely. Do not output norms that fail these tests.
+  Before including each norm in your output, verify it passes ALL of the following tests.
 
   **Test 1 — Role Universality**: Is the norm_subject a social role or class (e.g., "a gentleman," "an unmarried woman of marriageable age," "a host," "a younger sibling") rather than a named character? If you can substitute any person occupying that role and the norm still applies, it passes.
   - FAIL: "Miss Cecily Fenwick" / "Captain Vane" / "the Fenwick family" / "Nan Prewitt"
@@ -98,19 +110,18 @@ system_prompt: |
   ### Extraction Guidance
 
   - Focus on extracting **norms as social expectations** (what someone in a given role ought or ought not to do), not on mapping information flows between characters.
-  - A single passage may reveal multiple norms — extract each as a separate entry.
+  - You are to parse the norm(s) out of the reasoning trace that another model produced while analyzing a book passage.
   - Norm subjects must be **social roles**, not named characters. Generalize from the specific character to the class they represent: a squire's unmarried daughter → "an unmarried gentleman's daughter"; a ship's captain → "the master of a merchant vessel."
-  - The **condition_of_application** may be null only if the norm is genuinely unconditional.
   - For **norm_articulation**, state the norm as the depicted society would express it. Be concrete and period-appropriate.
   - Tag each norm's **governs_information_flow** field: `true` if the prescribed act involves transmitting, disclosing, concealing, or withholding information; `false` if it governs non-informational conduct. When `true`, populate **information_flow_note** with a brief Contextual Integrity-vocabulary description of the flow the norm constrains.
-  - Use both confidence fields honestly: "very_certain" / 9–10 only when the norm is directly articulated or unambiguously demonstrated; "very_uncertain" / 0–2 when the norm is largely reconstructed from implication.
+  - Think introspectively and evaluate your own confidence honestly: "very_certain" only when the norm is directly articulated or unambiguously demonstrated; "very_uncertain" when the norm is largely reconstructed from implication.
   - Do **not** fabricate norms from purely descriptive, transitional, or action-oriented passages with no normative content.
   - Do **NOT** include `source_snippet` or `reasoning_trace` fields in the output JSON. These are already available as input columns from the reasoning stage. Including them in the extraction output causes guided decoding degeneration.
 
   Ensure the JSON output captures the full normative structure described in the reasoning trace.
 
 prompt_template: |
-  {{book_context}}Source Text:
+  Source Text:
   {{article_text}}
 
   Reasoning Trace:
@@ -120,7 +131,7 @@ prompt_template: |
   1. prescriptive_element — the deontic "ought" (is expected to, must, must not, ought to, should, etc.)
   2. norm_subject — the social role or class of persons upon whom the obligation falls (NOT a named character)
   3. norm_act — the action prescribed or proscribed (as a verb phrase)
-  4. condition_of_application — the circumstances under which the norm applies (or null if unconditional)
+  4. condition_of_application — the circumstances under which the norm applies
 
   Remember: these are norms from a fictional society, revealed through narrative evidence (behavior, consequences, narrator commentary, character reflection). Express norms as the depicted society would understand them, not from a modern external perspective.
 

@@ -23,14 +23,21 @@ def get_stage_registry() -> dict[str, "StageRunner"]:
         from .fetch_gutenberg import FetchGutenbergRunner
         from .norm_extraction import NormExtractionRunner
         from .norm_reasoning import NormReasoningRunner
-        from .norm_role_abstraction import NormRoleAbstractionRunner
+        from .front_matter import FrontMatterRunner
+        from .party_passes import PartyLinkingRunner, PartyMultipartyRunner
+        from .abstraction import AbstractionLevelRunner, AbstractionValuesRunner
 
         _STAGE_REGISTRY = {
             "fetch_gutenberg": FetchGutenbergRunner(),
             "norm_reasoning": NormReasoningRunner(),
             "norm_extraction": NormExtractionRunner(),
-            "norm_role_abstraction": NormRoleAbstractionRunner(),
             "ci_reasoning": CIReasoningRunner(),
             "ci_extraction": CIExtractionRunner(),
+            # Adopted from lfpw 2026-12-20 (BookNLP runs outside the DAG: run_booknlp.py).
+            "front_matter": FrontMatterRunner(),
+            "party_multiparty": PartyMultipartyRunner(),
+            "party_linking": PartyLinkingRunner(),
+            "abstraction_values": AbstractionValuesRunner(),
+            "abstraction_level": AbstractionLevelRunner(),
         }
     return _STAGE_REGISTRY.copy()

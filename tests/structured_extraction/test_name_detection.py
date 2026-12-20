@@ -2,7 +2,12 @@
 
 The manual per-book blocklist only covered the 10-novel corpus; the spaCy
 PERSON-NER layer is what keeps QA coverage on novels nobody hand-listed.
-These tests exercise the real en_core_web_sm model (installed in the venv).
+These tests exercise the real en_core_web_sm model, a project dependency
+(pyproject; lfpw d-0075): a missing model is an error, not a skip.
+
+The flagging of names in extracted norms is tested through the stage in
+test_extraction_stages.py (TestNormExtraction), since lfpw's norm_extraction
+(2026-12-20) flags inline rather than through ``_validate_norm_quality``.
 """
 
 import pandas as pd
@@ -15,10 +20,9 @@ from dagspaces.structured_extraction.name_detection import PersonNameDetector
 def ner_detector():
     det = PersonNameDetector(blocklist={"big brother", "monte cristo"},
                              use_ner=True)
-    # Skip NER-dependent tests cleanly if the model cannot load here.
+    # Raises if en_core_web_sm is missing (d-0075): install it, do not skip.
     from dagspaces.structured_extraction.name_detection import _get_nlp
-    if _get_nlp() is None:
-        pytest.skip("spaCy en_core_web_sm unavailable")
+    _get_nlp()
     return det
 
 
@@ -98,73 +102,6 @@ class TestPersonEntityPrecisionFilter:
                 self.text, self.start_char = text, start
 
         assert _plausible_person(_Ent("inn", 17), "The women of the inn") is False
-
-
-class TestRevalidationAfterAbstraction:
-    def test_stale_flags_replaced_and_preserved(self):
-        from omegaconf import OmegaConf
-        from dagspaces.structured_extraction.stages.norm_role_abstraction import (
-            revalidate_norm_quality,
-        )
-        cfg = OmegaConf.create(
-            {"norm_quality": {"use_ner": False,
-                              "character_blocklist": ["valjean"]}}
-        )
-        df = pd.DataFrame([
-            {   # abstraction cleaned the name → stale fail must flip to pass
-                "raz_norm_subject": "a mayor",
-                "raz_norm_act": "ought to protect the vulnerable",
-                "raz_condition_of_application": "",
-                "raz_norm_articulation": "A mayor ought to protect the vulnerable.",
-                "norm_quality_flags": "named_char_in_subject:valjean",
-                "norm_quality_passed": False,
-            },
-            {   # abstraction leaked the name → pass must flip to fail
-                "raz_norm_subject": "valjean",
-                "raz_norm_act": "must conceal his past",
-                "raz_condition_of_application": "",
-                "raz_norm_articulation": "Valjean must conceal his past.",
-                "norm_quality_flags": None,
-                "norm_quality_passed": True,
-            },
-        ])
-        out = revalidate_norm_quality(df, cfg)
-        assert out["norm_quality_passed"].tolist() == [True, False]
-        assert out["pre_abstraction_norm_quality_passed"].tolist() == [False, True]
-        assert "named_char_in_subject:valjean" in out["norm_quality_flags"][1]
-
-
-class TestNormValidationIntegration:
-    def test_validate_norm_quality_uses_detector(self):
-        from dagspaces.structured_extraction.stages.norm_extraction import (
-            _validate_norm_quality,
-        )
-        det = PersonNameDetector(blocklist={"valjean"}, use_ner=False)
-        row = {
-            "raz_norm_subject": "valjean",
-            "raz_norm_act": "must conceal his past",
-            "raz_condition_of_application": "",
-            "raz_norm_articulation": "Mr. Madeleine ought to hide his identity.",
-        }
-        out = _validate_norm_quality(dict(row), det)
-        assert out["norm_quality_passed"] is False
-        assert "named_char_in_subject:valjean" in out["norm_quality_flags"]
-        assert "titled_name_in_articulation" in out["norm_quality_flags"]
-
-    def test_clean_norm_passes(self):
-        from dagspaces.structured_extraction.stages.norm_extraction import (
-            _validate_norm_quality,
-        )
-        det = PersonNameDetector(use_ner=False)
-        row = {
-            "raz_norm_subject": "a mayor",
-            "raz_norm_act": "ought to protect the vulnerable",
-            "raz_condition_of_application": "when they hold public office",
-            "raz_norm_articulation": "A mayor ought to protect the vulnerable.",
-        }
-        out = _validate_norm_quality(dict(row), det)
-        assert out["norm_quality_passed"] is True
-        assert out["norm_quality_flags"] is None
 
 
 class TestAmbiguousBlocklistNames:

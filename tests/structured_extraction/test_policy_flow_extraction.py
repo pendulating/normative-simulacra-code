@@ -2,22 +2,20 @@
 
 Plan: wiki/2026-08-05_distilled_grounding_plan.md
 
-The experiment re-runs the fiction flow pipeline with the fine-tuned policies
-substituted for the Gemma-4-31B teacher, then recompares each arm's own
-appropriateness label against the norm-grounded one. The measurement only means
-anything if the ONLY thing that changed is the weights, so the tests here pin
-the two invariants that make that true:
+The experiment re-ran the fiction flow pipeline with the fine-tuned policies in
+place of the Gemma-4-31B teacher. Its pipelines (COLM_flows_fiction_policy, a
+prompt-identical clone of COLM_flows_fiction_prefetched_gemma4) and the COLM
+prompts and stages it depended on live at tag colm-extraction-2026 since the lfpw
+extraction stages replaced them (2026-12-20); the teacher-identity tests went
+with them, as they can only hold at that tag.
 
-  1. `COLM_flows_fiction_policy` prompts and generation settings are identical
-     to `COLM_flows_fiction_prefetched_gemma4`'s. If someone "tidies" a prompt
-     selection or drops the 24576 context override, the arms stop being
-     comparable to the published 30.9% and nothing downstream would notice.
-  2. LoRA survives the pipeline's engine overrides. A silently-empty
-     `lora_path` turns three tuned arms into three copies of the base model —
-     a failure that produces perfectly plausible numbers.
-
-The contamination-bookkeeping test (the 503-chunk doubly-held-out set) is
-artifact-dependent and skips when the training records are not on disk.
+Kept here:
+  1. LoRA resolution: each tuned arm composes with a non-empty `lora_path`, and
+     the base arm with none, under the current flow pipeline. A silently-empty
+     `lora_path` turns tuned arms into copies of the base model.
+  2. The contamination bookkeeping (the 503-chunk doubly-held-out set), which is
+     about the training records, not the pipeline. It skips when they are not on
+     disk.
 """
 
 from __future__ import annotations
@@ -26,16 +24,13 @@ import json
 from pathlib import Path
 
 import pytest
-import yaml
 from hydra import compose, initialize_config_dir
 
 import dagspaces.structured_extraction
 
 CONF_DIR = Path(dagspaces.structured_extraction.__file__).parent / "conf"
-PIPELINE_DIR = CONF_DIR / "pipeline"
 
-POLICY = "COLM_flows_fiction_policy"
-TEACHER = "COLM_flows_fiction_prefetched_gemma4"
+PIPELINE = "fiction_flows_prefetched"
 
 ROOT = Path(__file__).resolve().parents[2]
 M2_TRACES = ROOT / (
@@ -55,79 +50,20 @@ EXPECTED = {
 }
 
 
-def _body(pipeline: str) -> dict:
-    return yaml.safe_load((PIPELINE_DIR / f"{pipeline}.yaml").read_text()) or {}
-
-
-def _nodes(pipeline: str) -> dict:
-    return _body(pipeline)["pipeline"]["graph"]["nodes"]
-
-
-def test_policy_pipeline_prompts_match_the_teacher_run():
-    """Same prompt selections as the gold-label run — the whole comparison
-    rests on prompt identity, so this is not a style preference."""
-    pol, teach = _body(POLICY), _body(TEACHER)
-    for key in ("prompt_ci_reasoning", "prompt_ci_extraction"):
-        assert pol[key] == teach[key], (
-            f"{POLICY} selects {key}={pol[key]!r} but the teacher run used "
-            f"{teach[key]!r}. The arms are no longer comparable to the "
-            f"published 30.9% reclassification rate."
-        )
-
-
-def test_policy_pipeline_keeps_the_teacher_generation_budget():
-    """max_tokens per stage must match the teacher's.
-
-    A shorter budget truncates mid-JSON, which parses as
-    has_information_exchange=False and biases against long chunks — exactly
-    the failure the teacher config's 24576 comment documents.
-    """
-    pol, teach = _nodes(POLICY), _nodes(TEACHER)
-    for stage in ("ci_reasoning", "ci_extraction"):
-        p = pol[stage]["overrides"]["sampling_params.max_tokens"]
-        t = teach[stage]["overrides"]["sampling_params.max_tokens"]
-        assert p == t, f"{stage}: policy max_tokens {p} != teacher {t}"
-
-
-def test_policy_pipeline_keeps_the_24576_context_override():
-    """706 of 2,993 fiction10 prompts exceed 16384 with the system prompt +
-    book summary. The model yamls say 16384; the pipeline must override."""
-    for stage, spec in _nodes(POLICY).items():
-        got = spec["overrides"]["model.engine_kwargs.max_model_len"]
-        assert got == 24576, f"{stage}: max_model_len {got}, expected 24576"
-
-
-def test_policy_pipeline_preserves_lora():
-    """enable_lora must survive the engine overrides on every stage.
-
-    An adapter that fails to load makes the tuned arms silently identical to
-    the base model, and the resulting table would look entirely reasonable.
-    """
-    for stage, spec in _nodes(POLICY).items():
-        ov = spec["overrides"]
-        assert ov.get("model.engine_kwargs.enable_lora") is True, (
-            f"{stage}: enable_lora not set in overrides"
-        )
-        assert ov.get("model.engine_kwargs.max_lora_rank") == 64, (
-            f"{stage}: max_lora_rank must be 64 (all camera-ready adapters "
-            f"are r=64)"
-        )
-
-
 @pytest.mark.parametrize(
     "arm",
     ["qwen3.5-9b/sft-canonical", "qwen3.5-9b/m2-full-ckpt450",
      "qwen3.5-9b/k3-verdict"],
 )
 def test_tuned_arms_resolve_a_lora_path(arm):
-    """Each tuned arm composes with a non-empty lora_path under this pipeline."""
+    """Each tuned arm composes with a non-empty lora_path under the flow pipeline."""
     with initialize_config_dir(config_dir=str(CONF_DIR), version_base="1.3"):
         cfg = compose(
             config_name="config",
-            overrides=[f"pipeline={POLICY}", f"model={arm}"],
+            overrides=[f"pipeline={PIPELINE}", f"model={arm}"],
         )
     lora = str(cfg.model.get("lora_path") or "")
-    assert lora, f"{arm} composed with an empty lora_path under {POLICY}"
+    assert lora, f"{arm} composed with an empty lora_path under {PIPELINE}"
 
 
 def test_base_arm_has_no_lora_path():
@@ -135,7 +71,7 @@ def test_base_arm_has_no_lora_path():
     with initialize_config_dir(config_dir=str(CONF_DIR), version_base="1.3"):
         cfg = compose(
             config_name="config",
-            overrides=[f"pipeline={POLICY}", "model=qwen3.5-9b/instruct"],
+            overrides=[f"pipeline={PIPELINE}", "model=qwen3.5-9b/instruct"],
         )
     assert not str(cfg.model.get("lora_path") or "")
 

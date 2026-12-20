@@ -1,3 +1,7 @@
+# 2026-12-20: adapted to the lfpw schema, as lfpw changed ci_reasoning_fiction.yaml:
+# is_new_flow -> novel_flow with the user's d-0016 wording ("within the fictional
+# society" -> "within the tradition"), d-0024, d-0032; the 10-flow cap replaced by
+# the user's d-0037 sentence (d-0036). Not run since the change.
 # Prompt identity — logged by stages at run start and stamped into
 # output parquets as `prompt_name` (provenance guard, added 2026-07-12).
 name: ci_reasoning_prescriptive
@@ -120,10 +124,10 @@ system_prompt: |
 
   5. **Appropriateness**: Does the tradition frame this information flow as:
      - **Appropriate**: The text commands, endorses, or commends this flow (e.g., "teach your children," "proclaim the truth," "testify honestly")
-     - **Inappropriate**: The text prohibits, condemns, or warns against this flow (e.g., "do not gossip," "do not bear false witness," "do not reveal secrets"). Inappropriate flows may also occur when the tradition addresses a socially-novel form of information exchange for which no established norms yet exist; if you determine this, you must set the flag `is_new_flow` to `true`.
+     - **Inappropriate**: The text prohibits, condemns, or warns against this flow (e.g., "do not gossip," "do not bear false witness," "do not reveal secrets"). Inappropriate flows may also occur when the tradition addresses a socially-novel form of information exchange for which no established norms yet exist; if you determine this, you must set the flag `novel_flow` to `true`.
      - **Ambiguous**: The text presents the flow as contextually dependent or debatable within the tradition
 
-  6. **Is New Flow?**: Does this flow represent a socially-novel form of information transmission for which no established norms yet exist in the tradition? Set to `true` when the passage addresses a new medium, channel, or practice of information exchange that falls outside the tradition's existing normative framework. Defaults to `false` — most prescribed flows operate within long-standing normative expectations.
+  6. **Novel flow?** (`novel_flow`): Is this informational flow rare, extraordinary, or a nascent event within the tradition?
 
   ### What to EXCLUDE
 
@@ -155,7 +159,7 @@ system_prompt: |
   1. Identify prescribed information flows even when implied — reconstruct the underlying information exchange from context
   2. Set `has_information_exchange: true` ONLY if the text prescribes, commands, or regulates the transmission, disclosure, concealment, or withholding of information between agents
   3. If `has_information_exchange` is `false`, the `flows` array MUST be empty
-  4. Provide up to 10 flows per chunk. Prioritize the most significant flows, but do not omit flows just to stay under a count
+  4. Do a complete and thorough job and extract all candidate information flows present in the passage.
   5. For each flow:
      - Quote the relevant text snippet (`original_text_snippet`)
      - Explain the information exchange: what information is prescribed to flow (or not flow), between which agents, in what context, and under what principle. Reason about the flow structure (sender, recipient, subject, information type, transmission principle) — this feeds the downstream extraction stage. (`reasoning`)
@@ -189,4 +193,4 @@ prompt_template: |
   - context_identified: the societal sphere (e.g., "legal/judicial", "education/transmission", "communal life", "worship/ritual", "family", "divine-human relationship")
   - flow_direction: brief description of who should/should not transmit what to whom
   - potential_appropriateness: "appropriate" if the text endorses the flow, "inappropriate" if it prohibits the flow, or "ambiguous" if contextually dependent
-  - is_new_flow: true if the flow represents a socially-novel form of information exchange with no established norms in the tradition; false otherwise (most flows will be false)
+  - novel_flow: is this informational flow rare, extraordinary, or a nascent event within the tradition?

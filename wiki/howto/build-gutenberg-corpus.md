@@ -99,16 +99,16 @@ prefetched pipeline:
 
 ```bash
 export FICTION_CHUNKS_PATH=$GUTENBERG_CACHE_ROOT/chunks_top50_en.parquet
-python -m dagspaces.structured_extraction.cli pipeline=COLM_norms_fiction_prefetched_gemma4
+python -m dagspaces.structured_extraction.cli pipeline=fiction_norms_prefetched
 ```
 
 The output schema is a superset of the legacy `chunks.parquet` —
 `gutenberg_id, chunk_id, article_text, chunk_size, book_title,
 book_author, book_summary` — so `norm_reasoning`, `norm_extraction`,
-`norm_role_abstraction`, `ci_reasoning`, and `ci_extraction` consume it
-unchanged. `book_summary` is left blank by default; pass
-`--summaries-json data/fiction_novel_summaries.json` to `materialize` to
-populate it from a Wikipedia-derived JSON map.
+`ci_reasoning`, and `ci_extraction` consume it unchanged. Since 2026-12-20 the
+stages ignore `book_title`/`book_author`/`book_summary`: the prompts have no
+book-context slot (lfpw d-0008). The cleaner is v2 since that date; its cache
+folders are `raw_clean2/` and `chunks/clean2_cs…`, apart from the v1 cache.
 
 ## Notes
 

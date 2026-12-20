@@ -1,0 +1,22 @@
+# The fiction10 corpus of fiction_sample_for_colm.yaml, with the front matter of
+# Pride and Prejudice cut at its first sentence (lfpw d-0039). The other books
+# keep their front matter unless pipeline=fiction_front_matter is run first
+# (lfpw d-0060); fiction_fetch then takes its table as FRONT_MATTER_PATH, and
+# this text_start entry must be removed (a book may not set both).
+gutenberg_ids:
+  - 1342  # Pride and Prejudice
+  - 11    # Alice's Adventures in Wonderland
+  - 145   # Middlemarch
+  - 541   # The Age of Innocence
+  - 1023  # Bleak House
+  - 135   # Les Miserables
+  - 1399  # Anna Karenina
+  - 4078  # The Picture of Dorian Gray
+  - 1184  # The Count of Monte Cristo
+text_urls:
+  - id: "1984"
+    url: "https://gutenberg.net.au/ebooks01/0100021.txt"
+text_start:
+  "1342": "It is a truth universally acknowledged"
+chunk_size: 6000
+overlap: 1000

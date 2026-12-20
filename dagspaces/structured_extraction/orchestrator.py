@@ -147,19 +147,23 @@ def execute_stage_job(context_data: dict[str, Any]) -> dict[str, Any]:
                     prefer_cols = None
                     if node.stage == "norm_reasoning":
                         prefer_cols = [
-                            "norm_snippet", "reasoning_trace",
-                            "preliminary_normative_force", "governs_information_flow",
-                            "has_prescriptive_content", "norm_count", "article_text",
+                            "has_prescriptive_content", "norm_count",
+                            "norm_reasoning_text", "norm_reasoning_error",
+                            "norm_snippet_in_chunk_count", "article_text",
+                            "gutenberg_id", "chunk_id",
                         ]
                     elif node.stage == "norm_extraction":
                         prefer_cols = [c for c in df_out.columns if c.startswith("raz_")]
-                        for extra in ["norm_snippet", "article_text", "gutenberg_id", "chunk_id"]:
+                        for extra in ["extracted_norm_index", "norm_extraction_error",
+                                      "norm_quality_flags", "norm_snippet", "article_text",
+                                      "gutenberg_id", "chunk_id"]:
                             if extra in df_out.columns and extra not in prefer_cols:
                                 prefer_cols.append(extra)
                     elif node.stage == "ci_reasoning":
                         prefer_cols = [
                             "has_information_exchange", "ci_flow_count",
-                            "ci_reasoning_json", "ci_reasoning_parse_error",
+                            "ci_reasoning_json", "ci_reasoning_error",
+                            "ci_snippet_in_chunk_count",
                             "article_text", "gutenberg_id", "chunk_id",
                         ]
                     elif node.stage == "ci_extraction":

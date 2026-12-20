@@ -1,3 +1,6 @@
+# 2026-12-20: adapted to the lfpw schema, as lfpw changed ci_extraction_fiction.yaml
+# (d-0045): the "Is New Flow" bullet is "novel_flow" with the user's d-0016 wording
+# ("within the fictional society" -> "within the tradition"). Not run since the change.
 # Prompt identity — logged by stages at run start and stamped into
 # output parquets as `prompt_name` (provenance guard, added 2026-07-12).
 name: ci_extraction_prescriptive
@@ -55,7 +58,7 @@ system_prompt: |
     - "ambiguous" — the text presents the flow as contextually dependent or debatable
   - **Norms Invoked**: The specific societal expectation the text establishes. State it as the tradition would: e.g., "A Muslim must not spy on or backbite fellow Muslims" or "Parents are obligated to teach the Torah to their children" — not just "anti-gossip" or "education."
   - **Norm Source**: "explicit" (directly stated as a command or teaching), "implicit" (illustrated through parable, consequence, or example), or "both"
-  - **Is New Flow**: Whether this represents a socially-novel form of information transmission for which no established norms yet exist in the tradition. Set to `true` when the text addresses a form of information exchange that the tradition is encountering for the first time or that falls outside its existing normative framework — e.g., a new medium of communication, or a social practice the tradition has not yet legislated. Defaults to `false`; most prescribed flows operate within the tradition's existing normative expectations.
+  - **novel_flow**: is this informational flow rare, extraordinary, or a nascent event within the tradition?
   - **Confidence (qualitative)**: Your qualitative confidence in the extraction on a 5-point scale:
     - "very_uncertain" — speculative; weak textual evidence
     - "uncertain" — plausible but significant ambiguity in one or more tuple components

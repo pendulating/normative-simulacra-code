@@ -23,14 +23,28 @@ def catalog_path() -> Path:
     return p / "catalog_latest.parquet"
 
 
+def _clean_prefix() -> str:
+    """``""`` for cleaner v1 (the original folder names), else ``clean<N>``.
+
+    The cache holds cleaned text only, so each cleaner version gets its own
+    folders (see ``chunking.CLEANER_VERSION``).
+    """
+    from .chunking import CLEANER_VERSION
+
+    return "" if CLEANER_VERSION == 1 else f"clean{CLEANER_VERSION}"
+
+
 def raw_dir() -> Path:
-    p = cache_root() / "raw"
+    prefix = _clean_prefix()
+    p = cache_root() / (f"raw_{prefix}" if prefix else "raw")
     p.mkdir(parents=True, exist_ok=True)
     return p
 
 
 def chunks_dir(chunk_size: int, overlap: int) -> Path:
-    p = cache_root() / "chunks" / f"cs{chunk_size}_o{overlap}"
+    prefix = _clean_prefix()
+    name = f"cs{chunk_size}_o{overlap}"
+    p = cache_root() / "chunks" / (f"{prefix}_{name}" if prefix else name)
     p.mkdir(parents=True, exist_ok=True)
     return p
 

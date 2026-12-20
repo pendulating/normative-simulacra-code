@@ -1,3 +1,8 @@
+# Adopted 2026-12-20 from lfpw@a3cecf1:dagspaces/historical_norms/stages/_utils.py; it replaces
+# the COLM 2026 version (tag colm-extraction-2026). "trawler" below is this repo;
+# d-NNNN ids are lfpw's decisions (/share/ju/matt/lfpw/notebooks/decisions.jsonl).
+# Ported from trawler@e7100b0:dagspaces/historical_norms/stages/_utils.py (2026-10-08).
+# extract_json (json_repair fallback) removed per d-0001; the rest is verbatim.
 """Shared utilities for structured_extraction stage implementations."""
 
 import json
@@ -28,21 +33,6 @@ def announce_prompt(stage_name: str, prompt_cfg: Any, system_prompt: str) -> str
         flush=True,
     )
     return name
-
-
-def extract_json(gen_text: str) -> tuple[dict | None, str | None]:
-    """Parse JSON from LLM output, with ``json_repair`` fallback.
-
-    Delegates to :func:`dagspaces.common.json_extraction.extract_json_from_text`
-    with ``repair=True`` (matching this function's historical behavior of
-    always attempting ``json_repair`` when installed).
-
-    Returns ``(parsed_dict, None)`` on success or ``(None, error_message)``
-    on failure.
-    """
-    from dagspaces.common.json_extraction import extract_json_from_text
-
-    return extract_json_from_text(gen_text, repair=True)
 
 
 # Columns that commonly cause Arrow serialization failures across all stages.

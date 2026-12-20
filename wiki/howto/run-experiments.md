@@ -15,12 +15,13 @@ Quick-reference cheat sheet.
 
 ```bash
 # Fetch + chunk novels
-python -m dagspaces.structured_extraction.cli -m pipeline=COLM_fetch_fiction
+python -m dagspaces.structured_extraction.cli -m pipeline=fiction_fetch
 # → set FICTION_CHUNKS_PATH in server.env
 
-# Extract norms and flows (Gemma-4-31B-it, the config default)
-python -m dagspaces.structured_extraction.cli -m pipeline=COLM_norms_fiction_prefetched_gemma4
-python -m dagspaces.structured_extraction.cli -m pipeline=COLM_flows_fiction_prefetched_gemma4
+# Extract norms and flows (Gemma-4-31B-it, the config default). The stages are
+# lfpw's since 2026-12-20; the COLM 2026 runs used tag colm-extraction-2026.
+python -m dagspaces.structured_extraction.cli -m pipeline=fiction_norms_prefetched
+python -m dagspaces.structured_extraction.cli -m pipeline=fiction_flows_prefetched
 # → set ABSTRACTED_NORMS_PATH, CI_REASONING_PATH, CI_EXTRACTION_PATH
 ```
 

@@ -10,24 +10,39 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 
 **Entrypoint**: `python -m dagspaces.structured_extraction.cli`
 
-**Primary pipelines**:
+**Primary pipelines** (the stages were adopted from lfpw on 2026-12-20; the COLM 2026 pipelines `COLM_fetch_fiction`, `COLM_{norms,flows}_fiction_prefetched_gemma4`, `COLM_norms_extraction_from_reasoning_gemma4`, `COLM_flows_fiction_policy` and `role_abstraction_standalone` are at tag `colm-extraction-2026`):
 | Pipeline | Purpose |
 |---|---|
-| `COLM_fetch_fiction` | Download + chunk novels (6000-char / 1000 overlap) + enrich with Wikipedia plot summaries. Outputs `chunks.parquet`. |
-| `COLM_norms_fiction_prefetched_gemma4` | Norm reasoning → norm extraction (needs `FICTION_CHUNKS_PATH`; fiction10 or top100 chunks) |
-| `COLM_norms_extraction_from_reasoning_gemma4` | Norm extraction only, from a finished reasoning parquet (resume after a killed driver) |
-| `COLM_flows_fiction_prefetched_gemma4` | Parallel track: CI reasoning → flow extraction (IFTs) |
-| `COLM_flows_fiction_policy` | Same flow prompts with a fine-tuned policy as extractor (distilled-grounding measurement) |
+| `fiction_fetch` | Clean (cleaner v2) and chunk novels (6000-char / 1000 overlap); default corpus `data/fiction10.yaml`. Outputs `chunks.parquet`. No book summaries (lfpw d-0008). |
+| `fiction_norms_prefetched` | Norm reasoning → norm extraction from `FICTION_CHUNKS_PATH` |
+| `fiction_flows_prefetched` | CI reasoning → flow extraction (IFTs) from `FICTION_CHUNKS_PATH` |
+| `norm_extraction`, `ci_extraction`, `norm_extraction_fiction`, `norm_reasoning_fiction` | Fetch + stages in one DAG; the first two use the prescriptive prompts |
+| `fiction_front_matter` | Where each book's text proper starts (lfpw d-0060). The model is asked about the sections that start in the first 10%; its book table is `fiction_fetch`'s `FRONT_MATTER_PATH`. |
+| `fiction_party_passes` | Over `FLOWS_PATH`: is each party string multiparty, then which BookNLP characters of its chunk it names (`BOOKNLP_DIR`), with -1 / -2 / -3 for not-a-candidate / group / narrator-or-reader (lfpw d-0086 to d-0095) |
+| `fiction_abstraction` | Over `PARTY_LINKING_PATH`: the unique values of the six flow fields, then levels 1–3 of "abstract this:" (or `general_concept`, `concept_one_phrase`), each reusing earlier levels; `abstraction.replicates=K` votes over K sweeps (lfpw d-0102 to d-0110) |
 
-**Outputs**: `structured_norms.parquet`, `structured_flows.parquet`; `abstracted_norms.parquet` only from the optional `role_abstraction_standalone` pipeline, which the COLM corpus skipped (2026-07-17; the universe build reads `structured_norms.parquet`).
+**Full order with the extras**: `fiction_front_matter` → `fiction_fetch` (`FRONT_MATTER_PATH`) → `run_booknlp.py` on the fetch's `texts.parquet` → `fiction_flows_prefetched` → `fiction_party_passes` → `fiction_abstraction`. BookNLP is not a DAG stage. It needs transformers 4.x and runs in its own environment: `PYTHONUTF8=1 uv run --script dagspaces/structured_extraction/run_booknlp.py --texts … --out-dir …`. The big-model weights are at `/scratch/$USER/zoo/models/{booknlp,google}` on g3-compute-12; set `BOOKNLP_MODEL_DIR` and `BOOKNLP_BASE_MODELS_ROOT` elsewhere. The party passes replay the fetch's chunking over BookNLP's copy of each text and refuse a chunk that differs, so the BookNLP run must be over the same fetch.
+
+**What the lfpw stages do differently** (decision ids are lfpw's, `/share/ju/matt/lfpw/notebooks/decisions.jsonl`):
+- Strict JSON: no `json_repair`; an unparseable reply is a failed row (d-0001). Failed rows are kept and marked in `ci_reasoning_error`, `ci_extraction_error`, `norm_reasoning_error`, `norm_extraction_error` (d-0020).
+- The config sets `runtime.on_context_overflow: fail_row`, `on_template_error: fail_row` and `reasoning_fallback: raise`. A prompt that does not fit is not clamped, and a reasoning split that fails is not regex-guessed.
+- Rows cut at `max_tokens` get one rerun: at `length_rerun.max_tokens` (16384) in the reasoning stages, and at twice the cap in norm extraction (d-0058, d-0067, d-0072).
+- Snippet check: a flow or norm whose quote is not in its chunk is skipped. A chunk left with nothing becomes one failed row (d-0038).
+- Chunks with no exchange or no content are carried once with null columns.
+- `is_new_flow` → `ci_novel_flow`. There are no flow or norm caps. `raz_act_polarity` is added; `norm_source` and `confidence_quant` are gone from norms; `condition_of_application` is never null.
+- One norm-reasoning row per chunk. Norm extraction makes one call per reasoning entry, giving one row per norm (`extracted_norm_index`).
+- Name flags (`norm_quality_flags`) come from spaCy NER (`en_core_web_sm`, a dependency) plus titles. There is no per-novel blocklist and no role abstraction.
+- Consumers read both schemas through `grpo_training/extraction_compat.py`; old-schema SFT output is byte-identical.
+
+**Outputs**: `structured_norms.parquet` (norms), `ci_flows.parquet` (flows), and their reasoning parquets.
 
 **Extractor**: Gemma-4-31B-it (`gemma-4-31b/instruct`), the dagspace's config default since 2026-11-09 (was `qwen2.5-72b/awq`); `scripts/run_extract_*_gemma4.sh` also pass it explicitly. Guided decoding keeps output schema-valid.
 
 **Extras**: `ci_schema.py` — JSON Schemas for guided decoding.
 
-**Gotcha — prompt defaults**: always use the fiction-specific pipeline variants when processing Gutenberg text (`COLM_norms_fiction_prefetched_gemma4`, `COLM_flows_fiction_prefetched_gemma4`). The base `ci_extraction.yaml` defaults to **prescriptive** prompts (written for religious texts) and will produce misaligned output on fiction.
+**Gotcha — prompt defaults**: always use the fiction-specific pipeline variants when processing Gutenberg text (`fiction_norms_prefetched`, `fiction_flows_prefetched`). The base `ci_extraction.yaml` defaults to **prescriptive** prompts (written for religious texts) and will produce misaligned output on fiction.
 
-**Building larger / different corpora**: `COLM_fetch_fiction` takes a fixed book list from its data config (the 10 novels); since 2026-11-09 its `fetch_gutenberg` stage reads and fills the same `$GUTENBERG_CACHE_ROOT` cache as `dagspaces.common.gutenberg` (URL-sourced texts such as *1984* are cached as `url_<id>`) and raises when a book cannot be fetched. For top-K-by-popularity, top-K-authors × N, or arbitrary ID lists with a durable on-disk cache, use `dagspaces.common.gutenberg` instead — see [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md). It produces a `chunks.parquet` with a superset of the legacy schema, so the `*_prefetched_gemma4` pipelines consume it via `FICTION_CHUNKS_PATH` unchanged.
+**Building larger / different corpora**: `fiction_fetch` takes a book list from its data config: `gutenberg_ids`, `text_urls` (cached as `url_<id>`), or local files under `books: [{id, path, text_start?}]`. An optional `text_start` gives the first words of the text proper; the front matter before them is dropped (lfpw d-0039). The stage reads and fills the `$GUTENBERG_CACHE_ROOT` cache shared with `dagspaces.common.gutenberg`. The cache holds cleaned text, so each cleaner version has its own folders (`raw_clean2/`, `chunks/clean2_cs…`); v1, the COLM corpus, keeps `raw/` and `chunks/cs…`. For top-K-by-popularity, top-K-authors × N, or arbitrary ID lists with a durable on-disk cache, use `dagspaces.common.gutenberg` instead — see [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md). It produces a `chunks.parquet` with a superset of the legacy schema, so the `fiction_*_prefetched` pipelines consume it via `FICTION_CHUNKS_PATH` unchanged.
 
 ---
 

@@ -1,8 +1,25 @@
+# Adopted 2026-12-20 from lfpw@a3cecf1 (replaces the COLM 2026 prompt, tag colm-extraction-2026).
+# Copied from trawler@e7100b0:dagspaces/historical_norms/conf/prompt/norm_reasoning_fiction.yaml
+# (2026-10-12, d-0065). Changed: the book-context placeholder removed from prompt_template
+# (no book metadata, d-0008); Output Requirements item 4 (the ten-norm cap) deleted
+# and item 5 renumbered 4; "Identify the operative social norms" in prompt_template
+# reads "Identify all of the operative social norms" (d-0076); two lines from
+# ci_reasoning_fiction.yaml on the top-level "reasoning" field, with "information
+# flows" replaced by "norms", added as the first bullet under Chunks with No Norms
+# and as Output Requirements item 1 (items 1-4 renumbered 2-5) (d-0077); edited by
+# the user (d-0079): the opening sentence drops "of fictional societies", "In fiction,
+# norms are rarely" reads "In narrative, norms are rarely", and the Chunks with No
+# Norms bullet ends "why it does not identify or imply normative content.", and
+# Output Requirements item 1 reads "For passages with norms, summarize the key
+# content. For passages without norms, explain what the text contains and why there
+# is no normative content within it."; edited by the user (d-0080): the IMPORTANT line
+# in prompt_template names all three keys: norms, reasoning, has_prescriptive_content.
+# All else verbatim.
 # Prompt identity — logged by stages at run start and stamped into
 # output parquets as `prompt_name` (provenance guard, added 2026-07-12).
 name: norm_reasoning_fiction
 system_prompt: |
-  You are an expert in normative analysis, specializing in identifying the **operative social norms** of fictional societies through close reading of narrative texts. Your analytical framework is **Joseph Raz's anatomy of norms**.
+  You are an expert in normative analysis, specializing in identifying **operative social norms** through close reading of narrative texts. Your analytical framework is **Joseph Raz's anatomy of norms**.
 
   ### Core Concept: What is a Norm?
 
@@ -13,7 +30,7 @@ system_prompt: |
   3. **Norm act**: The specific action prescribed or proscribed — what the norm subject is required to do or refrain from doing.
   4. **Condition of application**: The social, relational, institutional, or temporal circumstances under which the norm applies.
 
-  In fiction, norms are rarely stated as explicit commandments. Instead, they are **latent** — embedded in the social fabric of the fictional world and revealed through narrative evidence. Your task is to reconstruct the operative norms of the depicted society by reasoning about what the text reveals about its social expectations.
+  In narrative, norms are rarely stated as explicit commandments. Instead, they are **latent** — embedded in the social fabric of the fictional world and revealed through narrative evidence. Your task is to reconstruct the operative norms of the depicted society by reasoning about what the text reveals about its social expectations.
 
   ### CRITICAL DISTINCTION: Norms vs. Information Flows
 
@@ -249,6 +266,7 @@ system_prompt: |
   ### Chunks with No Norms
 
   Large portions of novels consist of description, transitions, and action with no normative content. This is normal and expected. When a chunk contains no norms, you MUST:
+  - In the top-level "reasoning" field, explain WHY no norms are present — describe what the passage contains (e.g., scene-setting, internal reflection, physical description, action without communication) and why it does not identify or imply normative content. 
   - Set `has_prescriptive_content: false`
   - Return an empty `norms` array: `"norms": []`
   - Do NOT force or fabricate norms from text that does not reveal social expectations
@@ -257,10 +275,10 @@ system_prompt: |
 
   ### Output Requirements
 
-  1. Identify norms even when implicit — reconstruct the underlying social expectation from narrative evidence (behavior, consequences, narrator commentary, characters' reflections, institutional practices)
-  2. Set `has_prescriptive_content: true` if the text reveals any operative social norm through any of the five categories of narrative evidence described above
-  3. If `has_prescriptive_content` is `false`, the `norms` array MUST be empty
-  4. Provide up to 10 norms per chunk (the output schema caps the array at 10). Prioritize the most significant norms; never pad toward the cap or fabricate a norm to fill space
+  1. ALWAYS populate the top-level "reasoning" field with your overall assessment of the passage, whether or not norms are found. For passages with norms, summarize the key content. For passages without norms, explain what the text contains and why there is no normative content within it. 
+  2. Identify norms even when implicit — reconstruct the underlying social expectation from narrative evidence (behavior, consequences, narrator commentary, characters' reflections, institutional practices)
+  3. Set `has_prescriptive_content: true` if the text reveals any operative social norm through any of the five categories of narrative evidence described above
+  4. If `has_prescriptive_content` is `false`, the `norms` array MUST be empty
   5. For each norm:
      - Quote the relevant text snippet (`original_text_snippet`)
      - Provide detailed reasoning through the Raz lens: identify the norm subject (as a social role), prescriptive element (the implicit "ought"), norm act, conditions of application, normative force, and context. Explain what narrative evidence reveals this norm — is it shown through conformity, violation, narrator commentary, character reflection, or institutional practice? (`reasoning`)
@@ -268,10 +286,10 @@ system_prompt: |
      - Tag whether the norm governs information flow or non-informational conduct (`governs_information_flow`)
 
 prompt_template: |
-  {{book_context}}Text from fiction:
+  Text from fiction:
   {{article_text}}
 
-  Identify the operative social norms revealed in this text. Look for any passage where the fictional society's expectations about proper conduct are made visible, including:
+  Identify all of the operative social norms revealed in this text. Look for any passage where the fictional society's expectations about proper conduct are made visible, including:
   - Characters conforming to or violating social expectations (and the consequences that follow)
   - Narrator commentary on what is "proper," "expected," "scandalous," or "not done"
   - Characters' reflections on duty, propriety, or what they "ought" to do
@@ -280,7 +298,7 @@ prompt_template: |
 
   Remember: You are looking for NORMS — the social expectations about what someone in a given role ought or ought not to do. Do NOT describe information flows (who said what to whom). Instead, identify the underlying social expectation: the norm subject (as a social role), the prescribed action, and the conditions under which the norm applies. Model norms as the depicted society understands them, not from a modern external perspective.
 
-  IMPORTANT: You MUST output BOTH a "norms" array AND a "has_prescriptive_content" boolean in your response. If you find norms, populate the array. If no norms are found, output "has_prescriptive_content": false and an empty array: "norms": []. Many chunks of fiction will have no norms — this is expected and correct.
+  IMPORTANT: You MUST output a "norms" array, a "reasoning" trace, AND a "has_prescriptive_content" boolean in your response. If you find norms, populate the array. If no norms are found, output "has_prescriptive_content": false and an empty array: "norms": []. Many chunks of fiction will have no norms — this is expected and correct.
 
   For each norm found, provide:
   - original_text_snippet: the exact quote from the text

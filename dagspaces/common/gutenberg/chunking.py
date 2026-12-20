@@ -2,19 +2,36 @@
 
 Lifted from ``dagspaces/structured_extraction/stages/fetch_gutenberg.py`` so the
 Gutenberg cache and the legacy fetch stage can share one implementation.
+
+Cleaner versions. The cache stores cleaned text only, so a change to
+``clean_gutenberg_boilerplate`` bumps ``CLEANER_VERSION`` and the cache paths
+(``paths.raw_dir`` / ``paths.chunks_dir``) move to new folders. Old entries are
+never mixed with new ones, and code at an older commit keeps reading its own.
+
+  1  The cleaner of the COLM 2026 corpus (tag ``colm-extraction-2026``).
+  2  2026-12-20, from lfpw (d-0027, d-0039): the Gutenberg Australia header and
+     footer; whole ``[Illustration ...]`` captions with nested brackets (v1's
+     regex stopped at the inner ``]`` and left fragments); ``/* NIND|RIGHT */``
+     layout markers; ``_underscore_`` emphasis; the Chiswick Press colophon.
 """
 
 from __future__ import annotations
 
 import re
 
+CLEANER_VERSION = 2
+
 START_MARKERS = (
     r"\*\*\* START OF THIS PROJECT GUTENBERG EBOOK .* \*\*\*",
     r"\*\*\* START OF THE PROJECT GUTENBERG EBOOK .* \*\*\*",
+    # lfpw d-0027: the Gutenberg Australia license header ends with this line.
+    r"To contact Project Gutenberg of Australia go to gutenberg\.net\.au",
 )
 END_MARKERS = (
     r"\*\*\* END OF THIS PROJECT GUTENBERG EBOOK .* \*\*\*",
     r"\*\*\* END OF THE PROJECT GUTENBERG EBOOK .* \*\*\*",
+    # lfpw d-0027: the Gutenberg Australia footer, a last line of its own.
+    r"\n\s*Project Gutenberg Australia\s*\Z",
 )
 
 
@@ -36,9 +53,48 @@ def clean_gutenberg_boilerplate(text: str) -> str:
 
     text = text[start_idx:end_idx].strip()
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    text = re.sub(r"\[Illustration[^\]]*\]", "", text)
+    # lfpw d-0039: whole captions, nested pairs included, e.g.
+    # "[Illustration: ... [_Copyright 1894 by George Allen._]]".
+    text = remove_illustration_captions(text)
+    # lfpw d-0039: "/* NIND ... */" and "/* RIGHT ... */" layout blocks keep
+    # their text; the markers and the layout keyword go.
+    text = re.sub(r"/\*[ \t]*(?:(?:NIND|RIGHT)[ \t]+)?(.*?)[ \t]*\*/", r"\1", text, flags=re.DOTALL)
+    # lfpw d-0039: underscore emphasis "_word_" becomes "word" (may span lines).
+    text = re.sub(r"_([^_]+)_", r"\1", text)
+    # lfpw d-0039: the printer's colophon of the gutenberg.org Pride and Prejudice.
+    text = re.sub(
+        r"CHISWICK PRESS:--CHARLES WHITTINGHAM AND CO\.\s+TOOKS COURT, CHANCERY LANE, LONDON\.",
+        "",
+        text,
+    )
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
+
+
+def remove_illustration_captions(text: str) -> str:
+    """Remove every ``[Illustration ...]`` caption, nested brackets included.
+
+    Raises ``ValueError`` if a caption is not closed before the end of the text.
+    """
+    out = []
+    pos = 0
+    while (start := text.find("[Illustration", pos)) != -1:
+        out.append(text[pos:start])
+        depth = 0
+        for i in range(start, len(text)):
+            if text[i] == "[":
+                depth += 1
+            elif text[i] == "]":
+                depth -= 1
+                if depth == 0:
+                    break
+        else:
+            raise ValueError(
+                f"unclosed illustration caption at offset {start}: {text[start:start + 80]!r}"
+            )
+        pos = i + 1
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def chunk_text(text: str, chunk_size: int = 6000, overlap: int = 1000) -> list[str]:

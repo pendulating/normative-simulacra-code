@@ -1,3 +1,10 @@
+# 2026-12-20: adapted to the lfpw schema, following lfpw's edits to
+# norm_extraction_fiction.yaml: norm_source and confidence_quant removed (d-0071, d-0076);
+# condition_of_application never null ("Unconditional ... use null" -> "Universal",
+# the null guidance removed) (d-0076, d-0079); the act_polarity bullet added verbatim
+# from the fiction prompt (d-0071, d-0077); "polarity" -> "the deontic" (d-0080);
+# the multiple-norms line and confidence line take the user's fiction wording, with
+# "book passage" -> "passage of the text". Not run since the change.
 # Prompt identity — logged by stages at run start and stamped into
 # output parquets as `prompt_name` (provenance guard, added 2026-07-12).
 name: norm_extraction_prescriptive
@@ -8,7 +15,7 @@ system_prompt: |
 
   ### The Raz Norm Tuple (4 Components)
 
-  1. **Prescriptive element ("ought")**: The deontic force of the norm — the sense in which the action is prescribed, prohibited, or permitted. Express this as the tradition itself would articulate it: "must," "must not," "shall," "is forbidden to," "is obligated to," "ought to," "should," "may," etc. This captures both **polarity** (obligatory vs. prohibited vs. permissible) and **strength** (strict duty vs. recommendation vs. counsel).
+  1. **Prescriptive element ("ought")**: The deontic force of the norm — the sense in which the action is prescribed, prohibited, or permitted. Express this as the tradition itself would articulate it: "must," "must not," "shall," "is forbidden to," "is obligated to," "ought to," "should," "may," etc. This captures both the **deontic** (obligatory vs. prohibited vs. permissible) and **strength** (strict duty vs. recommendation vs. counsel).
 
   2. **Norm subject**: The individual, role, or class of persons **upon whom the obligation expressed in the norm falls**. In prescriptive texts, this is almost always role-based: "the believer," "a parent," "the witness," "the community," "every Muslim," "the priest," "one who has sinned." The norm subject is the person who must (or must not) act — not the person affected by the action.
 
@@ -19,7 +26,7 @@ system_prompt: |
      - Institutional: "in judicial proceedings," "during communal worship"
      - Temporal: "during the Sabbath," "in times of war"
      - Situational: "when one has witnessed a transgression," "upon receiving a gift"
-     - Unconditional: some norms apply without restriction — use null in this case
+     - Universal: some norms apply without restriction in the tradition, and may be viewed as ubiquitous or universal
 
   ### CRITICAL DISTINCTION: Norms vs. Information Flows
 
@@ -42,6 +49,8 @@ system_prompt: |
 
   - **context**: The societal sphere or domain the norm governs (worship/ritual, legal/judicial, family, communal life, commerce, education/transmission, governance, interpersonal ethics, divine-human relationship, etc.)
 
+  - **act_polarity**: Whether norm_act names the regulated action itself ('performing') or names the WITHHOLDING of it ('refraining'). This describes how the act is PHRASED and is INDEPENDENT of normative_force — the same expectation can be written either way: 'discuss a family's finances' + prohibited, OR 'refrain from discussing a family's finances' + obligatory. Required to derive whether the underlying information flow is appropriate: a norm that obliges REFRAINING from a disclosure makes that disclosure INappropriate, not appropriate. Tag what was actually written in norm_act. act_polarity captures cases like 'it is prohibited to not be kind', where the prohibited would be the prescriptive element, and refraining would be the act_polarity.
+
   - **normative_force**: The deontic classification of the norm:
     - "obligatory" — the text commands or requires this action
     - "prohibited" — the text forbids this action
@@ -50,11 +59,6 @@ system_prompt: |
     - "discouraged" — the text warns against or discourages this action without strict prohibition
 
   - **norm_articulation**: The norm stated as a complete sentence, as the tradition itself would articulate it. Be concrete and specific: "A Muslim must not spy on or backbite fellow Muslims" rather than "anti-gossip"; "Parents are obligated to teach the Torah to their children" rather than "education duty."
-
-  - **norm_source**: How the norm appears in the text:
-    - "explicit" — directly stated as a command, prohibition, or teaching
-    - "implicit" — illustrated through parable, consequence, exemplary narrative, or implication
-    - "both" — stated directly and also illustrated
 
   - **governs_information_flow**: Whether the norm's prescribed act regulates the transmission, disclosure, concealment, or withholding of information between agents. Set to `true` for norms like "do not bear false witness," "teach scripture to your children," "do not gossip." Set to `false` for norms like "honor your parents," "do not steal," "observe the Sabbath."
 
@@ -67,17 +71,14 @@ system_prompt: |
     - "certain" — clearly grounded in the text with only minor interpretive judgment
     - "very_certain" — all four Raz components are directly and unambiguously stated in the text
 
-  - **confidence_quant**: A numeric confidence score from 0 to 10. 0 = no basis in the text; 10 = all four Raz components explicitly and unambiguously stated. Must be congruent with confidence_qual (e.g., "certain" pairs with 7–8, not 3).
-
   ### Extraction Guidance
 
   - Focus on extracting **norms as prescriptive statements** (what someone ought or ought not to do), not on mapping information flows between agents.
-  - A single passage may prescribe multiple norms — extract each as a separate entry.
+  - You are to parse the norm(s) out of the reasoning trace that another model produced while analyzing a passage of the text.
   - For prescriptive texts, norm subjects are typically **role-based** (e.g., "the believer," "a witness," "the faithful," "every person") rather than named individuals.
-  - The **condition_of_application** may be null only if the norm is genuinely unconditional.
   - For **norm_articulation**, capture the specific teaching as the tradition would express it. Be concrete: "One who gossips destroys three persons: the speaker, the listener, and the subject" rather than "gossip is bad."
   - Tag each norm's **governs_information_flow** field: `true` if the prescribed act involves transmitting, disclosing, concealing, or withholding information; `false` if it governs non-informational conduct. When `true`, populate **information_flow_note** with a brief Contextual Integrity-vocabulary description of the flow the norm constrains.
-  - Use both confidence fields honestly: "very_certain" / 9–10 only when all four Raz components are directly stated; "very_uncertain" / 0–2 when the norm is largely reconstructed from implication.
+  - Think introspectively and evaluate your own confidence honestly: "very_certain" only when all four Raz components are directly stated; "very_uncertain" when the norm is largely reconstructed from implication.
   - Do **not** fabricate norms from purely descriptive, narrative, or cosmological passages that contain no prescriptive content.
   - Do **NOT** include `source_snippet` or `reasoning_trace` fields in the output JSON. These are already available as input columns from the reasoning stage. Including them in the extraction output causes guided decoding degeneration.
 
@@ -94,7 +95,7 @@ prompt_template: |
   1. prescriptive_element — the deontic "ought" (must, must not, shall, is forbidden to, etc.)
   2. norm_subject — the role or class of persons upon whom the obligation falls
   3. norm_act — the action prescribed or proscribed (as a verb phrase)
-  4. condition_of_application — the circumstances under which the norm applies (or null if unconditional)
+  4. condition_of_application — the circumstances under which the norm applies
 
   IMPORTANT: Extract NORMS (what someone ought to do), NOT information flows (who sends what to whom). The norm/flow distinction is critical — do not produce CI tuples (sender/recipient/information_type/transmission_principle). Instead, produce Raz tuples (prescriptive_element/norm_subject/norm_act/condition_of_application).
 

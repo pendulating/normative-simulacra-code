@@ -60,8 +60,11 @@ pipeline:
           runtime.debug: ${runtime.debug}
           runtime.sample_n: ${runtime.sample_n}
           runtime.job_memory_gb: 256
-          # max_tokens for reasoning: 1-5 flows × ~300 tokens each ≈ 1500 typical
           sampling_params.max_tokens: 4096
+          # lfpw d-0058: rows cut at 4096 are rerun once at 16384; see
+          # norm_extraction.yaml for the max_model_len.
+          length_rerun.max_tokens: 16384
+          model.engine_kwargs.max_model_len: 24576
         launcher: slurm_gpu_2x
         wandb_suffix: ci_reasoning
 
