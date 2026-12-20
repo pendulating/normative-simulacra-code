@@ -34,7 +34,9 @@ echo "SLURM_JOB_ID=${SLURM_JOB_ID}"
 echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
-REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
+REPO_DIR="${TEXT_FORWARD_PROJECT_ROOT:-${TRAWLER_PROJECT_ROOT:?export TEXT_FORWARD_PROJECT_ROOT (see server.env) before sbatch}}"
+# Old TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
+source "$REPO_DIR/scripts/ops/env_aliases.sh"
 EMB_MODEL="${EMBEDDING_MODEL:-/share/ju/matt/zoo/models/Qwen3-Embedding-8B}"
 EMB_PORT="${EMB_PORT:-8001}"
 HF_HOME="${HF_HOME:-/share/ju/matt/.cache/huggingface}"
@@ -57,15 +59,15 @@ case "$EMB_VENV" in
   /*) _emb_venv_abs="$EMB_VENV" ;;
   *)  _emb_venv_abs="$REPO_DIR/$EMB_VENV" ;;
 esac
-export TRAWLER_DRIVER_VENV="${TRAWLER_DRIVER_VENV:-$_emb_venv_abs}"
+export TEXT_FORWARD_DRIVER_VENV="${TEXT_FORWARD_DRIVER_VENV:-$_emb_venv_abs}"
 source "$REPO_DIR/scripts/ops/activate_stage_venv.sh"
-if [ -z "${TRAWLER_STAGE_PYTHON:-}" ]; then
+if [ -z "${TEXT_FORWARD_STAGE_PYTHON:-}" ]; then
     source "$_emb_venv_abs/bin/activate"
 fi
 # Mirror's bin/activate bakes the NFS VIRTUAL_ENV into console-script
 # shebangs, so PATH lookups silently land back on /share (judge_server.sub
 # job 75077 lesson). Bypass PATH: run vllm under the explicit interpreter.
-EMB_PYTHON="${TRAWLER_STAGE_PYTHON:-$_emb_venv_abs/bin/python}"
+EMB_PYTHON="${TEXT_FORWARD_STAGE_PYTHON:-$_emb_venv_abs/bin/python}"
 EMB_VLLM_SCRIPT="$(dirname "$EMB_PYTHON")/vllm"
 echo "Python: $EMB_PYTHON ($("$EMB_PYTHON" --version))"
 

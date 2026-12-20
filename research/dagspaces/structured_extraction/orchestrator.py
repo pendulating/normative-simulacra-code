@@ -331,7 +331,7 @@ def run_experiment(cfg: DictConfig) -> None:
                         try:
                             # Get current setup commands and prepend WANDB_GROUP export.
                             # NB: create_submitit_executor() prepends
-                            # `export TRAWLER_DRIVER_VENV={sys.prefix}` so the launcher's
+                            # `export TEXT_FORWARD_DRIVER_VENV={sys.prefix}` so the launcher's
                             # activate_stage_venv.sh can match the node-local /scratch venv
                             # mirror. update_parameters(slurm_setup=...) below *replaces*
                             # the executor's setup wholesale, so we must re-add that prepend
@@ -339,7 +339,7 @@ def run_experiment(cfg: DictConfig) -> None:
                             # forces every stage onto the NFS venv (slow cold imports ->
                             # GPU-sanitize probe timeouts).
                             current_setup = [
-                                f"export TRAWLER_DRIVER_VENV={sys.prefix}"
+                                f"export TEXT_FORWARD_DRIVER_VENV={sys.prefix}"
                             ] + list(launcher_cfg.get("setup", []))
                             # Insert explicit WANDB_GROUP export at the beginning (after shebang/source commands)
                             # Find insertion point (after source commands)

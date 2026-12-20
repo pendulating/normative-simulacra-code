@@ -209,10 +209,10 @@ class TestChunkSpans:
     def test_spans_match_chunk_text_on_real_books(self):
         from dagspaces.common.gutenberg.chunking import clean_gutenberg_boilerplate
 
-        texts = env_path("TRAWLER_TEST_GUTENBERG_TEXTS")
+        texts = env_path("TEXT_FORWARD_TEST_GUTENBERG_TEXTS")
         books = sorted(glob.glob(str(texts / "*.txt")))[:20] if texts else []
         if not books:
-            pytest.skip("TRAWLER_TEST_GUTENBERG_TEXTS is unset or holds no .txt files")
+            pytest.skip("TEXT_FORWARD_TEST_GUTENBERG_TEXTS is unset or holds no .txt files")
         for path in books:
             with open(path, encoding="utf-8", newline="") as f:
                 text = clean_gutenberg_boilerplate(f.read())

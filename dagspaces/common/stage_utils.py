@@ -28,6 +28,7 @@ import logging
 import os
 from collections.abc import Iterable
 from typing import Any
+from dagspaces.common.env_names import getenv as _getenv
 
 __all__ = [
     "ensure_dotenv",
@@ -74,6 +75,10 @@ def ensure_dotenv() -> None:
         for env_file in (site_env, os.path.join(root, ".env")):
             if os.path.isfile(env_file):
                 _load(env_file, override=False)
+    # The old TRAWLER_/UAIR_ names still work for one release (env_names.py).
+    from dagspaces.common.env_names import alias_legacy_env
+
+    alias_legacy_env()
     _export_roots(root)
 
 
@@ -109,7 +114,7 @@ def project_root() -> str:
     root = str(_project_root())
     if not os.path.isdir(root):
         raise RuntimeError(
-            f"project root {root} (TEXT_FORWARD_PROJECT_ROOT / TRAWLER_PROJECT_ROOT) is "
+            f"project root {root} (TEXT_FORWARD_PROJECT_ROOT, or the old TRAWLER_PROJECT_ROOT) is "
             f"not a directory; set it in {os.path.join(framework_home(), 'server.env')}"
         )
     return root
@@ -171,7 +176,7 @@ def maybe_silence_vllm_logs() -> None:
 
     Reads ``VLLM_LOGGING_LEVEL`` (default ``"WARNING"``).  Also installs a ``PatternModuloFilter`` on the root
     ``vllm`` logger to throttle the high-frequency "Elapsed time for batch"
-    message; the throttle period is controlled by ``UAIR_VLLM_LOG_EVERY``
+    message; the throttle period is controlled by ``TEXT_FORWARD_VLLM_LOG_EVERY``
     (default ``10``).
 
     The function is idempotent: subsequent calls after the first are no-ops.
@@ -204,7 +209,7 @@ def maybe_silence_vllm_logs() -> None:
 
             root_vllm = logging.getLogger("vllm")
             try:
-                n = int(os.environ.get("UAIR_VLLM_LOG_EVERY", "10") or "10")
+                n = int(_getenv("TEXT_FORWARD_VLLM_LOG_EVERY", "10") or "10")
             except Exception:
                 n = 10
             existing = getattr(root_vllm, "filters", [])

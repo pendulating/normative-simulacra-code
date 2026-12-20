@@ -34,7 +34,9 @@
 
 set -euo pipefail
 
-REPO_DIR="${REPO_DIR:-${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}}"
+REPO_DIR="${REPO_DIR:-${TEXT_FORWARD_PROJECT_ROOT:-${TRAWLER_PROJECT_ROOT:?export TEXT_FORWARD_PROJECT_ROOT (see server.env) before sbatch}}}"
+# Old TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
+source "$REPO_DIR/scripts/ops/env_aliases.sh"
 cd "$REPO_DIR"
 
 if [[ -z "${RUN_DIR:-}" ]]; then
@@ -58,7 +60,7 @@ if [[ -f server.env ]]; then
     set +a
 fi
 # shellcheck source=/dev/null
-source "${TRAWLER_VENV_ACTIVATE:-${REPO_DIR}/.venv-vllm025cu129/bin/activate}"
+source "${TEXT_FORWARD_VENV_ACTIVATE:-${REPO_DIR}/.venv-vllm025cu129/bin/activate}"
 
 export PYTHONPATH="${REPO_DIR}:${PYTHONPATH:-}"
 export PYTHONUNBUFFERED=1

@@ -102,10 +102,10 @@ def run_eval_all(cfg: DictConfig) -> None:
         # work is HTTP calls now, and holding a slurm_gpu_1x allocation per
         # stage while the server owns the GPU would DOUBLE the footprint.
         # Pipeline yamls opt in via
-        #   launcher: ${oc.env:TRAWLER_EVAL_INFER_LAUNCHER,slurm_gpu_1x}
+        #   launcher: ${oc.env:TEXT_FORWARD_EVAL_INFER_LAUNCHER,slurm_gpu_1x}
         # Stages that keep a local engine (vlm inference, judge stages with a
         # different model) keep a plain slurm_gpu_1x and are unaffected.
-        child_env["TRAWLER_EVAL_INFER_LAUNCHER"] = str(
+        child_env["TEXT_FORWARD_EVAL_INFER_LAUNCHER"] = str(
             server_cfg.get("infer_launcher", "slurm_cpu")
         )
 

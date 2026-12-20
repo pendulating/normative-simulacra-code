@@ -9,7 +9,7 @@ Quick-reference cheat sheet.
 | `-m` | Use hydra-submitit launcher (SLURM) |
 | `hydra/launcher=null` | Run locally (no SLURM) |
 | `runtime.debug=true runtime.sample_n=50` | Debug mode on a sample |
-| `UAIR_SKIP_GPU_SANITIZE=1` | Skip GPU probe |
+| `TEXT_FORWARD_SKIP_GPU_SANITIZE=1` | Skip GPU probe |
 
 ## Phase 1 — Norm extraction (one-time)
 

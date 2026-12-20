@@ -130,14 +130,14 @@ Organized as `{family}/{variant}.yaml`:
 ```bash
 git clone <repo-url> && cd trawler
 # Canonical venv name — all launchers/scripts expect .venv-vllm025cu129
-# (see server.env TRAWLER_VENV_ACTIVATE). NB: use `uv pip install`, never
+# (see server.env TEXT_FORWARD_VENV_ACTIVATE). NB: use `uv pip install`, never
 # `uv add`/`uv sync`, which prune this non-lock-managed venv.
 uv venv --python 3.12 .venv-vllm025cu129 && source .venv-vllm025cu129/bin/activate
 uv pip install -e .
 
 # Site-specific configuration
 cp server.env.example server.env
-# Edit: SLURM_PARTITION, TRAWLER_PROJECT_ROOT, TRAWLER_VENV_ACTIVATE, NCCL settings
+# Edit: TEXT_FORWARD_SLURM_PARTITION, TEXT_FORWARD_PROJECT_ROOT, TEXT_FORWARD_VENV_ACTIVATE, NCCL settings
 ```
 
 Requires CUDA GPUs. Models are downloaded to a local zoo directory and referenced by model configs.

@@ -35,7 +35,9 @@ except ImportError:  # pragma: no cover
 #: The table of the project settings in a project ``pyproject.toml``.
 TOOL_TABLE = "text-forward"
 
-#: Environment variables for the project root, new name first.
+#: Environment variables for the project root, new name first (the old one is
+#: in dagspaces/common/env_names.py; this module repeats it to stay stdlib-only
+#: without an import cycle).
 PROJECT_ROOT_VARS = ("TEXT_FORWARD_PROJECT_ROOT", "TRAWLER_PROJECT_ROOT")
 
 

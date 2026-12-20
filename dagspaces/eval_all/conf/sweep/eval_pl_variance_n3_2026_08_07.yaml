@@ -96,7 +96,7 @@ hydra:
     # during the finalize tail).
     array_parallelism: 3
     setup:
-      - export PATH=$HOME/.local/bin:${oc.env:TRAWLER_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+      - export PATH=$HOME/.local/bin:${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
       - export HYDRA_FULL_ERROR=1
       - source ~/.bashrc
       - source ${project_root:}/.venv-vllm025cu129/bin/activate

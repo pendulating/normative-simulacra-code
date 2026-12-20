@@ -1,7 +1,7 @@
 """Tests for dagspaces.common.model_registry.resolve_model_source.
 
 The resolver must redirect a model load path to the node-local /scratch
-mirror ONLY when TRAWLER_MODEL_REGISTRY is set, the source directory is
+mirror ONLY when TEXT_FORWARD_MODEL_REGISTRY is set, the source directory is
 visible, and the mirror's .sync_complete marker records this exact source
 (the activate_stage_venv.sh marker convention). Everything else must pass
 through unchanged — a wrong redirect loads the wrong weights.
@@ -22,7 +22,7 @@ def zoo_and_registry(tmp_path, monkeypatch):
     mirror = reg / "Qwen3.5-9B"
     mirror.mkdir(parents=True)
     (mirror / "config.json").write_text("{}")
-    monkeypatch.setenv("TRAWLER_MODEL_REGISTRY", str(reg))
+    monkeypatch.setenv("TEXT_FORWARD_MODEL_REGISTRY", str(reg))
     return src, mirror
 
 
@@ -57,7 +57,7 @@ class TestResolveModelSource:
     def test_env_unset_is_noop(self, zoo_and_registry, monkeypatch):
         src, mirror = zoo_and_registry
         _write_marker(mirror, src)
-        monkeypatch.delenv("TRAWLER_MODEL_REGISTRY")
+        monkeypatch.delenv("TEXT_FORWARD_MODEL_REGISTRY")
         assert resolve_model_source(str(src)) == str(src)
 
     def test_missing_source_dir_is_never_redirected(self, zoo_and_registry):

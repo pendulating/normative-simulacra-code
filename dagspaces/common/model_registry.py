@@ -20,7 +20,7 @@ Contract:
   line ``src=<original path>`` (the ``activate_stage_venv.sh`` marker
   convention). Freshness is the sync script's responsibility — zoo models
   are effectively immutable once downloaded.
-- The registry root comes from ``TRAWLER_MODEL_REGISTRY`` (set in
+- The registry root comes from ``TEXT_FORWARD_MODEL_REGISTRY`` (set in
   ``server.env``). Unset/empty → this module is a no-op, so machines
   without a mirror are unaffected.
 - Any probe failure falls back to the original path.
@@ -29,6 +29,7 @@ Contract:
 from __future__ import annotations
 
 import os
+from dagspaces.common.env_names import getenv as _getenv
 
 __all__ = ["resolve_model_source"]
 
@@ -41,7 +42,7 @@ def resolve_model_source(path, *, stage_name: str = "model_registry") -> str:
     """
     src = str(path or "")
     try:
-        root = (os.environ.get("TRAWLER_MODEL_REGISTRY") or "").strip()
+        root = (_getenv("TEXT_FORWARD_MODEL_REGISTRY") or "").strip()
         if not root or not src.startswith("/"):
             return src
         src_norm = src.rstrip("/")

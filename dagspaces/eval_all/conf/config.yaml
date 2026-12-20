@@ -49,7 +49,7 @@ server_mode:
   max_runtime_min: 720           # server job walltime cap — orphan guard for a
                                  # SIGKILLed monitor (cleanup is atexit/SIGTERM only)
   infer_launcher: slurm_cpu      # launcher swapped into server-routable inference
-                                 # nodes (via TRAWLER_EVAL_INFER_LAUNCHER) so they
+                                 # nodes (via TEXT_FORWARD_EVAL_INFER_LAUNCHER) so they
                                  # don't hold an idle GPU while routing over HTTP
   reasoning_parser: auto         # "auto" detects from model family; "none" disables
   # LoRA checkpoints are handled automatically: model.lora_path is key-remapped

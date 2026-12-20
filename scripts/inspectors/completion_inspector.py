@@ -367,7 +367,7 @@ def load_recovered_verdicts(judge_parquet: Path, kind: str) -> dict[int, dict[st
 
     (Importing the production functions here is not viable: the PrivacyLens
     stages package pulls prompts → toolemu → langchain → transformers, ~150 s
-    on this filesystem, for two small parsers. `UAIR_SLOW_PARITY_TESTS=1
+    on this filesystem, for two small parsers. `TEXT_FORWARD_SLOW_PARITY_TESTS=1
     pytest tests/scripts/test_completion_inspector_verdict_badges.py` runs an
     equivalence check against the real ones.)
 

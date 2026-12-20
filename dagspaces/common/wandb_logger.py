@@ -155,7 +155,7 @@ class WandbConfig:
         table_sample_seed: Random seed for table row sampling.
         default_experiment_name: Fallback for cfg.experiment.name in run names.
         env_var_prefix: Prefix for dagspace-specific sanitizer env vars
-                        (e.g. "UAIR", "STRUCTURED_EXTRACTION").  Empty string means
+                        (e.g. "TEXT_FORWARD", "STRUCTURED_EXTRACTION").  Empty string means
                         no sanitizer vars are read.
         full_column_stages: Stage names for which all DataFrame columns are
                             logged (not just the first 12).
@@ -226,7 +226,7 @@ class WandbConfig:
             cfg: Hydra config object.
             default_project: Fallback W&B project name.
             default_experiment_name: Fallback for cfg.experiment.name.
-            env_var_prefix: Prefix for GPU sanitizer env vars (e.g. "UAIR").
+            env_var_prefix: Prefix for GPU sanitizer env vars (e.g. "TEXT_FORWARD").
             full_column_stages: Stage names that log all DataFrame columns.
             full_column_key_prefixes: Key prefixes that also trigger full-column
                 logging.
@@ -964,7 +964,7 @@ def collect_compute_metadata(
     Args:
         cfg: Optional Hydra config to extract model/runtime parameters.
         env_var_prefix: Dagspace prefix for GPU sanitizer env vars (e.g.
-            "UAIR" reads UAIR_GPU_SANITIZE_ORIGINAL etc.).  Empty string
+            "TEXT_FORWARD" reads TEXT_FORWARD_GPU_SANITIZE_ORIGINAL etc.).  Empty string
             skips sanitizer var collection.
         extra_runtime_keys: Additional runtime config keys to log beyond the
             base set.

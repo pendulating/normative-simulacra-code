@@ -50,7 +50,7 @@ hydra:
     # leaves headroom on the 8xA6000 box.
     array_parallelism: 3
     setup:
-      - export PATH=$HOME/.local/bin:${oc.env:TRAWLER_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+      - export PATH=$HOME/.local/bin:${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
       - export HYDRA_FULL_ERROR=1
       - source ~/.bashrc
       # vLLM 0.25, NOT server.env's default .venv (0.19.1). gemma-4-12b is

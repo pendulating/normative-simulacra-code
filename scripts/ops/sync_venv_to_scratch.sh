@@ -26,7 +26,9 @@ set -euo pipefail
 MAKE_TARBALL=0
 if [ "${1:-}" = "--make-tarball" ]; then MAKE_TARBALL=1; shift; fi
 
-SRC="${1:-${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}/.venv-vllm025cu129}"
+# Old TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
+source "$(dirname "${BASH_SOURCE[0]}")/env_aliases.sh"
+SRC="${1:-${TEXT_FORWARD_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}/.venv-vllm025cu129}"
 NAME="$(basename "$SRC" | sed 's/^\.//')"
 DST="${2:-/scratch/$USER/venvs/$NAME}"
 TARBALL="${SYNC_VENV_TARBALL:-$(dirname "$SRC")/.venv-mirrors/$NAME.tar.zst}"

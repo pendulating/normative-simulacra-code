@@ -7,9 +7,9 @@
 # there would also risk the prune hazard in `project_uv_nfs_and_prune_hazard`.
 #
 # The /scratch mirror lookup in `scripts/ops/activate_stage_venv.sh` keys off
-# `TRAWLER_DRIVER_VENV` and checks the `src=` line in the mirror's
+# `TEXT_FORWARD_DRIVER_VENV` and checks the `src=` line in the mirror's
 # `.sync_complete` marker. The orchestrator prepends
-# `export TRAWLER_DRIVER_VENV=<driver sys.prefix>` to this setup block, so we
+# `export TEXT_FORWARD_DRIVER_VENV=<driver sys.prefix>` to this setup block, so we
 # re-export it to the SAE venv BEFORE sourcing that script. Without the
 # re-export the marker check fails and the stage runs from NFS, where a cold
 # torch import costs ~13 minutes.
@@ -22,7 +22,7 @@ nodes: 1
 tasks_per_node: 1
 cpus_per_task: 8
 mem_gb: ${runtime.job_memory_gb}
-partition: ${oc.env:SLURM_PARTITION,pierson}
+partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,pierson}
 array_parallelism: 1
 gpus_per_node: 1
 name: ${experiment.name}
@@ -32,8 +32,8 @@ setup:
   - export HYDRA_FULL_ERROR=1
   - source ~/.bashrc
   # Point BOTH the activation and the mirror lookup at the SAE venv.
-  - export TRAWLER_DRIVER_VENV=${oc.env:TRAWLER_SAE_VENV,${project_root:}/.venv-sae-cu129}
-  - source ${oc.env:TRAWLER_SAE_VENV_ACTIVATE,${project_root:}/.venv-sae-cu129/bin/activate}
+  - export TEXT_FORWARD_DRIVER_VENV=${oc.env:TEXT_FORWARD_SAE_VENV,${project_root:}/.venv-sae-cu129}
+  - source ${oc.env:TEXT_FORWARD_SAE_VENV_ACTIVATE,${project_root:}/.venv-sae-cu129/bin/activate}
   - source ${project_root:}/scripts/ops/activate_stage_venv.sh
   - if [ -n "$SLURM_GPUS_ON_NODE" ] && [ "$SLURM_GPUS_ON_NODE" -gt 0 ]; then export CUDA_VISIBLE_DEVICES=$(seq -s, 0 $((SLURM_GPUS_ON_NODE - 1))); else unset CUDA_VISIBLE_DEVICES; fi
   - export PYTHONUNBUFFERED=1

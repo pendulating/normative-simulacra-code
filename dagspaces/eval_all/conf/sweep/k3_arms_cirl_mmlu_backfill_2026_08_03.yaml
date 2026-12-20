@@ -47,7 +47,7 @@ hydra:
     # 3 ("sbatch: Socket timed out on send/recv"); these are cheap cells.
     array_parallelism: 2
     setup:
-      - export PATH=$HOME/.local/bin:${oc.env:TRAWLER_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+      - export PATH=$HOME/.local/bin:${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
       - export HYDRA_FULL_ERROR=1
       - source ~/.bashrc
       - source ${project_root:}/.venv-vllm025cu129/bin/activate

@@ -50,7 +50,9 @@ echo "SLURM_JOB_ID=${SLURM_JOB_ID}"
 echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
-REPO_DIR="${TRAWLER_PROJECT_ROOT:?export TRAWLER_PROJECT_ROOT (see .env) before sbatch}"
+REPO_DIR="${TEXT_FORWARD_PROJECT_ROOT:-${TRAWLER_PROJECT_ROOT:?export TEXT_FORWARD_PROJECT_ROOT (see server.env) before sbatch}}"
+# Old TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
+source "$REPO_DIR/scripts/ops/env_aliases.sh"
 JUDGE_MODEL="${JUDGE_MODEL:-/share/ju/matt/zoo/models/Gemma-4-31B-it}"
 # Node-local model registry: load weights from the /scratch mirror when one is
 # synced (scripts/ops/sync_model_registry_to_scratch.sh) — this sidesteps the
@@ -58,7 +60,7 @@ JUDGE_MODEL="${JUDGE_MODEL:-/share/ju/matt/zoo/models/Gemma-4-31B-it}"
 # keep SERVING under the canonical path via --served-model-name so /v1/models,
 # and therefore judge-row bookkeeping, is identical either way.
 JUDGE_MODEL_LOAD="$JUDGE_MODEL"
-_registry="${TRAWLER_MODEL_REGISTRY:-/scratch/mwf62/registry/models}"
+_registry="${TEXT_FORWARD_MODEL_REGISTRY:-/scratch/mwf62/registry/models}"
 _mirror="$_registry/$(basename "$JUDGE_MODEL")"
 if [ -f "$_mirror/.sync_complete" ] && grep -q "src=$JUDGE_MODEL\$" "$_mirror/.sync_complete"; then
     JUDGE_MODEL_LOAD="$_mirror"
@@ -93,17 +95,17 @@ case "$JUDGE_VENV" in
   /*) _judge_venv_abs="$JUDGE_VENV" ;;
   *)  _judge_venv_abs="$REPO_DIR/$JUDGE_VENV" ;;
 esac
-export TRAWLER_DRIVER_VENV="${TRAWLER_DRIVER_VENV:-$_judge_venv_abs}"
+export TEXT_FORWARD_DRIVER_VENV="${TEXT_FORWARD_DRIVER_VENV:-$_judge_venv_abs}"
 source "$REPO_DIR/scripts/ops/activate_stage_venv.sh"
-if [ -z "${TRAWLER_STAGE_PYTHON:-}" ]; then
+if [ -z "${TEXT_FORWARD_STAGE_PYTHON:-}" ]; then
     source "$_judge_venv_abs/bin/activate"
 fi
 # The mirror's bin/activate is an rsync'd copy with the NFS VIRTUAL_ENV baked
 # in, and every console script's shebang points at the NFS interpreter — so
 # PATH lookups silently land back on /share (observed: job 75077). Bypass PATH
 # entirely: run the vllm entry script under the explicit interpreter, exactly
-# how submitit stages use TRAWLER_STAGE_PYTHON.
-JUDGE_PYTHON="${TRAWLER_STAGE_PYTHON:-$_judge_venv_abs/bin/python}"
+# how submitit stages use TEXT_FORWARD_STAGE_PYTHON.
+JUDGE_PYTHON="${TEXT_FORWARD_STAGE_PYTHON:-$_judge_venv_abs/bin/python}"
 JUDGE_VLLM_SCRIPT="$(dirname "$JUDGE_PYTHON")/vllm"
 echo "Python: $JUDGE_PYTHON ($("$JUDGE_PYTHON" --version))"
 echo "vLLM:   $("$JUDGE_PYTHON" -c 'import vllm; print(vllm.__version__)' 2>/dev/null || echo '??')"

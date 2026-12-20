@@ -6,7 +6,7 @@ nodes: 1
 tasks_per_node: 1
 cpus_per_task: 1
 mem_gb: 8
-partition: ${oc.env:SLURM_PARTITION,pierson}
+partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,pierson}
 array_parallelism: 1
 name: ${experiment.name}-monitor
 additional_parameters:
@@ -29,10 +29,10 @@ setup:
   #      submitit appends to the bottom of this script) to resolve on
   #      nodes like klara where it's missing from slurmd's default PATH.
   #      There's no ~/.local/bin/srun shim, so we need this dir too.
-  - export PATH=$HOME/.local/bin:${oc.env:TRAWLER_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+  - export PATH=$HOME/.local/bin:${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
   - export HYDRA_FULL_ERROR=1
   - source ~/.bashrc
-  - source ${oc.env:TRAWLER_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
+  - source ${oc.env:TEXT_FORWARD_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
   - unset WANDB_DISABLED
   - if [ -n "$WANDB_MODE" ]; then export WANDB_MODE="$WANDB_MODE"; fi
   - if [ -n "$WANDB_BASE_URL" ]; then export WANDB_BASE_URL="$WANDB_BASE_URL"; fi

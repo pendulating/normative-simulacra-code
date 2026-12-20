@@ -1,16 +1,15 @@
 """Paths to data outside the repo, from server.env (never a literal site path).
 
-    TRAWLER_MODEL_ZOO               the model zoo folder
-    TRAWLER_TEST_N2S4CIR_FICTION10  the n2s4cir fiction10 extraction
-                                    (ci_reasoning.parquet, ci_flows.parquet)
-    TRAWLER_TEST_GUTENBERG_TEXTS    a folder of raw Project Gutenberg .txt files
+    TEXT_FORWARD_MODEL_ZOO               the model zoo folder
+    TEXT_FORWARD_TEST_N2S4CIR_FICTION10  the n2s4cir fiction10 extraction
+                                         (ci_reasoning.parquet, ci_flows.parquet)
+    TEXT_FORWARD_TEST_GUTENBERG_TEXTS    a folder of raw Project Gutenberg .txt files
 
 A test that reads one carries ``@pytest.mark.data`` and skips when it is unset.
 """
 
 from __future__ import annotations
 
-import os
 from functools import cache
 from pathlib import Path
 
@@ -31,6 +30,9 @@ def _site_files() -> dict[str, str]:
 
 
 def env_path(var: str, *parts: str) -> Path | None:
-    """``$var/parts...`` from the environment, else server.env / .env; None when unset."""
-    root = os.environ.get(var) or _site_files().get(var)
+    """``$var/parts...`` from the environment, else server.env / .env; None when
+    unset. The old name of ``var`` (dagspaces/common/env_names.py) also counts."""
+    from dagspaces.common.env_names import getenv
+
+    root = getenv(var) or getenv(var, environ=_site_files())
     return Path(root, *parts) if root else None

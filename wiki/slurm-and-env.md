@@ -5,9 +5,9 @@
 Site-specific settings. Copy `server.env.example` → `server.env` and edit. Loaded automatically by `ensure_dotenv()` before Hydra resolves configs.
 
 ```bash
-SLURM_PARTITION=pierson
-TRAWLER_PROJECT_ROOT=/share/ju/matt/normative-simulacra
-TRAWLER_VENV_ACTIVATE=/share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/activate
+TEXT_FORWARD_SLURM_PARTITION=pierson
+TEXT_FORWARD_PROJECT_ROOT=/share/ju/matt/normative-simulacra
+TEXT_FORWARD_VENV_ACTIVATE=/share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/activate
 
 # NCCL: P2P/IB off for PCIe-only (no NVLink). SHM must stay ON — see below.
 NCCL_P2P_DISABLE=1
@@ -117,13 +117,13 @@ mirror):
   are harmless. Re-run the script after changing the shared venv; it's
   incremental.
 - `scripts/ops/activate_stage_venv.sh` (sourced from every GPU/train launcher's
-  `setup:` block) activates the mirror and exports `TRAWLER_STAGE_PYTHON` —
+  `setup:` block) activates the mirror and exports `TEXT_FORWARD_STAGE_PYTHON` —
   but only when the marker exists **and** records the same source venv as
-  `TRAWLER_DRIVER_VENV`, so a mirror of the wrong venv can never silently swap
+  `TEXT_FORWARD_DRIVER_VENV`, so a mirror of the wrong venv can never silently swap
   engine versions.
 - `_create_submitit_executor` (orchestrator) prepends
-  `export TRAWLER_DRIVER_VENV=<sys.prefix>` to the setup block and sets the
-  submitit interpreter to `"${TRAWLER_STAGE_PYTHON:-<sys.executable>}"` — the
+  `export TEXT_FORWARD_DRIVER_VENV=<sys.prefix>` to the setup block and sets the
+  submitit interpreter to `"${TEXT_FORWARD_STAGE_PYTHON:-<sys.executable>}"` — the
   choice happens *at job runtime on the assigned node*, falling back to
   exactly the old behavior when no valid mirror exists there.
 
@@ -212,7 +212,7 @@ Orchestrator probes each allocated GPU in a subprocess before stage execution:
 - Broken GPUs are removed from the visible set
 - Tensor parallelism is automatically adjusted
 
-Bypass with `UAIR_SKIP_GPU_SANITIZE=1`.
+Bypass with `TEXT_FORWARD_SKIP_GPU_SANITIZE=1`.
 
 ## W&B integration
 

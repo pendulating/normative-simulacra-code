@@ -31,9 +31,9 @@ def repo_root() -> Path:
 
 @pytest.fixture(scope="session")
 def model_zoo() -> Path:
-    """The model zoo folder (TRAWLER_MODEL_ZOO). The test skips when it is not set."""
-    zoo = env_path("TRAWLER_MODEL_ZOO")
+    """The model zoo folder (TEXT_FORWARD_MODEL_ZOO). The test skips when it is not set."""
+    zoo = env_path("TEXT_FORWARD_MODEL_ZOO")
     if zoo is None or not zoo.is_dir():
-        pytest.skip("TRAWLER_MODEL_ZOO is not set or is not a folder")
+        pytest.skip("TEXT_FORWARD_MODEL_ZOO is not set or is not a folder")
     return zoo
 

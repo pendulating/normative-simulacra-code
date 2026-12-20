@@ -6,7 +6,7 @@ nodes: 1
 tasks_per_node: 1
 cpus_per_task: 8
 mem_gb: 64
-partition: ${oc.env:SLURM_PARTITION,pierson}
+partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,pierson}
 array_parallelism: 1
 name: ${experiment.name}
 additional_parameters:
@@ -17,9 +17,9 @@ srun_args:
 setup:
   - export HYDRA_FULL_ERROR=1
   - source ~/.bashrc
-  - source ${oc.env:TRAWLER_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
+  - source ${oc.env:TEXT_FORWARD_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
   # Prefer a node-local /scratch mirror of the driver venv when one exists
-  # (exports TRAWLER_STAGE_PYTHON; cold NFS torch/vllm imports cost ~12 min —
+  # (exports TEXT_FORWARD_STAGE_PYTHON; cold NFS torch/vllm imports cost ~12 min —
   # see slurm_cpu.yaml).
   - source ${project_root:}/scripts/ops/activate_stage_venv.sh
   - unset WANDB_DISABLED

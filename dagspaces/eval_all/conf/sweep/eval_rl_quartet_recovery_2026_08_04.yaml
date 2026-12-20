@@ -142,7 +142,7 @@ hydra:
     # SERIALIZES the sweep (cost the k3 training trio a day on 2026-08-01).
     array_parallelism: 3
     setup:
-      - export PATH=$HOME/.local/bin:${oc.env:TRAWLER_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+      - export PATH=$HOME/.local/bin:${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
       - export HYDRA_FULL_ERROR=1
       - source ~/.bashrc
       # Pin the engine for the whole sweep so all four cells are compared under

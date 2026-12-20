@@ -20,7 +20,7 @@
 #
 # SERVER MODE: one vLLM server per cell hosts the checkpoint for ALL text
 # benchmarks (goldcoin / confaide / cirl / mmlu all opted into
-# TRAWLER_EVAL_INFER_LAUNCHER, so their inference stages run as CPU jobs
+# TEXT_FORWARD_EVAL_INFER_LAUNCHER, so their inference stages run as CPU jobs
 # routing HTTP) — one engine load per cell instead of four. vlm_geoprivacy
 # keeps its local engine (image inputs) and needs a transient GPU, hence
 # array_parallelism=5: 5 held server GPUs + 1 floating GPU for VLM stages
@@ -146,7 +146,7 @@ hydra:
     # for the local-engine vlm_geoprivacy stages (see header).
     array_parallelism: 5
     setup:
-      - export PATH=$HOME/.local/bin:${oc.env:TRAWLER_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+      - export PATH=$HOME/.local/bin:${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
       - export HYDRA_FULL_ERROR=1
       - source ~/.bashrc
       - source ${project_root:}/.venv-vllm025cu129/bin/activate

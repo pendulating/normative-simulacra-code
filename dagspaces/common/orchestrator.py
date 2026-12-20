@@ -25,6 +25,7 @@ import pandas as pd
 from omegaconf import DictConfig, OmegaConf
 
 from dagspaces.common.config_schema import PipelineNodeSpec
+from dagspaces.common.env_names import getenv as _getenv
 
 try:
     import submitit  # type: ignore
@@ -505,7 +506,7 @@ def _load_parquet_dataset(
         except Exception:
             n = int(sample_n)
         try:
-            seed_env = os.environ.get("UAIR_SAMPLE_SEED", "777")
+            seed_env = _getenv("TEXT_FORWARD_SAMPLE_SEED", "777")
             seed = int(seed_env) if seed_env is not None else 777
         except Exception:
             seed = 777
@@ -896,7 +897,7 @@ def _update_slurm_gpu_envs(valid_devices: list[str]) -> None:
                 os.environ[var] = str(count)
 
 
-def _adjust_tensor_parallel_env(valid_count: int, env_prefix: str = "UAIR") -> None:
+def _adjust_tensor_parallel_env(valid_count: int, env_prefix: str = "TEXT_FORWARD") -> None:
     """Clamp the tensor-parallel env var to the sanitised GPU count."""
     tp_env_name = f"{env_prefix}_TENSOR_PARALLEL_SIZE"
     tp_env = os.environ.get(tp_env_name)
@@ -912,7 +913,7 @@ def _adjust_tensor_parallel_env(valid_count: int, env_prefix: str = "UAIR") -> N
         )
 
 
-def _log_gpu_environment(reason: str, env_prefix: str = "UAIR") -> None:
+def _log_gpu_environment(reason: str, env_prefix: str = "TEXT_FORWARD") -> None:
     """Print a structured JSON status block describing the current GPU environment."""
     try:
         cuda_visible = [
@@ -955,7 +956,7 @@ def _log_gpu_environment(reason: str, env_prefix: str = "UAIR") -> None:
 
 def sanitize_cuda_visible_devices(
     reason: str = "",
-    env_prefix: str = "UAIR",
+    env_prefix: str = "TEXT_FORWARD",
     cfg: DictConfig | None = None,
 ) -> None:
     """Remove bad logical GPUs from ``CUDA_VISIBLE_DEVICES`` before stage startup.
@@ -967,7 +968,7 @@ def sanitize_cuda_visible_devices(
         ``"stage_start"`` or ``"node:my_stage"``.
     env_prefix:
         Prefix for the sanitisation book-keeping env vars
-        (e.g. ``"UAIR"`` or ``"STRUCTURED_EXTRACTION"``).
+        (e.g. ``"TEXT_FORWARD"`` or ``"STRUCTURED_EXTRACTION"``).
     cfg:
         Optional Hydra config.  When provided, ``model.engine_kwargs.tensor_parallel_size``
         is clamped to the number of valid GPUs via OmegaConf (structured_extraction behaviour).
@@ -1162,11 +1163,11 @@ def create_submitit_executor(
     # 2026-07-17 on klara, vs seconds from node-local disk). The bash expansion
     # below defers interpreter choice to job runtime on the assigned node:
     # `activate_stage_venv.sh` (sourced from the launcher setup block) exports
-    # TRAWLER_STAGE_PYTHON only when that node holds a complete /scratch mirror
+    # TEXT_FORWARD_STAGE_PYTHON only when that node holds a complete /scratch mirror
     # of the driver's venv; otherwise the expansion falls back to the same
     # sys.executable submitit would have used.
     python_spec = launcher_cfg.get("python") or (
-        f'"${{TRAWLER_STAGE_PYTHON:-{sys.executable}}}"'
+        f'"${{TEXT_FORWARD_STAGE_PYTHON:-{sys.executable}}}"'
     )
     with _clean_slurm_env():
         executor = submitit.AutoExecutor(folder=log_folder, slurm_python=python_spec)
@@ -1174,7 +1175,7 @@ def create_submitit_executor(
     # Tell the setup block which venv the driver runs from, so the scratch
     # mirror is only substituted when it mirrors *this* venv (guards against
     # silently swapping engine versions on mixed-venv clusters).
-    setup_lines: list[str] = [f"export TRAWLER_DRIVER_VENV={sys.prefix}"]
+    setup_lines: list[str] = [f"export TEXT_FORWARD_DRIVER_VENV={sys.prefix}"]
     # Server-mode handshake (eval_all): sbatch here is an ssh shim to the
     # login node, so the driver's environment does NOT reach the stage job
     # (no --export=ALL semantics across ssh). Stage-side consumers

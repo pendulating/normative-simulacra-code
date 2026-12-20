@@ -152,7 +152,7 @@ def test_old_schema_parquet_roundtrip_is_byte_identical(tmp_path, old_expected):
 # the pre-change stage with random.seed(0). Cluster-only.
 _GEMMA4 = (Path(__file__).resolve().parents[2] / "outputs/2026-07-12_fiction10_flows_gemma4/"
            "23-14-17/COLM_flows_fiction_gemma4/outputs")
-_N2S4CIR = env_path("TRAWLER_TEST_N2S4CIR_FICTION10") or Path(__file__).parent / "<TRAWLER_TEST_N2S4CIR_FICTION10 unset>"
+_N2S4CIR = env_path("TEXT_FORWARD_TEST_N2S4CIR_FICTION10") or Path(__file__).parent / "<TEXT_FORWARD_TEST_N2S4CIR_FICTION10 unset>"
 _REAL = {
     ("gemma4", "default"): (
         _GEMMA4 / "ci_reasoning/reasoning.parquet", _GEMMA4 / "ci_extraction/ci_flows.parquet", {},

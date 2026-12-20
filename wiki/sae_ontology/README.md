@@ -533,7 +533,7 @@ torch 2.11.0+cu129, and `project_uv_nfs_and_prune_hazard` records that
 **Do not install SAELens into `.venv-vllm025cu129`.** Build
 `.venv-sae-cu129` beside it, with `uv pip install` only.
 
-**The build recipe** (run 2026-08-16; `TRAWLER_SAE_VENV` in `server.env`):
+**The build recipe** (run 2026-08-16; `TEXT_FORWARD_SAE_VENV` in `server.env`):
 
 ```bash
 export UV_CACHE_DIR=/scratch/$USER/uv-cache
@@ -562,10 +562,10 @@ matches the canonical venv, so the two stay consistent.
 
 Wiring, so the /scratch mirror still works: add a launcher
 `conf/hydra/launcher/slurm_sae_1x.yaml`. Its `setup:` block re-exports
-`TRAWLER_DRIVER_VENV` to the SAE venv **before** it sources
+`TEXT_FORWARD_DRIVER_VENV` to the SAE venv **before** it sources
 `scripts/ops/activate_stage_venv.sh`. That script keys the mirror lookup off
-`TRAWLER_DRIVER_VENV` and checks the `src=` line in `.sync_complete`, so the
-re-export makes the mirror match. Add `TRAWLER_SAE_VENV_ACTIVATE` to
+`TEXT_FORWARD_DRIVER_VENV` and checks the `src=` line in `.sync_complete`, so the
+re-export makes the mirror match. Add `TEXT_FORWARD_SAE_VENV_ACTIVATE` to
 `server.env`. Stages 1, 3, 6 keep the canonical venv. Stages 4 and 5 use the
 SAE venv. Stages 2, 7, 8, 9 are CPU-only and need neither.
 

@@ -6,7 +6,7 @@ nodes: 1
 tasks_per_node: 1
 cpus_per_task: 2
 mem_gb: 16
-partition: ${oc.env:SLURM_PARTITION,pierson}
+partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,pierson}
 array_parallelism: 1
 name: ${experiment.name}
 additional_parameters:
@@ -17,9 +17,9 @@ srun_args:
 setup:
   - export HYDRA_FULL_ERROR=1
   - source ~/.bashrc
-  - source ${oc.env:TRAWLER_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
+  - source ${oc.env:TEXT_FORWARD_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
   # Prefer a node-local /scratch mirror of the driver venv when one exists
-  # (exports TRAWLER_STAGE_PYTHON; see scripts/ops/sync_venv_to_scratch.sh).
+  # (exports TEXT_FORWARD_STAGE_PYTHON; see scripts/ops/sync_venv_to_scratch.sh).
   # CPU stages import torch/vllm too — a cold NFS import costs ~12 min on a
   # node without warm page cache (observed 2026-07-21: klara-routed
   # server-mode HTTP clients took 13 min vs 41 s on lisbeth).

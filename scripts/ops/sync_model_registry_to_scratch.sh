@@ -14,14 +14,16 @@
 # Run once per node:
 #   lisbeth:  bash scripts/ops/sync_model_registry_to_scratch.sh
 #   klara:    sbatch -p pierson -w klara -c 4 --mem=8G \
-#               --wrap 'bash $TRAWLER_PROJECT_ROOT/scripts/ops/sync_model_registry_to_scratch.sh'
+#               --wrap 'bash $TEXT_FORWARD_PROJECT_ROOT/scripts/ops/sync_model_registry_to_scratch.sh'
 #
 # Zoo models are immutable once downloaded; if one IS ever replaced in place,
 # re-run this script on every node (mirrors do not check freshness).
 set -euo pipefail
 
-ZOO="${TRAWLER_MODEL_ZOO:-/share/ju/matt/zoo/models}"
-REG="${TRAWLER_MODEL_REGISTRY:-/scratch/mwf62/registry/models}"
+# Old TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
+source "$(dirname "${BASH_SOURCE[0]}")/env_aliases.sh"
+ZOO="${TEXT_FORWARD_MODEL_ZOO:-/share/ju/matt/zoo/models}"
+REG="${TEXT_FORWARD_MODEL_REGISTRY:-/scratch/mwf62/registry/models}"
 
 # Canonical COLM set: 11 SFT/GRPO backbones (instruct-tuned), their base
 # (pre-instruct) variants where the zoo has one, and the aux servers.

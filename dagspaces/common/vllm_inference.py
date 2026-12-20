@@ -19,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 import pandas as pd
 from omegaconf import OmegaConf
+from dagspaces.common.env_names import getenv as _getenv
 
 
 def _remap_lora_keys_for_vlm(lora_path: str, model_source: str, stage_name: str) -> str:
@@ -284,14 +285,14 @@ def detect_num_gpus() -> int:
     """Detect the number of GPUs available.
 
     Resolution order:
-    1. UAIR_TENSOR_PARALLEL_SIZE env override
+    1. TEXT_FORWARD_TENSOR_PARALLEL_SIZE env override
     2. CUDA_VISIBLE_DEVICES
     3. SLURM GPU env vars
     4. nvidia-smi -L
     5. Fallback to 1
     """
     # Env override
-    tp_env = os.environ.get("UAIR_TENSOR_PARALLEL_SIZE")
+    tp_env = _getenv("TEXT_FORWARD_TENSOR_PARALLEL_SIZE")
     if tp_env:
         try:
             val = int(tp_env)
@@ -881,20 +882,20 @@ def _resolve_streaming_dir(cfg, stage_name: str) -> str | None:
     skips rows that already have shards — so progress survives interruptions.
 
     Resolution order:
-      1. ``UAIR_VLLM_STREAMING_DISABLE=1`` → disabled (returns None).
-      2. ``UAIR_VLLM_STREAMING_DIR_OVERRIDE`` → use this absolute path
+      1. ``TEXT_FORWARD_VLLM_STREAMING_DISABLE=1`` → disabled (returns None).
+      2. ``TEXT_FORWARD_VLLM_STREAMING_DIR_OVERRIDE`` → use this absolute path
          (stage_name still appended as a subdir).
       3. ``cfg.runtime.output_dir`` → ``<output_dir>/_streaming/<stage_name>``.
       4. Otherwise → disabled.
     """
-    if os.environ.get("UAIR_VLLM_STREAMING_DISABLE", "").lower() in (
+    if (_getenv("TEXT_FORWARD_VLLM_STREAMING_DISABLE") or "").lower() in (
         "1",
         "true",
         "yes",
     ):
         return None
 
-    override = os.environ.get("UAIR_VLLM_STREAMING_DIR_OVERRIDE", "").strip()
+    override = (_getenv("TEXT_FORWARD_VLLM_STREAMING_DIR_OVERRIDE") or "").strip()
     if override:
         return os.path.join(override, stage_name)
 
@@ -912,7 +913,7 @@ def _streaming_chunk_size(cfg, default: int = 32) -> int:
     val = OmegaConf.select(cfg, "runtime.streaming_chunk_size")
     if val:
         return max(1, int(val))
-    env = os.environ.get("UAIR_VLLM_STREAMING_CHUNK_SIZE", "").strip()
+    env = (_getenv("TEXT_FORWARD_VLLM_STREAMING_CHUNK_SIZE") or "").strip()
     if env:
         try:
             return max(1, int(env))

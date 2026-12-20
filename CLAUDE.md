@@ -120,7 +120,7 @@ Site-specific settings (SLURM partition, project paths, NCCL) are in `server.env
 - Stages use vLLM directly via the shared utility `dagspaces/common/vllm_inference.py` (`run_vllm_inference()`)
 - The `LLM` class handles multi-GPU tensor parallelism internally via `distributed_executor_backend="mp"`
 - GPU sanitization: orchestrator probes each GPU in a subprocess before stage execution, removes broken ones, adjusts tensor parallelism automatically
-- Set `UAIR_SKIP_GPU_SANITIZE=1` to bypass GPU checks
+- Set `TEXT_FORWARD_SKIP_GPU_SANITIZE=1` to bypass GPU checks
 - NCCL env vars for PCIe GPUs (P2P/IB/SHM disable) are configured via `server.env`
 - When `chat_template_kwargs.enable_thinking` is `false`, vLLM inference automatically strips `<think>` blocks from model output
 - Prompts loaded from YAML configs under `conf/prompt/`

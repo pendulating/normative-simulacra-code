@@ -82,6 +82,6 @@ Each dagspace's `runners/__init__.py` exports `get_stage_registry()` which **laz
 
 - All stages call vLLM via the shared `run_vllm_inference()` helper
 - Multi-GPU tensor parallelism: `tensor_parallel_size` in model config + `distributed_executor_backend="mp"`
-- **GPU sanitization**: orchestrator probes each GPU in a subprocess before stage execution, removes broken ones, adjusts TP automatically. Bypass with `UAIR_SKIP_GPU_SANITIZE=1`.
+- **GPU sanitization**: orchestrator probes each GPU in a subprocess before stage execution, removes broken ones, adjusts TP automatically. Bypass with `TEXT_FORWARD_SKIP_GPU_SANITIZE=1`.
 - NCCL env vars for PCIe GPUs live in `server.env` (P2P/IB/SHM disable for non-NVLink)
 - When `model.chat_template_kwargs.enable_thinking: false`, `<think>` blocks are stripped automatically

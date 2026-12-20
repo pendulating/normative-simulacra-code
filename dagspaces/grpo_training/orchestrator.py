@@ -266,7 +266,7 @@ def run_experiment(cfg: DictConfig) -> None:
 
                     if parent_group:
                         try:
-                            # Re-add the TRAWLER_DRIVER_VENV export that
+                            # Re-add the TEXT_FORWARD_DRIVER_VENV export that
                             # create_submitit_executor prepends (so
                             # activate_stage_venv.sh can match the node-local
                             # /scratch venv mirror). update_parameters(slurm_setup=)
@@ -275,7 +275,7 @@ def run_experiment(cfg: DictConfig) -> None:
                             # stage onto the NFS venv — slow cold imports and, on
                             # >1-GPU stages, GPU-sanitize probe timeouts.
                             current_setup = [
-                                f"export TRAWLER_DRIVER_VENV={sys.prefix}"
+                                f"export TEXT_FORWARD_DRIVER_VENV={sys.prefix}"
                             ] + list(launcher_cfg.get("setup", []))
                             insert_idx = 0
                             for i, cmd in enumerate(current_setup):

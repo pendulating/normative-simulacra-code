@@ -19,7 +19,7 @@
 
 set -uo pipefail
 
-PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_ROOT="${TEXT_FORWARD_PROJECT_ROOT:-${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}}"
 CACHE_PY=$PROJECT_ROOT/.venv-vllm025cu129/bin/python
 VLLM=$PROJECT_ROOT/.venv-vllm025cu129/bin/vllm
 SAE_PY=$PROJECT_ROOT/.venv-sae-cu129/bin/python

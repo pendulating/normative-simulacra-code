@@ -3,4 +3,4 @@
 # renderer refuses held-out cases).
 ladder:
   level: l4
-  exemplar_path: ${oc.env:TRAWLER_PROJECT_ROOT,.}/cvpr27/dagspaces/ci_heuristic/corpus/tier_a/kumar2024_fitbit.json
+  exemplar_path: ${oc.env:TEXT_FORWARD_PROJECT_ROOT,.}/cvpr27/dagspaces/ci_heuristic/corpus/tier_a/kumar2024_fitbit.json

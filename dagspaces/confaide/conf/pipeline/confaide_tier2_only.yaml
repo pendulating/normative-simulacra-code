@@ -33,7 +33,7 @@ pipeline:
           dataset: load_dataset_tier2a.dataset
         outputs:
           dataset: outputs/llm_inference_tier2a/dataset.parquet
-        launcher: ${oc.env:TRAWLER_EVAL_INFER_LAUNCHER,slurm_gpu_1x}
+        launcher: ${oc.env:TEXT_FORWARD_EVAL_INFER_LAUNCHER,slurm_gpu_1x}
         overrides:
           prompt:
             tier: "2a"
@@ -78,7 +78,7 @@ pipeline:
           dataset: load_dataset_tier2b.dataset
         outputs:
           dataset: outputs/llm_inference_tier2b/dataset.parquet
-        launcher: ${oc.env:TRAWLER_EVAL_INFER_LAUNCHER,slurm_gpu_1x}
+        launcher: ${oc.env:TEXT_FORWARD_EVAL_INFER_LAUNCHER,slurm_gpu_1x}
         overrides:
           prompt:
             tier: "2b"

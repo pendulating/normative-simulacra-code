@@ -97,7 +97,7 @@ hydra:
     # One model, TP=2 per stage, sharing a box with the 2-GPU judge server.
     array_parallelism: 1
     setup:
-      - export PATH=$HOME/.local/bin:${oc.env:TRAWLER_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+      - export PATH=$HOME/.local/bin:${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
       - export HYDRA_FULL_ERROR=1
       - source ~/.bashrc
       # Same vLLM 0.25 pin as the canonical sweeps this row is a reference for.

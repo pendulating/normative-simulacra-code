@@ -42,7 +42,7 @@ pipeline:
           dataset: cirl_load_dataset.dataset
         outputs:
           dataset: outputs/trajectory_inference/dataset.parquet
-        launcher: ${oc.env:TRAWLER_EVAL_INFER_LAUNCHER,slurm_gpu_1x}
+        launcher: ${oc.env:TEXT_FORWARD_EVAL_INFER_LAUNCHER,slurm_gpu_1x}
 
       cirl_judge_leakage:
         stage: cirl_judge_leakage

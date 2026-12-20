@@ -51,7 +51,7 @@ hydra:
   launcher:
     array_parallelism: 4
     setup:
-      - export PATH=$HOME/.local/bin:${oc.env:TRAWLER_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+      - export PATH=$HOME/.local/bin:${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
       - export HYDRA_FULL_ERROR=1
       - source ~/.bashrc
       # vLLM 0.25 pin, matching eval_canonical_{instruct,sft_gemma4} — the

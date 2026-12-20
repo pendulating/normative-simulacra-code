@@ -12,7 +12,7 @@ Covers the three flow-toggle ablations that ship with the COLM pipeline:
   the other three toggles stay on.
 
 The fixtures depend on the real fiction10 parquets at
-``$TRAWLER_TEST_N2S4CIR_FICTION10`` (tests/site_paths.py). When those files are
+``$TEXT_FORWARD_TEST_N2S4CIR_FICTION10`` (tests/site_paths.py). When those files are
 absent (e.g. on a fresh clone or non-cluster checkout) the entire
 module is ``pytest.skip``ped at collection time so the suite stays
 green for everyone else.
@@ -39,7 +39,7 @@ from tests.site_paths import env_path
 
 pytestmark = pytest.mark.data
 
-_DATA_DIR = str(env_path("TRAWLER_TEST_N2S4CIR_FICTION10") or "<TRAWLER_TEST_N2S4CIR_FICTION10 unset>")
+_DATA_DIR = str(env_path("TEXT_FORWARD_TEST_N2S4CIR_FICTION10") or "<TEXT_FORWARD_TEST_N2S4CIR_FICTION10 unset>")
 _CI_REASONING_PATH = os.path.join(_DATA_DIR, "ci_reasoning.parquet")
 _CI_FLOWS_PATH = os.path.join(_DATA_DIR, "ci_flows.parquet")
 
