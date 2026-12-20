@@ -52,3 +52,23 @@ def test_framework_code_imports_no_project_code(dagspace):
            for m in _imports(p)
            if m.split(".")[0] == "dagspaces" and len(m.split(".")) > 1 and m.split(".")[1] in PROJECT | CVPR27]
     assert not bad, "\n".join(bad)
+
+
+def test_project_code_imports_only_the_project_api():
+    """Project, CVPR-27 and scripts/ code import from the framework only the
+    names tests/test_project_api.py lists."""
+    from tests.test_project_api import API, PRIVATE_IN_USE
+
+    roots = [REPO / "dagspaces" / d for d in sorted(PROJECT | CVPR27)] + [REPO / "scripts"]
+    unlisted = []
+    for root in roots:
+        for path in sorted(root.rglob("*.py")):
+            for node in ast.walk(ast.parse(path.read_text())):
+                if (isinstance(node, ast.ImportFrom) and node.module and node.level == 0
+                        and node.module.startswith("dagspaces.")
+                        and node.module.split(".")[1] in FRAMEWORK):
+                    allowed = set(API.get(node.module, ())) | set(PRIVATE_IN_USE.get(node.module, ()))
+                    unlisted += [f"{path.relative_to(REPO)}: {node.module}.{a.name}"
+                                 for a in node.names if a.name not in allowed]
+    assert not unlisted, ("framework names outside the project API (add them to "
+                          "tests/test_project_api.py, or use a listed name):\n" + "\n".join(unlisted))
