@@ -80,6 +80,7 @@ def test_sample_n(tmp_path):
     assert len(df) == 1
 
 
+@pytest.mark.data
 @pytest.mark.skipif(
     not os.path.isfile(os.path.join(os.path.normpath(_DEFAULT_CACHE_DIR), "cirl729.parquet")),
     reason="real CIRL-729 parquet not cached locally",

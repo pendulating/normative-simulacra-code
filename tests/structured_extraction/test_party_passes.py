@@ -21,6 +21,7 @@ from dagspaces.common.gutenberg.chunking import chunk_text
 from dagspaces.structured_extraction import party_linking_schema as pls
 from dagspaces.structured_extraction.stages import party_candidates as pc
 from dagspaces.structured_extraction.stages import party_passes as pp
+from tests.site_paths import env_path
 from tests.structured_extraction._engine import ScriptedEngine
 
 PARA_0 = "Elizabeth told Jane the news. The narrator watched Lizzy closely."
@@ -204,13 +205,15 @@ class TestChunkSpans:
             spans = pc.chunk_spans(text, size, overlap)
             assert [c for c, _, _ in spans] == chunk_text(text, size, overlap)
 
-    LFPW_BOOKS = sorted(glob.glob("/share/ju/matt/lfpw/data/raw/gutenberg/*.txt"))[:20]
-
-    @pytest.mark.skipif(not LFPW_BOOKS, reason="lfpw books not on disk")
+    @pytest.mark.data
     def test_spans_match_chunk_text_on_real_books(self):
         from dagspaces.common.gutenberg.chunking import clean_gutenberg_boilerplate
 
-        for path in self.LFPW_BOOKS:
+        texts = env_path("TRAWLER_TEST_GUTENBERG_TEXTS")
+        books = sorted(glob.glob(str(texts / "*.txt")))[:20] if texts else []
+        if not books:
+            pytest.skip("TRAWLER_TEST_GUTENBERG_TEXTS is unset or holds no .txt files")
+        for path in books:
             with open(path, encoding="utf-8", newline="") as f:
                 text = clean_gutenberg_boilerplate(f.read())
             spans = pc.chunk_spans(text, 6000, 1000)

@@ -128,19 +128,19 @@ class TestServerSplitTokenizer:
         assert "tokenizer=None" not in src
 
 
-ZOO_QWEN = Path("/share/ju/matt/zoo/models/Qwen3.5-0.8B")
-
-
-@pytest.mark.skipif(not ZOO_QWEN.exists(), reason="needs the local Qwen3.5-0.8B tokenizer")
-def test_qwen3_parser_needs_the_tokenizer():
+@pytest.mark.data
+def test_qwen3_parser_needs_the_tokenizer(model_zoo):
     """The defect itself: the qwen3 parser fails with None and works with the loaded tokenizer."""
+    qwen = model_zoo / "Qwen3.5-0.8B"
+    if not qwen.exists():
+        pytest.skip("needs Qwen3.5-0.8B in the model zoo")
     from vllm.reasoning import ReasoningParserManager
 
     parser_cls = ReasoningParserManager.get_reasoning_parser("qwen3")
     with pytest.raises(Exception):
         parser_cls(None, chat_template_kwargs={"enable_thinking": True})
 
-    tok = vi._load_split_tokenizer(str(ZOO_QWEN), "test")
+    tok = vi._load_split_tokenizer(str(qwen), "test")
     assert tok is not None
     parser = parser_cls(tok, chat_template_kwargs={"enable_thinking": True})
     reasoning, content = parser.extract_reasoning("<think>why</think>answer", None)

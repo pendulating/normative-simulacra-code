@@ -53,8 +53,8 @@ def _fallback_strip_reasoning(text: str) -> str:
     return text.strip()
 
 
-# Backwards-compat alias — imported by dagspaces/grpo_training/stages/rewards.py.
-# Prefer `_split_reasoning` for new code.
+# Older name, still imported (through vllm_inference) by the cirl and confaide
+# parse_responses stages. Prefer `_split_reasoning` for new code.
 _strip_think_blocks = _fallback_strip_reasoning
 
 

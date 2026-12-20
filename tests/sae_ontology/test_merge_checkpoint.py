@@ -28,7 +28,7 @@ from dagspaces.sae_ontology.stages.merge_checkpoint import (
 class TestInvalidAdapterRefusal:
     def test_the_pre_fix_run_is_refused(self):
         bad = (
-            "/share/ju/matt/normative-simulacra/multirun/2026-07-15_sft_canonical_gemma4/"
+            "/repo/multirun/2026-07-15_sft_canonical_gemma4/"
             "10-47-28/0/sft_only/outputs/sft/checkpoint/checkpoint-513"
         )
         with pytest.raises(ValueError, match="pre-2026-07-18"):
@@ -36,7 +36,7 @@ class TestInvalidAdapterRefusal:
 
     def test_the_repair_run_is_allowed(self):
         good = (
-            "/share/ju/matt/normative-simulacra/multirun/"
+            "/repo/multirun/"
             "2026-07-19_sft_canonical_gemma4_repair_oom/12-49-41/1/sft_only/"
             "outputs/sft/checkpoint/checkpoint-513"
         )

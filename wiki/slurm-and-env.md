@@ -65,7 +65,7 @@ tool (catalog snapshots, raw texts, per-book chunks). See
 
 ## SLURM launchers
 
-`dagspaces/common/conf/hydra/launcher/*.yaml` — or equivalently `launchers/*.yaml` via the root symlink. Override with `hydra/launcher=<name>`.
+`dagspaces/common/conf/hydra/launcher/*.yaml`. Override with `hydra/launcher=<name>`.
 
 | Launcher | GPUs | Typical use |
 |---|---|---|

@@ -30,7 +30,7 @@ from dagspaces.common.vllm_inference import (
     _split_reasoning,
 )
 
-GPT_OSS = "/share/ju/matt/zoo/models/GPT-OSS-20B"
+GPT_OSS = "/zoo/models/GPT-OSS-20B"
 
 
 class TestHarmonyDetection:

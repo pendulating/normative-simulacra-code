@@ -76,6 +76,7 @@ def test_base_arm_has_no_lora_path():
     assert not str(cfg.model.get("lora_path") or "")
 
 
+@pytest.mark.data
 @pytest.mark.skipif(
     not (M2_TRACES.exists() and K1_META.exists()),
     reason="training records not on disk",

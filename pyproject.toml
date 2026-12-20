@@ -291,6 +291,15 @@ dev = [
   "ruff",
 ]
 
+[tool.pytest.ini_options]
+# conftest.py describes them. A clean clone runs:
+#   pytest -m "not gpu and not slurm and not data"
+markers = [
+    "gpu: the test needs a CUDA GPU",
+    "slurm: the test submits a SLURM job",
+    "data: the test reads data that is not in git (the model zoo, outputs/, another project's corpus)",
+]
+
 [tool.setuptools.packages.find]
 include = ["dagspaces*"]
 

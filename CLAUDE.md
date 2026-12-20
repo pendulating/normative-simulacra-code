@@ -1,0 +1,149 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Wiki (read first)
+
+The engineering wiki at `wiki/` (`/share/ju/matt/normative-simulacra/wiki/`) is the canonical reference for this project. Consult it **before** planning architectural changes, new stages, new dagspaces, or modifications to training/eval flow. Index: `wiki/README.md`. Most-likely-relevant pages: `wiki/architecture.md`, `wiki/dagspaces.md`, `wiki/grpo_redesign/README.md`, `wiki/normative-simulacra.md`, `wiki/thinking-modes.md`, `wiki/howto/run-experiments.md`. The wiki is shorter and more navigable than the source code — start there.
+
+## Project Overview
+
+**Trawler** is the experiment infrastructure for a COLM 2026 paper: *"Reinforcing privacy reasoning in LLMs via normative simulacra."* The paper proposes a method to teach LLMs contextual integrity (CI) reasoning by: (1) extracting structured normative representations from fiction novels, (2) fine-tuning via SFT then GRPO (with a KTO arm) against a modular reward grounded in each text's normative universe, and (3) evaluating on five CI-aligned benchmarks. Trawler implements the full pipeline as a DAG-based framework using vLLM for multi-GPU inference, Hydra for configuration, and SLURM for cluster execution. Python 3.12 only.
+
+## Common Commands
+
+```bash
+# Install
+uv pip install -e .
+
+# Norm extraction from fiction (stages adopted from lfpw 2026-12-20; the COLM
+# 2026 extraction is at tag colm-extraction-2026)
+# (fiction_fetch writes chunks.parquet; point FICTION_CHUNKS_PATH at it)
+python -m dagspaces.structured_extraction.cli pipeline=fiction_fetch
+FICTION_CHUNKS_PATH=<chunks.parquet> python -m dagspaces.structured_extraction.cli pipeline=fiction_norms_prefetched model=gemma-4-31b/instruct
+FICTION_CHUNKS_PATH=<chunks.parquet> python -m dagspaces.structured_extraction.cli pipeline=fiction_flows_prefetched model=gemma-4-31b/instruct
+# Optional, before and after the flows (order and BookNLP step: wiki/dagspaces.md):
+# fiction_front_matter, run_booknlp.py, fiction_party_passes, fiction_abstraction
+
+# Training: SFT, then the m-series GRPO grid (the reported RL stage).
+# Launch by ABSOLUTE venv python — submitit bakes the monitor srun python from
+# the driver's sys.executable, so shell activation is not enough.
+python -m dagspaces.grpo_training.cli pipeline=sft_only model=qwen3.5-9b/base
+/share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/python \
+    -m dagspaces.grpo_training.cli --multirun +sweep=grpo_m2_grid \
+    cell=core,full,minus_outcome,minus_vignette
+
+# Benchmark evaluations (model= takes any config under conf/model/<family>/)
+python -m dagspaces.goldcoin_hipaa.cli pipeline=full_eval model=qwen3.5-9b/m2-full-ckpt450
+python -m dagspaces.privacylens.cli pipeline=privacylens_clean model=qwen3.5-9b/m2-full-ckpt450
+python -m dagspaces.vlm_geoprivacy_bench.cli pipeline=mcq_eval model=qwen3.5-9b/instruct
+
+# A whole model set across every benchmark
+python -m dagspaces.eval_all.cli --multirun +sweep=<sweep_name>
+
+# Debug mode (local, sampled)
+python -m dagspaces.goldcoin_hipaa.cli pipeline=full_eval runtime.debug=true runtime.sample_n=5 hydra/launcher=null
+```
+
+See `wiki/howto/run-experiments.md` for the full COLM execution guide.
+
+## Testing workflow (required)
+
+Pytest suite at `tests/` is the regression bar. **Run `python -m pytest tests/ -q` before reporting any source change as complete** — covers edits anywhere under `dagspaces/`, `tests/`, or any module the suite imports. Doc-only edits (`*.md`, `wiki/`, comment-only changes) skip the re-run. For multi-step changes, run at the natural end of each logical unit (not after every single edit).
+
+When ANY test fails, STOP and follow this protocol:
+
+1. **Loudly flag** the failure in your next response. Quote the failing test ID (e.g. `tests/privacylens/test_prompts.py::TestQAPromptLeakage::test_no_final_action_canary_in_any_axis`) and the assertion message. Do not bury it under other status updates.
+2. **Reason through** the failure before acting. Answer in your response: (a) was it caused by the change you just made, or is it pre-existing? (b) what invariant does the assertion encode — *why* was it written? (c) is the test stale (the change makes the old invariant obsolete) or did the change introduce a regression? Cite file:line for both the test and the production code you suspect.
+3. **Ask the user** via `AskUserQuestion` before deciding how to resolve. Offer the concrete options that fit the failure — typically some subset of: revert the change, fix the production code, update the test to encode the new invariant, or investigate further. Never silently rewrite a test to make it pass — assertions encode invariants the user may want to preserve, and a green suite acquired by editing assertions is worse than a red one.
+
+Markers (`conftest.py`): `data` marks tests that read data outside git (model zoo, `outputs/`, other projects' corpora; paths from server.env via `tests/site_paths.py`, never a literal `/share` path); `gpu` and `slurm` are registered for tests that need them. A clean clone runs `pytest -m "not gpu and not slurm and not data"`.
+
+Layout: `tests/common/` (shared utilities), `tests/integration/` (cross-stage flows), `tests/{dagspace}/` (per-dagspace, e.g. `tests/privacylens/test_prompts.py`).
+
+## Architecture
+
+### Dagspace Pattern
+Each domain pipeline is a self-contained "dagspace" under `dagspaces/{name}/` with:
+- `cli.py` - Hydra entry point (`python -m dagspaces.{name}.cli`)
+- `orchestrator.py` - DAG execution (imports shared utilities from `common/orchestrator.py`): loads pipeline graph, topologically sorts nodes, resolves inputs via ArtifactRegistry, submits jobs to SLURM or runs locally
+- `conf/` - Hydra configs: `config.yaml` (base), `pipeline/` (DAG definitions), `prompt/` (LLM templates)
+- `runners/` - Stage runner classes extending `StageRunner` base; lazy-loaded via `get_stage_registry()`
+- `stages/` - Stage implementation functions
+
+Core dagspaces:
+- **structured_extraction** — Norm extraction from fiction novels (CI tuples + Raz norms → normative simulacra). Stages adopted from lfpw 2026-12-20: strict JSON (no repair), failed rows kept and marked in `*_error` columns, one length rerun, a snippet-in-chunk check, no book context. Runs set `runtime.on_context_overflow: fail_row`, `on_template_error: fail_row`, `reasoning_fallback: raise`. Needs the spaCy model `en_core_web_sm`. Outputs from before then (all COLM corpora) use the old schema; `grpo_training/extraction_compat.py` reads both.
+- **grpo_training** — SFT, GRPO, and KTO fine-tuning against the m-series modular reward (below)
+
+Benchmark dagspaces (the five CI-aligned benchmarks the paper reports, plus controls):
+- **goldcoin_hipaa** — GoldCoin-HIPAA (healthcare CI)
+- **privacylens** — PrivacyLens (QA probing + leakage/helpfulness judgment)
+- **confaide** — ConfAIde tiers
+- **cirl** — CIRL-729 action set (judge-free leakage/utility). PrivacyLens-under-CIRL-protocol lives in `privacylens` as `pipeline=privacylens_cirl_protocol`, not here.
+- **vlm_geoprivacy_bench** — VLM-GeoPrivacy (visual geolocation CI); **vlm_geoprivacy_aug** holds the hypothetical-augmented variant
+- **mmlu**, **simpleqa_verified** — capability controls. simpleqa_verified is not reported in the paper and is disabled in `eval_all`'s `all_benchmarks.yaml`.
+- **eval_all** — the sweep driver that runs a model set across every benchmark above
+
+Also present: **ci_heuristic** (separate CVPR-2027 harness that walks LLMs through the 9-step CI decision heuristic; not used by the COLM evals) and **sae_ontology** (SAE feature-ontology analysis).
+
+### The GRPO reward (m-series)
+
+`training.grpo.reward_composition: modular` selects `stages/modular_reward.py`. A completion is routed exactly once: it scores 0 unless it parses and is schema-complete (`R-VALID`); abstentions and gold-no-flow chunks take a fixed `A-ABSTAIN` table with no server calls; everything else takes the scored path
+
+    R = max(0.50·R_DIRECT + 0.25·R_GROUND + 0.25·R_CONTRAST, 0.15)
+
+with one verifiable core and two **removable** listwise-judge auxiliaries. Weights are not tuned: the core weighs 2× each active auxiliary, auxiliaries weigh equally, and removal renormalizes (so `-ground` gives 0.67/0.33 and `-aux` gives a core-only 1.00). A cell is defined by `reward_auxiliaries` + `task_mix` + the `reward_core` toggle; see `conf/sweep/grpo_m2_grid.yaml`, which is the pre-registration record.
+
+Naming trap: the core's weight key is `"outcome"`, but `core_mode` defaults to `"direct"`, so the term that actually runs is **R-DIRECT** (retrieve the nearest `governs_info_flow` norm, derive a reference label from its deontic force × act polarity, score the policy's own appropriateness label against it, chunk-fixed denominator, τ=0.55). The legacy frozen-answerer probe core (`core_mode: "outcome"`) was REMOVED 2026-08-12; `core_mode` now rejects anything but `"direct"`. Confirm which one a run used from its launch log: it prints `[modular_reward] chunk-denominator R-DIRECT active (tau=..., gold_k=...)`.
+
+**The v9 keeper (`directional` composition) was DEPRECATED 2026-08-05 and REMOVED 2026-08-12.** `stages/rewards.py`, `training/grpo/online_rground_external.yaml`, the five v9 sweeps, and the v8/v9/v10/v11probe model configs are gone; `stages/parsing.py` now holds the completion parsers the m-series needs. `reward_composition` other than `modular` raises. Do not report v9 numbers: v9 trained from a qwen-teacher-era SFT base, so any v9-vs-m2 gap is an SFT lineage difference rather than an RL result. The reported checkpoints are the m2 `full` GRPO cell at checkpoint-450 and the k3 `verdict` KTO arm, which share a merged SFT base. `answerer_client.py` and the outcome core were removed 2026-08-12; the `answerer:` config node survives only as the listwise judge's fallback when `aux_judge:` is absent: base URL via `aux_scorers._resolve_judge_url`, and model name in `aux_scorers` (default `gemma-4-31b`). The rest of the v9-era stack (`OnlineRGround`, the `reward_prep` stage, the legacy prescreen, the 11 non-modular `training/grpo/*` configs and their pipelines) was deleted 2026-11-09 (3003c0a); `grpo_training` now defaults to `training/grpo=m_series` and `pipeline=grpo_only_online_external`.
+
+### Shared Configuration
+
+Model configs and SLURM launchers live in `dagspaces/common/conf/` and are resolved by all dagspaces via Hydra searchpath (`pkg://dagspaces.common.conf`). Dagspace-local `conf/model/` or `conf/hydra/launcher/` overrides take precedence when present.
+
+Site-specific settings (SLURM partition, project paths, NCCL) are in `server.env`, loaded automatically by `ensure_dotenv()`. Copy `server.env.example` to `server.env` for a new cluster.
+
+### Key Abstractions
+
+**Common modules** (`dagspaces/common/`): `orchestrator.py` (shared DAG utilities, dataclasses, SLURM helpers, `build_run_config()`), `vllm_inference.py` (direct LLM inference with LoRA support and think-block stripping), `wandb_logger.py` (experiment tracking with auto-tagging for cross-model comparison), `stage_utils.py` (`ensure_dotenv`, `extract_last_json`, `sanitize_for_json`), `config_schema.py` (pipeline dataclasses), `runners/base.py` (StageRunner protocol).
+
+**StageRunner** (`dagspaces/common/runners/base.py`): Base class all runners extend. Receives `StageExecutionContext` with cfg, node spec, resolved inputs, output paths, and optional WandbLogger. Returns `StageResult`.
+
+**Pipeline Graph** (`dagspaces/common/config_schema.py`): `PipelineGraphSpec` / `PipelineNodeSpec` dataclasses define DAG structure. Nodes declare stage name, dependencies, inputs (referencing sources or other node outputs), outputs, per-node config overrides, and optional SLURM launcher override.
+
+**ArtifactRegistry**: Tracks sources and node outputs. Cross-node input references resolve as `node_name.output_key` or `source_name`.
+
+### LLM / GPU Patterns
+- Stages use vLLM directly via the shared utility `dagspaces/common/vllm_inference.py` (`run_vllm_inference()`)
+- The `LLM` class handles multi-GPU tensor parallelism internally via `distributed_executor_backend="mp"`
+- GPU sanitization: orchestrator probes each GPU in a subprocess before stage execution, removes broken ones, adjusts tensor parallelism automatically
+- Set `UAIR_SKIP_GPU_SANITIZE=1` to bypass GPU checks
+- NCCL env vars for PCIe GPUs (P2P/IB/SHM disable) are configured via `server.env`
+- When `chat_template_kwargs.enable_thinking` is `false`, vLLM inference automatically strips `<think>` blocks from model output
+- Prompts loaded from YAML configs under `conf/prompt/`
+
+### Hydra Configuration
+- Version base: `1.3`
+- Uses config composition, `@package` directives, `${oc.env:VAR}` interpolation
+- Pipeline YAML defines the full DAG including per-node overrides and launcher selection
+- Shared configs resolved via `hydra.searchpath: [pkg://dagspaces.common.conf]`
+- Outputs go to `outputs/YYYY-MM-DD_experiment_name/HH-MM-SS/` with `.hydra/` metadata
+
+### W&B Integration
+`common/wandb_logger.py` is the canonical implementation; each dagspace has a thin shim with dagspace-specific defaults (project name, column exclusions). Runs are auto-tagged with `bench:<dagspace>`, `family:<model>`, `finetuned`/`base`, `task:<eval_task>`. Supports single-run or per-stage runs, table sampling.
+
+## Adding a New Stage
+1. Create stage function in `dagspaces/{name}/stages/mystage.py`
+2. Create runner class in `dagspaces/{name}/runners/mystage.py` extending `StageRunner`
+3. Register in `dagspaces/{name}/runners/__init__.py` inside `get_stage_registry()`
+4. Add node to a pipeline YAML in `conf/pipeline/`
+5. Optionally add prompt config in `conf/prompt/`
+
+## Adding a New Model
+1. Download to `/share/ju/matt/zoo/models/<ModelName>/`
+2. Create `dagspaces/common/conf/model/<model-family>/<variant>.yaml` with `@package _global_` format (e.g., `qwen3.5-9b/base.yaml`, `qwen3.5-9b/sft-ci.yaml`)
+3. Use with any dagspace: `model=<model-family>/<variant>` (e.g., `model=qwen3.5-9b/base`)
+
+## Key Dependencies
+hydra-core, hydra-submitit-launcher, omegaconf, vllm (>=0.17.0), pandas, pyarrow, wandb, torch, transformers, sentence-transformers, trl, peft

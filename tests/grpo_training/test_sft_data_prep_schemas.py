@@ -24,6 +24,7 @@ import pandas as pd
 import pytest
 from omegaconf import OmegaConf
 
+from tests.site_paths import env_path
 from dagspaces.grpo_training.extraction_compat import (
     as_str_list,
     ci_extraction_row_masks,
@@ -149,9 +150,9 @@ def test_old_schema_parquet_roundtrip_is_byte_identical(tmp_path, old_expected):
 
 # Real COLM corpora (old schema): sha256 over the output records, frozen from
 # the pre-change stage with random.seed(0). Cluster-only.
-_GEMMA4 = Path("/share/ju/matt/normative-simulacra/outputs/2026-07-12_fiction10_flows_gemma4/"
-               "23-14-17/COLM_flows_fiction_gemma4/outputs")
-_N2S4CIR = Path("/share/ju/matt/n2s4cir/data/fiction10")
+_GEMMA4 = (Path(__file__).resolve().parents[2] / "outputs/2026-07-12_fiction10_flows_gemma4/"
+           "23-14-17/COLM_flows_fiction_gemma4/outputs")
+_N2S4CIR = env_path("TRAWLER_TEST_N2S4CIR_FICTION10") or Path(__file__).parent / "<TRAWLER_TEST_N2S4CIR_FICTION10 unset>"
 _REAL = {
     ("gemma4", "default"): (
         _GEMMA4 / "ci_reasoning/reasoning.parquet", _GEMMA4 / "ci_extraction/ci_flows.parquet", {},
@@ -166,6 +167,7 @@ _REAL = {
 }
 
 
+@pytest.mark.data
 @pytest.mark.parametrize("key", sorted(_REAL))
 def test_old_schema_real_corpus_is_byte_identical(key):
     rpath, epath, sft, n, digest = _REAL[key]
