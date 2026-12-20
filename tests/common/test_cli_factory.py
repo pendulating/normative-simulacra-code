@@ -14,18 +14,15 @@ import os
 
 import pytest
 
+# Project and CVPR-27 dagspaces: tests/research, tests/cvpr27 (tests/boundaries.py).
 DAGSPACES = [
-    "ci_heuristic",
     "cirl",
     "confaide",
     "eval_all",
     "goldcoin_hipaa",
-    "grpo_training",
-    "structured_extraction",
     "mmlu",
     "privacylens",
     "simpleqa_verified",
-    "vlm_geoprivacy_aug",
     "vlm_geoprivacy_bench",
 ]
 

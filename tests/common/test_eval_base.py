@@ -357,34 +357,7 @@ def test_vlm_parse_runners_carry_no_label_column():
     assert ParseMCQRunner.health_dagspace == "vlm_geoprivacy"
 
 
-def test_aug_parse_runners_extend_bench_but_rename_the_health_report():
-    from dagspaces.vlm_geoprivacy_aug.runners.eval_stages import (
-        ParseMCQRunner as AugParse,
-    )
-    from dagspaces.vlm_geoprivacy_bench.runners.eval_stages import (
-        ParseMCQRunner as BenchParse,
-    )
-
-    assert issubclass(AugParse, BenchParse)
-    assert AugParse.health_dagspace == "vlm_geoprivacy_aug"
-    assert BenchParse.health_dagspace == "vlm_geoprivacy"
-
-
-def test_ci_heuristic_runners_use_the_shared_bases():
-    """ci_heuristic reports per-step parse health, so it is not an EvalParseRunner."""
-    from dagspaces.ci_heuristic.runners.eval_stages import (
-        LoadCasesRunner,
-        ScoreTraversalRunner,
-        TPProbeRunner,
-        TraverseRunner,
-    )
-
-    assert issubclass(LoadCasesRunner, EvalLoadRunner)
-    assert issubclass(TraverseRunner, EvalStageRunner)
-    assert issubclass(TPProbeRunner, EvalStageRunner)
-    assert not issubclass(TraverseRunner, EvalParseRunner)
-    # Two node inputs, and one call returns both the metrics and the frame.
-    assert not issubclass(ScoreTraversalRunner, EvalMetricsRunner)
+# The vlm_geoprivacy_aug and ci_heuristic runner checks: tests/cvpr27/test_dagspace_contracts.py.
 
 
 def test_every_migrated_registry_still_resolves():
@@ -394,7 +367,6 @@ def test_every_migrated_registry_still_resolves():
     expected = {
         "cirl": 4, "confaide": 4, "goldcoin_hipaa": 4, "mmlu": 4,
         "simpleqa_verified": 6, "vlm_geoprivacy_bench": 7,
-        "vlm_geoprivacy_aug": 9, "ci_heuristic": 4,
     }
     for dagspace, n in expected.items():
         registry = importlib.import_module(

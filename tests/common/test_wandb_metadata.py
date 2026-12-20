@@ -228,13 +228,3 @@ class TestDagspaceShims:
         from dagspaces.vlm_geoprivacy_bench.wandb_logger import WandbConfig as VLM_WC
         vlm = VLM_WC.from_hydra_config(_make_cfg())
         assert vlm.dagspace_name == "vlm_geoprivacy_bench"
-
-    def test_structured_extraction_shim(self):
-        from dagspaces.structured_extraction.wandb_logger import WandbConfig as HN_WC
-        hn = HN_WC.from_hydra_config(_make_cfg())
-        assert hn.dagspace_name == "structured_extraction"
-
-    def test_grpo_training_shim(self):
-        from dagspaces.grpo_training.wandb_logger import WandbConfig as GRPO_WC
-        grpo = GRPO_WC.from_hydra_config(_make_cfg())
-        assert grpo.dagspace_name == "grpo_training"

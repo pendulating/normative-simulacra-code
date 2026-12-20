@@ -111,8 +111,7 @@ BUDGET_STAGES = [
 
 STRIPPING_MODULES = [
     "dagspaces/vlm_geoprivacy_bench/vlm_inference.py",
-    "dagspaces/vlm_geoprivacy_aug/vlm_inference.py",
-]
+]  # vlm_geoprivacy_aug's copy: tests/cvpr27/test_dagspace_contracts.py
 
 # The inline pattern that was copy-pasted into five modules.
 _HAND_ROLLED = re.compile(

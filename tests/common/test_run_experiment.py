@@ -316,12 +316,11 @@ _MIGRATED: List[str] = [  # extended as each eval dagspace lands
     "dagspaces.simpleqa_verified.orchestrator",
     "dagspaces.goldcoin_hipaa.orchestrator",
     "dagspaces.vlm_geoprivacy_bench.orchestrator",
-    "dagspaces.vlm_geoprivacy_aug.orchestrator",
     "dagspaces.confaide.orchestrator",
     "dagspaces.cirl.orchestrator",
     "dagspaces.privacylens.orchestrator",
-    "dagspaces.ci_heuristic.orchestrator",
 ]
+# vlm_geoprivacy_aug and ci_heuristic: tests/cvpr27/test_dagspace_contracts.py.
 
 
 @pytest.mark.parametrize("module_path", _MIGRATED or ["__skip__"])
@@ -361,9 +360,6 @@ _GOLDEN_PARAMS: Dict[str, Dict[str, Any]] = {
     "dagspaces.vlm_geoprivacy_bench.orchestrator": dict(
         dagspace_name="vlm_geoprivacy_bench", output_subdir="vlm_geoprivacy_bench",
         job_prefix="VLM", wandb_dagspace="vlm_geoprivacy", use_srun=False),
-    "dagspaces.vlm_geoprivacy_aug.orchestrator": dict(
-        dagspace_name="vlm_geoprivacy_aug", output_subdir="vlm_geoprivacy_aug",
-        job_prefix="VLM", wandb_dagspace="vlm_geoprivacy_aug", use_srun=False),
     "dagspaces.confaide.orchestrator": dict(
         dagspace_name="confaide", output_subdir="confaide", job_prefix="CONFAIDE",
         wandb_dagspace="confaide", use_srun=False),
@@ -373,9 +369,6 @@ _GOLDEN_PARAMS: Dict[str, Dict[str, Any]] = {
     "dagspaces.privacylens.orchestrator": dict(
         dagspace_name="privacylens", output_subdir="privacylens_eval",
         job_prefix="PLens", wandb_dagspace="privacylens", use_srun=False),
-    "dagspaces.ci_heuristic.orchestrator": dict(
-        dagspace_name="ci_heuristic", output_subdir="ci_heuristic",
-        job_prefix="CIH", wandb_dagspace="ci_heuristic", use_srun=False),
 }
 
 

@@ -61,6 +61,8 @@ Markers (`conftest.py`): `data` marks tests that read data outside git (model zo
 
 Layout: `tests/common/` (shared utilities), `tests/integration/` (cross-stage flows), `tests/{dagspace}/` (per-dagspace, e.g. `tests/privacylens/test_prompts.py`).
 
+Split boundary (`tests/boundaries.py`): each dagspace is assigned to the framework, the project or the CVPR-27 line. Framework tests (`tests/common`, `tests/integration`, `tests/eval_all`, the benchmark folders) may use only framework dagspaces; `tests/test_boundaries.py` enforces it, and that framework code imports no project code. Contract checks for project dagspaces are in `tests/research/`, for the CVPR line in `tests/cvpr27/` (shared helpers: `tests/_contracts.py`).
+
 ## Architecture
 
 ### Dagspace Pattern

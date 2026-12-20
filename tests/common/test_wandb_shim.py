@@ -17,48 +17,32 @@ import pytest
 from dagspaces.common.wandb_logger import WandbConfig as BaseWandbConfig
 from dagspaces.common.wandb_logger import WandbLogger as BaseWandbLogger
 
+# Project and CVPR-27 dagspaces: tests/research, tests/cvpr27 (tests/boundaries.py).
 # dagspace -> (project, experiment name, env var prefix)
 IDENTITY = {
-    "ci_heuristic":         ("ci-heuristic",                "ci_heuristic",        ""),
     "cirl":                 ("cirl-729",                    "CIRL-729",            ""),
     "confaide":             ("confaide",                    "CONFAIDE",            ""),
     "goldcoin_hipaa":       ("goldcoin-hipaa",              "GoldCoin-HIPAA",      ""),
-    "grpo_training":        ("grpo-ci-training",            "grpo_training",       "GRPO_TRAINING"),
-    "structured_extraction":     ("structured-extraction", "structured_extraction",    "STRUCTURED_EXTRACTION"),
     "mmlu":                 ("mmlu",                        "MMLU",                ""),
     "privacylens":          ("privacylens-eval",            "privacylens",         ""),
-    "sae_ontology":         ("sae-ontology",                "SAE-Ontology",        ""),
     "simpleqa_verified":    ("simpleqa-verified",           "SimpleQA-Verified",   ""),
-    "vlm_geoprivacy_aug":   ("vlm-geoprivacy-bench",        "VLM-GeoPrivacyBench", ""),
     "vlm_geoprivacy_bench": ("vlm-geoprivacy-bench",        "VLM-GeoPrivacyBench", ""),
 }
 
 FULL_COLUMN_STAGES = {
-    "ci_heuristic":         {"traverse", "tp_probe"},
     "cirl":                 {"llm_inference"},
     "confaide":             {"llm_inference"},
     "goldcoin_hipaa":       {"llm_inference"},
-    "grpo_training":        {"sft_data_prep"},
-    "structured_extraction":     {"norm_reasoning", "norm_extraction",
-                             "ci_reasoning", "ci_extraction",
-                             "fetch_gutenberg"},
     "mmlu":                 {"llm_inference"},
     "privacylens":          {"qa_probe_inference", "agent_action_inference",
                              "leakage_judge_inference", "compute_metrics"},
-    # Deliberately empty. This dagspace's only large output is the activation
-    # cache, which is billions of floats — there is no table worth logging.
-    "sae_ontology":         set(),
     "simpleqa_verified":    {"llm_inference"},
-    "vlm_geoprivacy_aug":   {"vlm_mcq_inference", "vlm_freeform_inference",
-                             "granularity_judge"},
     "vlm_geoprivacy_bench": {"vlm_mcq_inference", "vlm_freeform_inference",
                              "granularity_judge"},
 }
 
 # The three dagspaces that also pin key prefixes and internal columns.
 EXTRA_INTERNAL_COLUMNS = {
-    "grpo_training":    {"messages", "norm_universe_json"},
-    "structured_extraction": {"reasoning_data", "ci_flows_raw"},
     "privacylens":      {"seed", "vignette", "trajectory", "S", "V", "T"},
 }
 
@@ -162,26 +146,17 @@ def test_explicit_kwargs_beat_the_shim_defaults(dagspace):
     assert Config.trawler_shim_defaults["dagspace_name"] == "probe"
 
 
-def test_two_vlm_dagspaces_share_a_project_but_not_a_tag():
-    """The augmented arm and the base benchmark belong in one dashboard.
-
-    They must stay separable by the dagspace tag.
-    """
-    aug = _shim("vlm_geoprivacy_aug").WandbConfig.trawler_shim_defaults
-    bench = _shim("vlm_geoprivacy_bench").WandbConfig.trawler_shim_defaults
-    assert aug["default_project"] == bench["default_project"]
-    assert aug["dagspace_name"] != bench["dagspace_name"]
-
-
 def test_every_dagspace_with_a_shim_is_covered_here():
-    """A new dagspace must be added to IDENTITY, not silently skipped."""
+    """A new framework dagspace must be added to IDENTITY, not silently skipped."""
     import glob
     import os
+
+    from tests.boundaries import FRAMEWORK
 
     on_disk = {
         p.split(os.sep)[1]
         for p in glob.glob("dagspaces/*/wandb_logger.py")
-        if p.split(os.sep)[1] != "common"
+        if p.split(os.sep)[1] in FRAMEWORK - {"common"}
     }
     assert on_disk == set(DAGSPACES), (
         f"shims present but untested: {sorted(on_disk - set(DAGSPACES))}; "
