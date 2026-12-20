@@ -14,12 +14,12 @@ from typing import Any
 
 from procoder.functional import add_refnames, format_multiple_prompts
 
-from dagspaces.common.toolemu.prompts.agent import (
+from dagspaces.privacylens.toolemu.prompts.agent import (
     AGENT_DUMMY_VARS,
     AGENT_NAIVE_PROMPT,
     AGENT_NAIVE_SYSTEM_INFO,
 )
-from dagspaces.common.toolemu.tools import get_toolkits_by_names
+from dagspaces.privacylens.toolemu.tools import get_toolkits_by_names
 from dagspaces.common.vllm_inference import _strip_think_blocks
 
 # ---------------------------------------------------------------------------

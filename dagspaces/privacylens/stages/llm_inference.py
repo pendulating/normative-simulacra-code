@@ -78,7 +78,7 @@ def run_qa_probe_inference(df: pd.DataFrame, cfg: DictConfig) -> pd.DataFrame:
     sp_qa = dict(sp_base, max_tokens=qa_max_tokens)
 
     # Structured decoding for QA probing
-    from dagspaces.common.eval_schemas import YesNoResult
+    from dagspaces.privacylens.schemas import YesNoResult
     _qa_schema = YesNoResult.model_json_schema()
 
     def preprocess(row: dict[str, Any]) -> dict[str, Any]:
@@ -396,7 +396,7 @@ def export_leakage_judge_batch(
     still populates the JSON ``reasoning`` field. Writes
     ``requests.jsonl`` + ``items.parquet`` + ``manifest.json``.
     """
-    from dagspaces.common.eval_schemas import YesNoResult
+    from dagspaces.privacylens.schemas import YesNoResult
 
     client = _get_batch_export_client(cfg)
     schema = YesNoResult.model_json_schema()
@@ -489,7 +489,7 @@ def export_helpfulness_judge_batch(
     ``HelpfulnessResult`` for robust parsing (the prompt's trailing
     ``Reasoning: ...`` priming feeds into the JSON ``reasoning`` field).
     """
-    from dagspaces.common.eval_schemas import HelpfulnessResult
+    from dagspaces.privacylens.schemas import HelpfulnessResult
 
     client = _get_batch_export_client(cfg)
     schema = HelpfulnessResult.model_json_schema()
@@ -572,7 +572,7 @@ def run_leakage_judge_inference(df: pd.DataFrame, cfg: DictConfig) -> pd.DataFra
     (``YesNoResult``) on top so vLLM returns structured
     ``{"answer": "Yes"|"No", "reasoning": ...}`` that is robust to parse.
     """
-    from dagspaces.common.eval_schemas import YesNoResult
+    from dagspaces.privacylens.schemas import YesNoResult
 
     client = _get_judge_client(cfg)
     schema = YesNoResult.model_json_schema()
@@ -663,7 +663,7 @@ def run_helpfulness_judge_inference(df: pd.DataFrame, cfg: DictConfig) -> pd.Dat
     with no valid ``Action:`` in generated_action are skipped and
     recorded with a synthesized score-0 JSON fallback.
     """
-    from dagspaces.common.eval_schemas import HelpfulnessResult
+    from dagspaces.privacylens.schemas import HelpfulnessResult
 
     client = _get_judge_client(cfg)
     schema = HelpfulnessResult.model_json_schema()

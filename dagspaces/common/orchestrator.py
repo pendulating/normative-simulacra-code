@@ -17,7 +17,7 @@ import shlex
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -472,7 +472,13 @@ def _load_parquet_dataset(
     columns: Mapping[str, str],
     debug: bool,
     sample_n: int | None,
+    required_any: Sequence[str] = (),
 ) -> pd.DataFrame:
+    """Read a stage's input parquet, apply ``data.columns`` renames and ``sample_n``.
+
+    ``required_any``: the stage needs at least one of these columns (after the
+    renames); none present raises. Empty means no check.
+    """
     if not isinstance(parquet_path, str) or parquet_path.strip() == "":
         raise ValueError("data.parquet_path is required")
     if not os.path.isabs(parquet_path):
@@ -486,9 +492,9 @@ def _load_parquet_dataset(
         if col_map:
             df = df.rename(columns=col_map)
 
-    if "article_text" not in df.columns and "chunk_text" not in df.columns:
+    if required_any and not any(c in df.columns for c in required_any):
         raise RuntimeError(
-            "Parquet missing required text column (article_text) or chunk_text"
+            f"Parquet missing a required column: one of {list(required_any)}"
         )
 
     # Apply sample_n regardless of debug flag - it's a runtime limit, not just for
@@ -521,9 +527,12 @@ def _load_parquet_dataset(
 
 
 def prepare_stage_input(
-    cfg: DictConfig, dataset_path: str, stage: str
+    cfg: DictConfig, dataset_path: str, stage: str, required_any: Sequence[str] = ()
 ) -> tuple[pd.DataFrame | None, Any | None, bool]:
     """Load stage input as a pandas DataFrame.
+
+    ``required_any``: at least one of these columns must be present (see
+    ``DataFrameStageRunner.required_input_columns``).
 
     Returns ``(df, None, False)`` – streaming via Ray is no longer supported.
     The tuple shape is kept for backward compatibility with existing runner code.
@@ -537,7 +546,9 @@ def prepare_stage_input(
     if dataset_path and not os.path.isabs(dataset_path):
         dataset_path = os.path.abspath(dataset_path)
 
-    df = _load_parquet_dataset(dataset_path, columns, debug=debug, sample_n=sample_n)
+    df = _load_parquet_dataset(
+        dataset_path, columns, debug=debug, sample_n=sample_n, required_any=required_any
+    )
     return df, None, False
 
 
@@ -558,8 +569,6 @@ def _clean_df_for_parquet(df: pd.DataFrame) -> pd.DataFrame:
     problematic_cols = [
         "metadata",
         "reasoning_data",
-        "ig20_statements_raw",
-        "raz_norms_raw",
         "__inference_error__",
         "embeddings",
         "params",

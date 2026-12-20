@@ -15,7 +15,7 @@ from dagspaces.common.orchestrator import (
     save_stage_outputs,
 )
 
-from .base import StageRunner
+from .base import TEXT_COLUMNS, StageRunner
 
 
 class AbstractionValuesRunner(StageRunner):
@@ -29,7 +29,7 @@ class AbstractionValuesRunner(StageRunner):
         from ..stages.abstraction import build_value_tables
 
         cfg = context.cfg
-        df, _, _ = prepare_stage_input(cfg, context.inputs["dataset"], self.stage_name)
+        df, _, _ = prepare_stage_input(cfg, context.inputs["dataset"], self.stage_name, TEXT_COLUMNS)
         books = OmegaConf.select(cfg, "abstraction.books")
         if books:
             books = [str(b) for b in books]

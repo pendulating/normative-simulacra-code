@@ -6,7 +6,7 @@ monolithic outputs and the TP-elicitation probe. Mirrors the state object in
 `corpus/gold_schema.json` — keep the three in sync.
 
 Call `.model_json_schema()` for vLLM guided decoding, as in
-dagspaces.common.eval_schemas.
+dagspaces.goldcoin_hipaa.schemas.
 """
 
 from __future__ import annotations

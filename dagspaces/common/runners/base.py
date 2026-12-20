@@ -89,6 +89,8 @@ class DataFrameStageRunner(StageRunner):
 
     stage_name: str = ""
     input_key: str = "dataset"
+    #: The input must have at least one of these columns; empty means no check.
+    required_input_columns: tuple[str, ...] = ()
 
     def transform(self, df: Any, cfg: Any) -> Any:
         """The actual stage logic.  Override in subclasses."""
@@ -113,7 +115,9 @@ class DataFrameStageRunner(StageRunner):
             )
 
         cfg = context.cfg
-        df, _, _ = prepare_stage_input(cfg, dataset_path, self.stage_name)
+        df, _, _ = prepare_stage_input(
+            cfg, dataset_path, self.stage_name, self.required_input_columns
+        )
         input_rows = len(df) if df is not None and hasattr(df, "__len__") else 0
         print(f"[{self.stage_name}] Input: {input_rows} rows")
 

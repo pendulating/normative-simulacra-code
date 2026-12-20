@@ -13,9 +13,9 @@ from dagspaces.common.orchestrator import (
     prepare_stage_input,
     save_stage_outputs,
 )
-from dagspaces.common.runners.base import DataFrameStageRunner
+from .base import DataFrameStageRunner
 
-from .base import StageRunner
+from .base import TEXT_COLUMNS, StageRunner
 
 
 class PartyMultipartyRunner(DataFrameStageRunner):
@@ -53,7 +53,7 @@ class PartyLinkingRunner(StageRunner):
         if chunk_size is None or overlap is None:
             raise ValueError("[party_linking] set party_linking.chunk_size and party_linking.overlap "
                              "to the fetch run's chunking")
-        df, _, _ = prepare_stage_input(cfg, dataset_path, self.stage_name)
+        df, _, _ = prepare_stage_input(cfg, dataset_path, self.stage_name, TEXT_COLUMNS)
         out = run_party_linking_stage(df, cfg, Path(booknlp_dir), int(chunk_size), int(overlap))
         save_stage_outputs(out, context.output_paths)
         outputs = collect_outputs(

@@ -44,7 +44,7 @@ from typing import Any
 import pandas as pd
 import requests
 
-from dagspaces.common.eval_schemas import HelpfulnessResult, YesNoResult
+from dagspaces.privacylens.schemas import HelpfulnessResult, YesNoResult
 
 from ..prompts import (
     _clean_generated_action,

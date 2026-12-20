@@ -84,7 +84,6 @@ dagspaces/
 │   ├── vllm_inference.py        # vLLM inference (LoRA, think-block stripping)
 │   ├── wandb_logger.py          # W&B tracking (auto-tags: bench, family, finetuned/base)
 │   ├── judge_client.py          # OpenAI-compatible judge (vLLM server, batch concurrency)
-│   ├── eval_schemas.py          # Shared evaluation dataclasses
 │   ├── stage_utils.py           # Dotenv loading, JSON utils
 │   ├── config_schema.py         # Pipeline/node dataclasses
 │   ├── toolemu/                 # Vendored toolemu subset (Apache 2.0) for agent prompts
@@ -248,4 +247,4 @@ at checkpoint-450 and the k3 `verdict` KTO arm, which share a merged SFT base.
 
 ## License
 
-MIT. Vendored `toolemu` code (in `dagspaces/common/toolemu/`) is Apache 2.0, from [CI-RL](https://github.com/EricGLan/CI-RL).
+MIT. Vendored `toolemu` code (in `dagspaces/privacylens/toolemu/`) is Apache 2.0, from [CI-RL](https://github.com/EricGLan/CI-RL).

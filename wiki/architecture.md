@@ -52,7 +52,6 @@ The deprecated `.uair` and `.rule_tuples` dagspaces were deleted in d02a520.
 | `config_schema.py` | `PipelineGraphSpec`, `PipelineNodeSpec` dataclasses |
 | `runners/base.py` | `StageRunner` protocol |
 | `judge_client.py` | HTTP client for external judge server (used by `R_ground`) |
-| `eval_schemas.py` | Eval output dataclasses shared across benchmarks |
 | `conf/model/*` | Shared model configs resolved via Hydra searchpath |
 | `conf/hydra/launcher/*` | SLURM launcher configs |
 

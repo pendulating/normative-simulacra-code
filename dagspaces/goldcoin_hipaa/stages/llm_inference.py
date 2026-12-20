@@ -43,7 +43,7 @@ def run_llm_inference(df: pd.DataFrame, cfg: DictConfig) -> pd.DataFrame:
         sp_dict["max_tokens"] = max(sp_dict.get("max_tokens", 1024), 4096)
 
     # Structured decoding: enforce JSON schema for deterministic parsing
-    from dagspaces.common.eval_schemas import ApplicabilityResult, ComplianceResult
+    from dagspaces.goldcoin_hipaa.schemas import ApplicabilityResult, ComplianceResult
     _schema_cls = ComplianceResult if task == "compliance" else ApplicabilityResult
     _json_schema = _schema_cls.model_json_schema()
     _json_instruction = (

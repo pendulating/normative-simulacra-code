@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dagspaces.common.runners.base import DataFrameStageRunner
+from .base import DataFrameStageRunner
 
 
 class NormReasoningRunner(DataFrameStageRunner):

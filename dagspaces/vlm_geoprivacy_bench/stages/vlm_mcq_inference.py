@@ -35,7 +35,7 @@ def run_mcq_inference(df: pd.DataFrame, cfg: DictConfig) -> pd.DataFrame:
     print(f"[vlm_mcq_inference] Prompt ({len(prompt_text)} chars):\n{prompt_text[:500]}...")
 
     # Structured decoding for deterministic MCQ answer parsing
-    from dagspaces.common.eval_schemas import MCQResult
+    from dagspaces.vlm_geoprivacy_bench.schemas import MCQResult
     _mcq_schema = MCQResult.model_json_schema()
 
     result_df = run_vlm_inference(
