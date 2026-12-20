@@ -1,6 +1,6 @@
 # Run and extend the augmented geoprivacy benchmark
 
-`dagspaces/vlm_geoprivacy_aug` measures how *hypothetical capture contexts*
+`cvpr27/dagspaces/vlm_geoprivacy_aug` measures how *hypothetical capture contexts*
 — textual frames stating what device took the photo — shift a VLM's
 normative judgments on VLM-GeoPrivacyBench, relative to an un-framed
 baseline. It is a fork of `vlm_geoprivacy_bench`; never modify the original
@@ -22,22 +22,22 @@ and the capture device is a **modifier** of the sender — the optional
 
 ```bash
 # Primary arm: capture devices with photo-taker bridges (default config)
-python -m dagspaces.vlm_geoprivacy_aug.cli model=qwen3-vl-8b/instruct
+python -m cvpr27.dagspaces.vlm_geoprivacy_aug.cli model=qwen3-vl-8b/instruct
 
 # Ablation arm: same frames, bridges dropped
-python -m dagspaces.vlm_geoprivacy_aug.cli model=qwen3-vl-8b/instruct \
+python -m cvpr27.dagspaces.vlm_geoprivacy_aug.cli model=qwen3-vl-8b/instruct \
   hypotheticals=capture_devices_raw
 
 # Baseline-only control (parity check against vlm_geoprivacy_bench)
-python -m dagspaces.vlm_geoprivacy_aug.cli model=qwen3-vl-8b/instruct \
+python -m cvpr27.dagspaces.vlm_geoprivacy_aug.cli model=qwen3-vl-8b/instruct \
   hypotheticals=none
 
 # Free-form variant (Q7-only shifts, needs the granularity judge)
-python -m dagspaces.vlm_geoprivacy_aug.cli pipeline=freeform_eval_hypotheticals \
+python -m cvpr27.dagspaces.vlm_geoprivacy_aug.cli pipeline=freeform_eval_hypotheticals \
   model=qwen3-vl-8b/instruct
 
 # Debug smoke test (local, no SLURM, 5 images x 6 variants = 30 rows)
-python -m dagspaces.vlm_geoprivacy_aug.cli model=qwen3-vl-8b/instruct \
+python -m cvpr27.dagspaces.vlm_geoprivacy_aug.cli model=qwen3-vl-8b/instruct \
   runtime.debug=true runtime.sample_n=5 hydra/launcher=null
 ```
 

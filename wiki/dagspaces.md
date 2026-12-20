@@ -8,7 +8,7 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 
 **Purpose**: Extract CI information flow tuples + Raz norms from 10 Gutenberg novels.
 
-**Entrypoint**: `python -m dagspaces.structured_extraction.cli`
+**Entrypoint**: `python -m research.dagspaces.structured_extraction.cli`
 
 **Primary pipelines** (the stages were adopted from lfpw on 2026-12-20; the COLM 2026 pipelines `COLM_fetch_fiction`, `COLM_{norms,flows}_fiction_prefetched_gemma4`, `COLM_norms_extraction_from_reasoning_gemma4`, `COLM_flows_fiction_policy` and `role_abstraction_standalone` are at tag `colm-extraction-2026`):
 | Pipeline | Purpose |
@@ -21,7 +21,7 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 | `fiction_party_passes` | Over `FLOWS_PATH`: is each party string multiparty, then which BookNLP characters of its chunk it names (`BOOKNLP_DIR`), with -1 / -2 / -3 for not-a-candidate / group / narrator-or-reader (lfpw d-0086 to d-0095) |
 | `fiction_abstraction` | Over `PARTY_LINKING_PATH`: the unique values of the six flow fields, then levels 1–3 of "abstract this:" (or `general_concept`, `concept_one_phrase`), each reusing earlier levels; `abstraction.replicates=K` votes over K sweeps (lfpw d-0102 to d-0110) |
 
-**Full order with the extras**: `fiction_front_matter` → `fiction_fetch` (`FRONT_MATTER_PATH`) → `run_booknlp.py` on the fetch's `texts.parquet` → `fiction_flows_prefetched` → `fiction_party_passes` → `fiction_abstraction`. BookNLP is not a DAG stage. It needs transformers 4.x and runs in its own environment: `PYTHONUTF8=1 uv run --script dagspaces/structured_extraction/run_booknlp.py --texts … --out-dir …`. The big-model weights are at `/scratch/$USER/zoo/models/{booknlp,google}` on g3-compute-12; set `BOOKNLP_MODEL_DIR` and `BOOKNLP_BASE_MODELS_ROOT` elsewhere. The party passes replay the fetch's chunking over BookNLP's copy of each text and refuse a chunk that differs, so the BookNLP run must be over the same fetch.
+**Full order with the extras**: `fiction_front_matter` → `fiction_fetch` (`FRONT_MATTER_PATH`) → `run_booknlp.py` on the fetch's `texts.parquet` → `fiction_flows_prefetched` → `fiction_party_passes` → `fiction_abstraction`. BookNLP is not a DAG stage. It needs transformers 4.x and runs in its own environment: `PYTHONUTF8=1 uv run --script research/dagspaces/structured_extraction/run_booknlp.py --texts … --out-dir …`. The big-model weights are at `/scratch/$USER/zoo/models/{booknlp,google}` on g3-compute-12; set `BOOKNLP_MODEL_DIR` and `BOOKNLP_BASE_MODELS_ROOT` elsewhere. The party passes replay the fetch's chunking over BookNLP's copy of each text and refuse a chunk that differs, so the BookNLP run must be over the same fetch.
 
 **What the lfpw stages do differently** (decision ids are lfpw's, `/share/ju/matt/lfpw/notebooks/decisions.jsonl`):
 - Strict JSON: no `json_repair`; an unparseable reply is a failed row (d-0001). Failed rows are kept and marked in `ci_reasoning_error`, `ci_extraction_error`, `norm_reasoning_error`, `norm_extraction_error` (d-0020).
@@ -78,7 +78,7 @@ individual norms at high width. Not a benchmark: it reads the
 `structured_extraction` extractions as a *measured* ontology to score features
 against. Design and status: [sae_ontology/README.md](sae_ontology/README.md).
 
-**Entrypoint**: `python -m dagspaces.sae_ontology.cli pipeline=phase_b model=gemma-4-12b/instruct`
+**Entrypoint**: `python -m research.dagspaces.sae_ontology.cli pipeline=phase_b model=gemma-4-12b/instruct`
 
 **Status (2026-08-16)**: phase B only. Stages `merge_checkpoint`,
 `ontology_build` and `activation_cache` exist; the SAE fitting and scoring
@@ -87,7 +87,7 @@ stages are still design.
 **Two traps this dagspace records**:
 - **`chunk_id` is not unique** — it restarts per book, and 661 of 705 values
   appear in more than one book. Join on `chunk_key` from
-  `dagspaces/sae_ontology/keys.py`. Getting this wrong cost 80 points of
+  `research/dagspaces/sae_ontology/keys.py`. Getting this wrong cost 80 points of
   locate rate with no error raised.
 - **Snippets need a fuzzy locator** — the extractor reflows whitespace, so an
   exact substring search finds only ~6% of `norm_snippet` values. Canonical
@@ -157,7 +157,7 @@ The provider is auto-detected from the hostname; override with `judge.provider=<
 
 **Purpose**: Fork of `vlm_geoprivacy_bench` that "inpaints" hypothetical capture contexts (smart glasses, dashcam, delivery robot, ...) into the prompt and measures paired per-image shifts in normative judgments vs. an un-framed baseline. For *"Tracing Norms Around the Imaging of Public Space"*. The original benchmark dagspace stays untouched.
 
-**Entrypoint**: `python -m dagspaces.vlm_geoprivacy_aug.cli pipeline=mcq_eval_hypotheticals model=qwen3-vl-8b/instruct`
+**Entrypoint**: `python -m cvpr27.dagspaces.vlm_geoprivacy_aug.cli pipeline=mcq_eval_hypotheticals model=qwen3-vl-8b/instruct`
 
 **Pipelines**: `mcq_eval_hypotheticals` (default), `freeform_eval_hypotheticals` (Q7-only shifts via granularity judge). Both pin `temperature=0.0` — sampling noise in paired comparisons masquerades as normative shift.
 
@@ -175,9 +175,9 @@ See [howto/geoprivacy-hypotheticals.md](howto/geoprivacy-hypotheticals.md) for r
 
 **Purpose**: Can LLMs work *through* Nissenbaum's 9-step CI decision heuristic — praxis, not just endpoint verdicts? Runs cases through a scaffolding ladder (L0 zero-shot verdict → L4 stepwise chain + guiding questions + worked exemplar; L5 deliberative pending) and persists per-step artifacts for scoring. Part 2 companion to `vlm_geoprivacy_aug`; E5 joins them on capture-device ids.
 
-**Entrypoint**: `python -m dagspaces.ci_heuristic.cli ladder=l3 cases=pilot model=qwen3-8b/instruct`
+**Entrypoint**: `python -m cvpr27.dagspaces.ci_heuristic.cli ladder=l3 cases=pilot model=qwen3-8b/instruct`
 
-**Config groups**: `ladder={l0..l4}`, `cases={pilot, held_out, tier_c}`. Greedy decoding pinned (scaffolding effects must not confound with sampling noise). Corpus + gold schema + annotation guide: `dagspaces/ci_heuristic/corpus/`.
+**Config groups**: `ladder={l0..l4}`, `cases={pilot, held_out, tier_c}`. Greedy decoding pinned (scaffolding effects must not confound with sampling noise). Corpus + gold schema + annotation guide: `cvpr27/dagspaces/ci_heuristic/corpus/`.
 
 **Chain mechanics**: 9 sequential *batched* rounds; each case's step-k prompt embeds its own accumulated state; per-step guided decoding (`schemas.py`); steps 1–5 carry a descriptive firewall ("do not evaluate yet"); parse failures degrade rather than abort. ⚠ In-process vLLM reloads the engine per round — use server mode (`model.server_url`) for real runs.
 

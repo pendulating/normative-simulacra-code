@@ -18,7 +18,7 @@ import os
 import pytest
 from omegaconf import OmegaConf
 
-from dagspaces.sae_ontology.stages.merge_checkpoint import (
+from research.dagspaces.sae_ontology.stages.merge_checkpoint import (
     INVALID_LORA_MARKERS,
     _assert_adapter_is_valid,
     run_merge_checkpoint,

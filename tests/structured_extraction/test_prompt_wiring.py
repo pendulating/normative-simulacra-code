@@ -21,9 +21,9 @@ import yaml
 from hydra import compose, initialize_config_dir
 from omegaconf import OmegaConf
 
-import dagspaces.structured_extraction
+import research.dagspaces.structured_extraction
 
-CONF_DIR = Path(dagspaces.structured_extraction.__file__).parent / "conf"
+CONF_DIR = Path(research.dagspaces.structured_extraction.__file__).parent / "conf"
 PIPELINE_DIR = CONF_DIR / "pipeline"
 
 # The four runtime prompt keys stages resolve, and the config packages their

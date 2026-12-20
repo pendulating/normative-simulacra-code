@@ -11,19 +11,19 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from dagspaces.vlm_geoprivacy_aug.hypotheticals import (
+from cvpr27.dagspaces.vlm_geoprivacy_aug.hypotheticals import (
     BASELINE_ID,
     FRAME_TEMPLATE,
     HypotheticalVariant,
     load_variants,
     render_user_frame,
 )
-from dagspaces.vlm_geoprivacy_aug.prompts import (
+from cvpr27.dagspaces.vlm_geoprivacy_aug.prompts import (
     INST_FREE_FORM,
     NUM_QUESTIONS,
     prepare_question_prompt,
 )
-from dagspaces.vlm_geoprivacy_aug.stages.inpaint_hypotheticals import (
+from cvpr27.dagspaces.vlm_geoprivacy_aug.stages.inpaint_hypotheticals import (
     HYP_COLUMNS,
     expand_with_hypotheticals,
 )

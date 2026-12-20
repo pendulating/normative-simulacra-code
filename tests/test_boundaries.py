@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.boundaries import CVPR27, FRAMEWORK, FRAMEWORK_TEST_DIRS, PROJECT
+from tests.boundaries import CVPR27, DAGSPACE_ROOTS, FRAMEWORK, FRAMEWORK_TEST_DIRS, PROJECT, folder
 
 REPO = Path(__file__).resolve().parents[1]
 OUTSIDE = sorted(PROJECT | CVPR27)
@@ -17,8 +17,11 @@ _MENTION = re.compile(r"dagspaces[./](%s)\b|[\"'](%s)[\"']" % ("|".join(OUTSIDE)
 
 
 def test_every_dagspace_is_assigned_once():
-    on_disk = {p.name for p in (REPO / "dagspaces").iterdir()
-               if p.is_dir() and (p / "__init__.py").is_file()}
+    on_disk = [p.name for root in DAGSPACE_ROOTS for p in (REPO / root).iterdir()
+               if p.is_dir() and (p / "__init__.py").is_file()]
+    assert len(on_disk) == len(set(on_disk)), "a dagspace name is in two roots"
+    on_disk = set(on_disk)
+    assert all(folder(d).is_dir() for d in on_disk), "tests/boundaries.py MOVED is stale"
     groups = [FRAMEWORK, PROJECT, CVPR27]
     assert on_disk == set().union(*groups), "assign every dagspace in tests/boundaries.py"
     assert sum(len(g) for g in groups) == len(on_disk)
@@ -50,7 +53,9 @@ def test_framework_code_imports_no_project_code(dagspace):
     bad = [f"{p.relative_to(REPO)}: {m}"
            for p in sorted((REPO / "dagspaces" / dagspace).rglob("*.py"))
            for m in _imports(p)
-           if m.split(".")[0] == "dagspaces" and len(m.split(".")) > 1 and m.split(".")[1] in PROJECT | CVPR27]
+           if m.split(".")[0] in ("research", "cvpr27")
+           or (m.split(".")[0] == "dagspaces" and len(m.split(".")) > 1
+               and m.split(".")[1] in PROJECT | CVPR27)]
     assert not bad, "\n".join(bad)
 
 
@@ -59,7 +64,7 @@ def test_project_code_imports_only_the_project_api():
     names tests/test_project_api.py lists."""
     from tests.test_project_api import API, PRIVATE_IN_USE
 
-    roots = [REPO / "dagspaces" / d for d in sorted(PROJECT | CVPR27)] + [REPO / "scripts"]
+    roots = [folder(d) for d in sorted(PROJECT | CVPR27)] + [REPO / "scripts"]
     unlisted = []
     for root in roots:
         for path in sorted(root.rglob("*.py")):

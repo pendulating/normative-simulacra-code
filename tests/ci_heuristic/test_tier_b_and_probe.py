@@ -9,9 +9,9 @@ import pandas as pd
 import pytest
 from omegaconf import OmegaConf
 
-from dagspaces.ci_heuristic.stages.load_cases import load_cases
-from dagspaces.ci_heuristic.stages.tp_probe import run_tp_probe
-from dagspaces.ci_heuristic.tier_b_generator import (
+from cvpr27.dagspaces.ci_heuristic.stages.load_cases import load_cases
+from cvpr27.dagspaces.ci_heuristic.stages.tp_probe import run_tp_probe
+from cvpr27.dagspaces.ci_heuristic.tier_b_generator import (
     CONTEXTS,
     PARAMETERS,
     generate,

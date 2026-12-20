@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from dagspaces.structured_extraction.stages import booknlp_characters as bk
+from research.dagspaces.structured_extraction.stages import booknlp_characters as bk
 
 
 class _FakeBookNLP:
@@ -49,3 +49,21 @@ def test_text_not_matching_its_hash_refused(monkeypatch, tmp_path):
 
 def test_runner_script_compiles():
     py_compile.compile(str(Path(bk.__file__).parents[1] / "run_booknlp.py"), doraise=True)
+
+
+def test_runner_script_puts_the_repo_root_on_sys_path():
+    """run_booknlp.py runs in its own uv env, so it adds the repo root itself;
+    its depth changed when phase 2f moved it under research/."""
+    import importlib.util
+    import sys
+
+    script = Path(bk.__file__).parents[1] / "run_booknlp.py"
+    spec = importlib.util.spec_from_file_location("_run_booknlp_probe", script)
+    mod = importlib.util.module_from_spec(spec)
+    before = list(sys.path)
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path[:] = before
+    assert (mod.ROOT / "research" / "dagspaces" / "structured_extraction").is_dir()
+    assert (mod.ROOT / "dagspaces" / "common").is_dir()

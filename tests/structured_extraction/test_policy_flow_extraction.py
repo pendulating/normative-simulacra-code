@@ -26,9 +26,9 @@ from pathlib import Path
 import pytest
 from hydra import compose, initialize_config_dir
 
-import dagspaces.structured_extraction
+import research.dagspaces.structured_extraction
 
-CONF_DIR = Path(dagspaces.structured_extraction.__file__).parent / "conf"
+CONF_DIR = Path(research.dagspaces.structured_extraction.__file__).parent / "conf"
 
 PIPELINE = "fiction_flows_prefetched"
 

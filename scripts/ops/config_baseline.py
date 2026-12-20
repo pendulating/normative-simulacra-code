@@ -65,9 +65,16 @@ def _install_resolvers() -> None:
     OmegaConf.register_new_resolver("now", lambda fmt="": f"<now:{fmt}>", replace=True)
 
 
-def dagspaces() -> list[str]:
-    return sorted(p.parent.name for p in (REPO / "dagspaces").glob("*/cli.py")
-                  if (p.parent / "conf" / "config.yaml").is_file())
+#: Folders that hold dagspaces (research/ and cvpr27/ since split phase 2f).
+DAGSPACE_ROOTS = ("dagspaces", "research/dagspaces", "cvpr27/dagspaces")
+
+
+def dagspaces() -> dict[str, Path]:
+    """Each dagspace name and its folder; the name keys the output, so a moved
+    dagspace still diffs against an older baseline."""
+    return {p.parent.name: p.parent for root in DAGSPACE_ROOTS
+            for p in sorted((REPO / root).glob("*/cli.py"))
+            if (p.parent / "conf" / "config.yaml").is_file()}
 
 
 def _yaml_names(root: Path) -> list[str]:
@@ -140,8 +147,8 @@ def main() -> int:
     t0 = time.time()
     common_models = _yaml_names(REPO / "dagspaces/common/conf/model")
 
-    for ds in dagspaces():
-        conf = REPO / "dagspaces" / ds / "conf"
+    for ds, ds_dir in sorted(dagspaces().items()):
+        conf = ds_dir / "conf"
         base = args.out / ds
         cases: list[tuple[list[str], Path]] = [([], base / "default")]
         for p in _yaml_names(conf / "pipeline") if (conf / "pipeline").is_dir() else []:

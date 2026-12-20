@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from dagspaces.structured_extraction.stage_metrics import compute_stage_quality_metrics
+from research.dagspaces.structured_extraction.stage_metrics import compute_stage_quality_metrics
 
 
 class TestBaseCounts:

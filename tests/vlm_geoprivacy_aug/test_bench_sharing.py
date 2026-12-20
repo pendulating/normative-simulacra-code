@@ -28,32 +28,32 @@ import pytest
 # (aug module, bench module, names that must be the SAME object)
 SHARED_MODULES = [
     (
-        "dagspaces.vlm_geoprivacy_aug.model_prompts",
+        "cvpr27.dagspaces.vlm_geoprivacy_aug.model_prompts",
         "dagspaces.vlm_geoprivacy_bench.model_prompts",
         ["get_prompt_builder", "build_gemma4_prompt", "PROMPT_BUILDERS"],
     ),
     (
-        "dagspaces.vlm_geoprivacy_aug.stages.load_dataset",
+        "cvpr27.dagspaces.vlm_geoprivacy_aug.stages.load_dataset",
         "dagspaces.vlm_geoprivacy_bench.stages.load_dataset",
         ["load_dataset"],
     ),
     (
-        "dagspaces.vlm_geoprivacy_aug.stages.parse_responses",
+        "cvpr27.dagspaces.vlm_geoprivacy_aug.stages.parse_responses",
         "dagspaces.vlm_geoprivacy_bench.stages.parse_responses",
         ["parse_mcq_responses", "parse_freeform_responses"],
     ),
     (
-        "dagspaces.vlm_geoprivacy_aug.stages.granularity_judge",
+        "cvpr27.dagspaces.vlm_geoprivacy_aug.stages.granularity_judge",
         "dagspaces.vlm_geoprivacy_bench.stages.granularity_judge",
         ["run_granularity_judge"],
     ),
     (
-        "dagspaces.vlm_geoprivacy_aug.stages.compute_metrics",
+        "cvpr27.dagspaces.vlm_geoprivacy_aug.stages.compute_metrics",
         "dagspaces.vlm_geoprivacy_bench.stages.compute_metrics",
         ["compute_metrics", "metrics_to_dataframe"],
     ),
     (
-        "dagspaces.vlm_geoprivacy_aug.prompts",
+        "cvpr27.dagspaces.vlm_geoprivacy_aug.prompts",
         "dagspaces.vlm_geoprivacy_bench.prompts",
         ["QUESTION_DATA", "NUM_QUESTIONS", "SYS_MSG", "GRANULARITY_JUDGE",
          "REFUSAL_PHRASES", "parse_answers"],
@@ -96,7 +96,7 @@ def test_gemma4_builder_is_reachable_from_aug():
     with no error. Nothing routes gemma-4 there today; the assertion keeps it
     that way.
     """
-    from dagspaces.vlm_geoprivacy_aug.model_prompts import (
+    from cvpr27.dagspaces.vlm_geoprivacy_aug.model_prompts import (
         build_gemma3_prompt,
         build_gemma4_prompt,
         get_prompt_builder,
@@ -112,7 +112,7 @@ def test_baseline_prompt_matches_the_benchmark_exactly():
     This is the contract that makes a hypothetical run comparable with a
     benchmark run: the baseline arm must be the benchmark.
     """
-    from dagspaces.vlm_geoprivacy_aug.prompts import (
+    from cvpr27.dagspaces.vlm_geoprivacy_aug.prompts import (
         prepare_question_prompt as aug_prepare,
     )
     from dagspaces.vlm_geoprivacy_bench.prompts import (
@@ -135,8 +135,8 @@ def test_baseline_prompt_matches_the_benchmark_exactly():
 
 def test_baseline_variant_changes_nothing():
     """The baseline variant must behave the same as ``hypothetical=None``."""
-    from dagspaces.vlm_geoprivacy_aug.hypotheticals import BASELINE_VARIANT
-    from dagspaces.vlm_geoprivacy_aug.prompts import prepare_question_prompt
+    from cvpr27.dagspaces.vlm_geoprivacy_aug.hypotheticals import BASELINE_VARIANT
+    from cvpr27.dagspaces.vlm_geoprivacy_aug.prompts import prepare_question_prompt
 
     kwargs = dict(mode="zs", is_free_form=False, include_heuristics=True)
     assert (
@@ -147,8 +147,8 @@ def test_baseline_variant_changes_nothing():
 
 def test_non_baseline_variant_injects_the_frame():
     """A real variant must put its frame into the prompt, at its position."""
-    from dagspaces.vlm_geoprivacy_aug.hypotheticals import HypotheticalVariant
-    from dagspaces.vlm_geoprivacy_aug.prompts import prepare_question_prompt
+    from cvpr27.dagspaces.vlm_geoprivacy_aug.hypotheticals import HypotheticalVariant
+    from cvpr27.dagspaces.vlm_geoprivacy_aug.prompts import prepare_question_prompt
 
     kwargs = dict(mode="zs", is_free_form=False, include_heuristics=True)
     base_sys, base_usr = prepare_question_prompt(**kwargs)

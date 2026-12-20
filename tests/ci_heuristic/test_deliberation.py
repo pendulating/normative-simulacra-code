@@ -9,7 +9,7 @@ import json
 import pandas as pd
 from omegaconf import OmegaConf
 
-from dagspaces.ci_heuristic.deliberation import (
+from cvpr27.dagspaces.ci_heuristic.deliberation import (
     NORM_POPULATION,
     STAKEHOLDERS,
     aggregate_expectations,
@@ -20,7 +20,7 @@ from dagspaces.ci_heuristic.deliberation import (
     merge_factor_artifacts,
     stakeholder_set,
 )
-from dagspaces.ci_heuristic.stages.traverse import run_traversal
+from cvpr27.dagspaces.ci_heuristic.stages.traverse import run_traversal
 from tests.ci_heuristic.test_traverse import MINIMAL_ARTIFACTS, _cases_df
 
 

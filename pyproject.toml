@@ -302,12 +302,17 @@ markers = [
 
 [tool.setuptools.packages.find]
 # hydra_plugins: the text-forward search-path plugin (project config folders).
-include = ["dagspaces*", "hydra_plugins*"]
+include = ["dagspaces*", "hydra_plugins*", "research*", "cvpr27*"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 index-url = "https://pypi.org/simple"
 extra-index-url = ["https://pypi.nvidia.com"]
+# The editable install puts the repo root on sys.path (a .pth file), as in
+# image-forward. Hydra finds plugins (hydra_plugins/text_forward_searchpath) with
+# pkgutil, and pkgutil cannot list the namespace hydra_plugins through the path
+# hook of the default editable mode.
+config-settings-package = { trawler = { editable_mode = "compat" } }
 
 [tool.ruff.lint]
 # Finding 5 (wiki/jul19_refactoring.md): stop NEW silent exception swallowing.
@@ -409,11 +414,11 @@ select = ["BLE001", "S110", "F821"]
 "dagspaces/eval_all/server.py" = ["BLE001", "S110"]
 
 # norm extraction — result paths reviewed 2026-08-12 — 7 files, 30 violations
-"dagspaces/structured_extraction/name_detection.py" = ["BLE001"]
-"dagspaces/structured_extraction/orchestrator.py" = ["BLE001", "S110"]
-"dagspaces/structured_extraction/stages/_utils.py" = ["BLE001", "S110"]
-"dagspaces/structured_extraction/stages/fetch_gutenberg.py" = ["BLE001"]
-"dagspaces/structured_extraction/stages/norm_extraction.py" = ["BLE001", "S110"]
+"research/dagspaces/structured_extraction/name_detection.py" = ["BLE001"]
+"research/dagspaces/structured_extraction/orchestrator.py" = ["BLE001", "S110"]
+"research/dagspaces/structured_extraction/stages/_utils.py" = ["BLE001", "S110"]
+"research/dagspaces/structured_extraction/stages/fetch_gutenberg.py" = ["BLE001"]
+"research/dagspaces/structured_extraction/stages/norm_extraction.py" = ["BLE001", "S110"]
 
 # PrivacyLens — result paths reviewed 2026-08-12 — 6 files, 12 violations
 "dagspaces/privacylens/prompts.py" = ["BLE001"]
@@ -425,7 +430,7 @@ select = ["BLE001", "S110", "F821"]
 "dagspaces/confaide/stages/load_dataset.py" = ["BLE001"]
 "dagspaces/goldcoin_hipaa/stages/llm_inference.py" = ["BLE001", "S110"]
 "dagspaces/simpleqa_verified/stages/llm_inference.py" = ["BLE001", "S110"]
-"dagspaces/vlm_geoprivacy_aug/vlm_inference.py" = ["BLE001", "S110"]
+"cvpr27/dagspaces/vlm_geoprivacy_aug/vlm_inference.py" = ["BLE001", "S110"]
 "dagspaces/vlm_geoprivacy_bench/vlm_inference.py" = ["BLE001", "S110"]
 
 # operational scripts and inspectors — reviewed 2026-08-12 — 18 files, 33 violations

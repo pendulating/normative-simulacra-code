@@ -83,8 +83,8 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root
 
-from dagspaces.sae_ontology.keys import chunk_key_series  # noqa: E402
-from dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
+from research.dagspaces.sae_ontology.keys import chunk_key_series  # noqa: E402
+from research.dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
     plan_windows,
     truncate_to_hooked_layer,
 )

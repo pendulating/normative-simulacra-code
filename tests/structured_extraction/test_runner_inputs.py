@@ -12,7 +12,7 @@ from omegaconf import OmegaConf
 
 from dagspaces.common.orchestrator import prepare_stage_input
 from dagspaces.common.runners.base import DataFrameStageRunner as CommonRunner
-from dagspaces.structured_extraction.runners.base import DataFrameStageRunner, TEXT_COLUMNS
+from research.dagspaces.structured_extraction.runners.base import DataFrameStageRunner, TEXT_COLUMNS
 
 CFG = OmegaConf.create({"runtime": {"debug": False, "sample_n": None}})
 
@@ -25,7 +25,7 @@ def test_base_refuses_a_table_without_chunk_text(tmp_path):
 
 
 def test_every_dataframe_runner_requires_chunk_text():
-    from dagspaces.structured_extraction.runners import get_stage_registry
+    from research.dagspaces.structured_extraction.runners import get_stage_registry
 
     assert TEXT_COLUMNS == ("article_text", "chunk_text")
     for name, runner in get_stage_registry().items():

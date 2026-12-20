@@ -21,7 +21,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from dagspaces.sae_ontology.clustering import (
+from research.dagspaces.sae_ontology.clustering import (
     build_cluster_map,
     cluster_quality,
     label_family,

@@ -16,7 +16,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from dagspaces.vlm_geoprivacy_aug.stages.hypothetical_metrics import (
+from cvpr27.dagspaces.vlm_geoprivacy_aug.stages.hypothetical_metrics import (
     compute_hypothetical_metrics,
     hypothetical_metrics_to_dataframe,
 )

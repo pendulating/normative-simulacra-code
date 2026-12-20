@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 from omegaconf import OmegaConf
 
-from dagspaces.structured_extraction.stages import abstraction as ab
+from research.dagspaces.structured_extraction.stages import abstraction as ab
 from tests.structured_extraction._engine import ScriptedEngine
 
 
@@ -125,7 +125,7 @@ def test_replicates_vote(monkeypatch):
 
 
 def test_level_runner_memo_order_and_batch_invariant(monkeypatch, tmp_path):
-    from dagspaces.structured_extraction.runners import abstraction as runner_mod
+    from research.dagspaces.structured_extraction.runners import abstraction as runner_mod
 
     prev = pd.DataFrame({"value": ["x", "y"], "abstraction": ["Kin", "kin"]})
     prev_path = tmp_path / "prev.parquet"
@@ -136,7 +136,7 @@ def test_level_runner_memo_order_and_batch_invariant(monkeypatch, tmp_path):
         seen.update(values=values["value"].tolist(), level=level, memo=memo_paths, k=replicates)
         return pd.DataFrame({"value": ["kin"], "abstraction": ["KIN"]})
 
-    monkeypatch.setattr("dagspaces.structured_extraction.stages.abstraction.run_abstraction_stage", fake_stage)
+    monkeypatch.setattr("research.dagspaces.structured_extraction.stages.abstraction.run_abstraction_stage", fake_stage)
     monkeypatch.delenv("VLLM_BATCH_INVARIANT", raising=False)
 
     class _Ctx:
@@ -155,7 +155,7 @@ def test_level_runner_memo_order_and_batch_invariant(monkeypatch, tmp_path):
 
 
 def test_values_runner_writes_three_tables(tmp_path):
-    from dagspaces.structured_extraction.runners.abstraction import AbstractionValuesRunner
+    from research.dagspaces.structured_extraction.runners.abstraction import AbstractionValuesRunner
 
     src = tmp_path / "linking.parquet"
     _linking_table().assign(article_text="chunk").to_parquet(src)
@@ -177,7 +177,7 @@ def test_values_runner_writes_three_tables(tmp_path):
 
 
 def test_party_linking_runner_needs_chunking(tmp_path):
-    from dagspaces.structured_extraction.runners.party_passes import PartyLinkingRunner
+    from research.dagspaces.structured_extraction.runners.party_passes import PartyLinkingRunner
 
     class _Ctx:
         cfg = OmegaConf.create({"party_linking": {"chunk_size": None, "overlap": None}, "runtime": {}})

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from dagspaces.sae_ontology.locator import (
+from research.dagspaces.sae_ontology.locator import (
     LocateStats,
     canonicalise,
     locate,

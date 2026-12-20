@@ -3,10 +3,16 @@
 wiki/text-forward-split-plan.md, "Target layout". Framework tests (tests/common,
 tests/integration, tests/eval_all and the benchmark folders) use only FRAMEWORK
 dagspaces; tests/test_boundaries.py enforces it. grpo_training counts as project
-until phase 2a takes its generic trainer out of it.
+until phase 2a takes its generic trainer out of it. Phase 2f moved the other
+project dagspaces to research/dagspaces/ and the CVPR-27 ones to cvpr27/dagspaces/
+(MOVED, package(), folder()).
 """
 
 from __future__ import annotations
+
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
 
 FRAMEWORK = frozenset({
     "common", "eval_all",
@@ -15,6 +21,27 @@ FRAMEWORK = frozenset({
 })
 PROJECT = frozenset({"structured_extraction", "sae_ontology", "grpo_training"})
 CVPR27 = frozenset({"ci_heuristic", "vlm_geoprivacy_aug"})
+
+#: Package of the dagspaces that phase 2f moved out of dagspaces/.
+MOVED = {
+    "structured_extraction": "research.dagspaces",
+    "sae_ontology": "research.dagspaces",
+    "ci_heuristic": "cvpr27.dagspaces",
+    "vlm_geoprivacy_aug": "cvpr27.dagspaces",
+}
+#: Folders that hold dagspace packages.
+DAGSPACE_ROOTS = ("dagspaces", "research/dagspaces", "cvpr27/dagspaces")
+
+
+def package(dagspace: str) -> str:
+    """The import path of a dagspace, e.g. ``research.dagspaces.sae_ontology``."""
+    return f"{MOVED.get(dagspace, 'dagspaces')}.{dagspace}"
+
+
+def folder(dagspace: str) -> Path:
+    """The folder of a dagspace."""
+    return REPO.joinpath(*package(dagspace).split("."))
+
 
 #: Test folders that belong to the framework.
 FRAMEWORK_TEST_DIRS = frozenset({"common", "integration"} | (FRAMEWORK - {"common"}))

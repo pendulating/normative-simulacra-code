@@ -624,7 +624,7 @@ This is a silent failure, and the phase-B build hit it. Grouping rows by
 `chunk_id` to fold each chunk once mixed books together, so every snippet was
 matched against the wrong book's text. **The locate rate fell from ~100% to
 19.7% and nothing raised.** One definition now lives in
-`dagspaces/sae_ontology/keys.py`, both stages use it, and it refuses to fall
+`research/dagspaces/sae_ontology/keys.py`, both stages use it, and it refuses to fall
 back to `chunk_id` when a column is missing.
 
 **The locator must be fuzzy. A plain substring search fails.** Measured by
@@ -1017,7 +1017,7 @@ A2 comes last, because the prior says it will come back null.
 ## 11. What is built (phase B, 2026-08-16)
 
 ```
-dagspaces/sae_ontology/
+research/dagspaces/sae_ontology/
 ├── cli.py, orchestrator.py, wandb_logger.py   # standard dagspace scaffold
 ├── keys.py            # the composite chunk key — read this before joining
 ├── locator.py         # canonical + fuzzy snippet locator (99.9% measured)
@@ -1037,9 +1037,9 @@ tests/sae_ontology/    # 5 files, 112 tests
 Run it:
 
 ```bash
-python -m dagspaces.sae_ontology.cli pipeline=phase_b model=gemma-4-12b/instruct
+python -m research.dagspaces.sae_ontology.cli pipeline=phase_b model=gemma-4-12b/instruct
 # local, sampled:
-python -m dagspaces.sae_ontology.cli pipeline=phase_b hydra/launcher=null \
+python -m research.dagspaces.sae_ontology.cli pipeline=phase_b hydra/launcher=null \
     runtime.debug=true runtime.sample_n=2000
 ```
 

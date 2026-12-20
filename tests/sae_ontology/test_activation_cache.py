@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from dagspaces.sae_ontology.stages.activation_cache import (
+from research.dagspaces.sae_ontology.stages.activation_cache import (
     TokenWindow,
     _token_index_rows,
     plan_windows,
@@ -157,7 +157,7 @@ class FakeModel:
         self._tower = FakeTower(n_layers)
 
     def get_submodule(self, path):
-        from dagspaces.sae_ontology.stages.activation_cache import TEXT_TOWER_PATH
+        from research.dagspaces.sae_ontology.stages.activation_cache import TEXT_TOWER_PATH
 
         if path != TEXT_TOWER_PATH:
             raise AttributeError(path)
@@ -173,7 +173,7 @@ class TestTruncateToHookedLayer:
     """
 
     def test_keeps_the_hooked_layer_and_everything_below(self):
-        from dagspaces.sae_ontology.stages.activation_cache import (
+        from research.dagspaces.sae_ontology.stages.activation_cache import (
             truncate_to_hooked_layer,
         )
 
@@ -184,7 +184,7 @@ class TestTruncateToHookedLayer:
 
     def test_the_hooked_layer_is_never_cut_off(self):
         # An off-by-one here would silently cache the wrong layer.
-        from dagspaces.sae_ontology.stages.activation_cache import (
+        from research.dagspaces.sae_ontology.stages.activation_cache import (
             truncate_to_hooked_layer,
         )
 
@@ -194,7 +194,7 @@ class TestTruncateToHookedLayer:
             assert tower.layers[-1] == layer
 
     def test_a_hook_past_the_last_block_is_an_error(self):
-        from dagspaces.sae_ontology.stages.activation_cache import (
+        from research.dagspaces.sae_ontology.stages.activation_cache import (
             truncate_to_hooked_layer,
         )
 
@@ -202,7 +202,7 @@ class TestTruncateToHookedLayer:
             truncate_to_hooked_layer(FakeModel(48), 48)
 
     def test_the_deepest_hook_wins_when_several_layers_are_cached(self):
-        from dagspaces.sae_ontology.stages.activation_cache import (
+        from research.dagspaces.sae_ontology.stages.activation_cache import (
             truncate_to_hooked_layer,
         )
 

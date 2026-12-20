@@ -19,9 +19,9 @@ uv pip install -e .
 # Norm extraction from fiction (stages adopted from lfpw 2026-12-20; the COLM
 # 2026 extraction is at tag colm-extraction-2026)
 # (fiction_fetch writes chunks.parquet; point FICTION_CHUNKS_PATH at it)
-python -m dagspaces.structured_extraction.cli pipeline=fiction_fetch
-FICTION_CHUNKS_PATH=<chunks.parquet> python -m dagspaces.structured_extraction.cli pipeline=fiction_norms_prefetched model=gemma-4-31b/instruct
-FICTION_CHUNKS_PATH=<chunks.parquet> python -m dagspaces.structured_extraction.cli pipeline=fiction_flows_prefetched model=gemma-4-31b/instruct
+python -m research.dagspaces.structured_extraction.cli pipeline=fiction_fetch
+FICTION_CHUNKS_PATH=<chunks.parquet> python -m research.dagspaces.structured_extraction.cli pipeline=fiction_norms_prefetched model=gemma-4-31b/instruct
+FICTION_CHUNKS_PATH=<chunks.parquet> python -m research.dagspaces.structured_extraction.cli pipeline=fiction_flows_prefetched model=gemma-4-31b/instruct
 # Optional, before and after the flows (order and BookNLP step: wiki/dagspaces.md):
 # fiction_front_matter, run_booknlp.py, fiction_party_passes, fiction_abstraction
 
@@ -66,7 +66,7 @@ Split boundary (`tests/boundaries.py`): each dagspace is assigned to the framewo
 ## Architecture
 
 ### Dagspace Pattern
-Each domain pipeline is a self-contained "dagspace" under `dagspaces/{name}/` with:
+Each domain pipeline is a self-contained "dagspace" under `dagspaces/{name}/` with the layout below. Since split phase 2f, project dagspaces (structured_extraction, sae_ontology) live in `research/dagspaces/` and run as `python -m research.dagspaces.<name>.cli`; the CVPR-2027 line (ci_heuristic, vlm_geoprivacy_aug) waits in `cvpr27/dagspaces/` for its own repo; grpo_training stays in `dagspaces/` until phase 2a. `tests/boundaries.py` (`package()`, `folder()`) maps a dagspace name to its place. Each has:
 - `cli.py` - Hydra entry point (`python -m dagspaces.{name}.cli`)
 - `orchestrator.py` - DAG execution (imports shared utilities from `common/orchestrator.py`): loads pipeline graph, topologically sorts nodes, resolves inputs via ArtifactRegistry, submits jobs to SLURM or runs locally
 - `conf/` - Hydra configs: `config.yaml` (base), `pipeline/` (DAG definitions), `prompt/` (LLM templates)

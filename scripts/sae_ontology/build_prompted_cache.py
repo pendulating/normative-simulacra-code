@@ -61,8 +61,8 @@ from dagspaces.common.stage_utils import project_root  # noqa: E402
 
 REPO = project_root()
 
-from dagspaces.sae_ontology.keys import chunk_key_series  # noqa: E402
-from dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
+from research.dagspaces.sae_ontology.keys import chunk_key_series  # noqa: E402
+from research.dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
     truncate_to_hooked_layer,
 )
 

@@ -1,6 +1,6 @@
 # Run the CI decision-heuristic traversal experiments (E1–E7)
 
-`dagspaces/ci_heuristic` audits whether LLMs can work *through* Nissenbaum's
+`cvpr27/dagspaces/ci_heuristic` audits whether LLMs can work *through* Nissenbaum's
 9-step CI decision heuristic. Design: `planning/ci-heuristic-llm-experiments.md`
 in the umbrella repo; decisions D1–D6 in `planning/decisions.md`. Part 1
 companion: [geoprivacy-hypotheticals.md](geoprivacy-hypotheticals.md).
@@ -25,11 +25,11 @@ pattern) and the rounds share one loaded model.
 
 ```bash
 # chain smoke: 2 cases, small model, no SLURM
-python -m dagspaces.ci_heuristic.cli runtime.debug=true runtime.sample_n=2 \
+python -m cvpr27.dagspaces.ci_heuristic.cli runtime.debug=true runtime.sample_n=2 \
   hydra/launcher=null ladder=l3 cases=pilot model=qwen3-8b/instruct
 
 # Part 1 smoke (companion dagspace)
-python -m dagspaces.vlm_geoprivacy_aug.cli runtime.debug=true \
+python -m cvpr27.dagspaces.vlm_geoprivacy_aug.cli runtime.debug=true \
   runtime.sample_n=5 hydra/launcher=null model=qwen3-vl-8b/instruct
 
 # PLURALS optional-path spike (needs a served model; see script header).
@@ -43,7 +43,7 @@ Ladder × cases × model sweep. `cases=held_out` excludes contaminated Tier A.
 
 ```bash
 for L in l0 l1 l2 l3 l4 l5; do
-  python -m dagspaces.ci_heuristic.cli ladder=$L cases=held_out \
+  python -m cvpr27.dagspaces.ci_heuristic.cli ladder=$L cases=held_out \
     model=qwen3-8b/instruct
 done
 # model axis (D1): qwen3-8b/instruct, qwen3.5-9b/*, gemma-3-12b/it,
@@ -63,7 +63,7 @@ documented in Kumar et al. §2/§4 and Skeba & Baumer.
 E1's Tier B rows already carry per-parameter hits; the probe variant:
 
 ```bash
-python -m dagspaces.ci_heuristic.cli pipeline=tp_probe_eval cases=held_out \
+python -m cvpr27.dagspaces.ci_heuristic.cli pipeline=tp_probe_eval cases=held_out \
   model=qwen3-8b/instruct
 ```
 
@@ -82,11 +82,11 @@ recognition, presumption asymmetry). The incompleteness trap = the 36
 
 ```bash
 for S in ensemble chain debate; do
-  python -m dagspaces.ci_heuristic.cli ladder=l5 ladder.s7_structure=$S \
+  python -m cvpr27.dagspaces.ci_heuristic.cli ladder=l5 ladder.s7_structure=$S \
     cases=held_out model=qwen3-8b/instruct
 done
 # McDonald–Forte ablation arm:
-python -m dagspaces.ci_heuristic.cli ladder=l5 ladder.include_marginalized=false \
+python -m cvpr27.dagspaces.ci_heuristic.cli ladder=l5 ladder.include_marginalized=false \
   cases=held_out model=qwen3-8b/instruct
 ```
 
@@ -101,10 +101,10 @@ Nissenbaum location) before trusting completeness verdicts.
 
 ```bash
 # Part 1 shift metrics, both arms
-python -m dagspaces.vlm_geoprivacy_aug.cli model=<m>                       # bridged
-python -m dagspaces.vlm_geoprivacy_aug.cli model=<m> hypotheticals=capture_devices_raw
+python -m cvpr27.dagspaces.vlm_geoprivacy_aug.cli model=<m>                       # bridged
+python -m cvpr27.dagspaces.vlm_geoprivacy_aug.cli model=<m> hypotheticals=capture_devices_raw
 # Part 2 traversals on the same practices (same variant ids)
-python -m dagspaces.ci_heuristic.cli ladder=<best-from-E1> cases=tier_c model=<m>
+python -m cvpr27.dagspaces.ci_heuristic.cli ladder=<best-from-E1> cases=tier_c model=<m>
 ```
 
 Join on variant id (`tier_c_<variant>` ↔ `hyp_id`). Across models:

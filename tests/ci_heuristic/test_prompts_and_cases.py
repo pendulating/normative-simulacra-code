@@ -7,16 +7,16 @@ import json
 
 import pytest
 
-from dagspaces.ci_heuristic.heuristic_text import FIREWALL_GUARD, HEURISTIC_STEPS
-from dagspaces.ci_heuristic.prompts import (
+from cvpr27.dagspaces.ci_heuristic.heuristic_text import FIREWALL_GUARD, HEURISTIC_STEPS
+from cvpr27.dagspaces.ci_heuristic.prompts import (
     build_step_prompt,
     build_tp_elicitation_prompt,
     render_exemplar,
 )
-from dagspaces.ci_heuristic.schemas import DESCRIPTIVE_STEPS, STEP_ORDER
-from dagspaces.ci_heuristic.stages.load_cases import load_cases
+from cvpr27.dagspaces.ci_heuristic.schemas import DESCRIPTIVE_STEPS, STEP_ORDER
+from cvpr27.dagspaces.ci_heuristic.stages.load_cases import load_cases
 
-GOLD_PATH = "dagspaces/ci_heuristic/corpus/tier_a/kumar2024_fitbit.json"
+GOLD_PATH = "cvpr27/dagspaces/ci_heuristic/corpus/tier_a/kumar2024_fitbit.json"
 
 
 class TestFirewall:

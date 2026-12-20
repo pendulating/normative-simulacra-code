@@ -17,7 +17,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from dagspaces.sae_ontology.keys import (
+from research.dagspaces.sae_ontology.keys import (
     CHUNK_KEY_COLUMNS,
     chunk_key,
     chunk_key_series,

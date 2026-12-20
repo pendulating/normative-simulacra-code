@@ -51,7 +51,7 @@ def test_stage_registry(dagspace):
 def test_two_vlm_dagspaces_share_a_project_but_not_a_tag():
     """The augmented arm and the base benchmark belong in one dashboard,
     separable by the dagspace tag."""
-    from dagspaces.vlm_geoprivacy_aug.wandb_logger import WandbConfig as Aug
+    from cvpr27.dagspaces.vlm_geoprivacy_aug.wandb_logger import WandbConfig as Aug
     from dagspaces.vlm_geoprivacy_bench.wandb_logger import WandbConfig as Bench
 
     aug, bench = Aug.trawler_shim_defaults, Bench.trawler_shim_defaults
@@ -60,7 +60,7 @@ def test_two_vlm_dagspaces_share_a_project_but_not_a_tag():
 
 
 def test_aug_parse_runners_extend_bench_but_rename_the_health_report():
-    from dagspaces.vlm_geoprivacy_aug.runners.eval_stages import ParseMCQRunner as AugParse
+    from cvpr27.dagspaces.vlm_geoprivacy_aug.runners.eval_stages import ParseMCQRunner as AugParse
     from dagspaces.vlm_geoprivacy_bench.runners.eval_stages import ParseMCQRunner as BenchParse
 
     assert issubclass(AugParse, BenchParse)
@@ -70,7 +70,7 @@ def test_aug_parse_runners_extend_bench_but_rename_the_health_report():
 
 def test_ci_heuristic_runners_use_the_shared_bases():
     """ci_heuristic reports per-step parse health, so it is not an EvalParseRunner."""
-    from dagspaces.ci_heuristic.runners.eval_stages import (
+    from cvpr27.dagspaces.ci_heuristic.runners.eval_stages import (
         LoadCasesRunner,
         ScoreTraversalRunner,
         TPProbeRunner,
@@ -93,7 +93,7 @@ def test_ci_heuristic_runners_use_the_shared_bases():
 
 def test_aug_vlm_inference_does_not_hand_roll_the_thinking_check():
     """tests/common/test_reasoning_budget_callers.py, for this dagspace's copy."""
-    src = open("dagspaces/vlm_geoprivacy_aug/vlm_inference.py").read()
+    src = open("cvpr27/dagspaces/vlm_geoprivacy_aug/vlm_inference.py").read()
     assert not HAND_ROLLED_THINKING_CHECK.search(src), (
         "vlm_geoprivacy_aug/vlm_inference.py reads enable_thinking inline; use "
         "strips_think_blocks() or model_needs_reasoning_budget()"

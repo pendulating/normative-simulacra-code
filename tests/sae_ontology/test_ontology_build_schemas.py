@@ -13,7 +13,7 @@ import pandas as pd
 import pytest
 from omegaconf import OmegaConf
 
-from dagspaces.sae_ontology.stages import ontology_build as ob
+from research.dagspaces.sae_ontology.stages import ontology_build as ob
 
 TEXT = "Mary told John that the letter must stay private. The servant listened."
 

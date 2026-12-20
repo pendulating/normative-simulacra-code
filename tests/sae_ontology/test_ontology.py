@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from dagspaces.sae_ontology.ontology import (
+from research.dagspaces.sae_ontology.ontology import (
     OTHER,
     Ontology,
     atomise,

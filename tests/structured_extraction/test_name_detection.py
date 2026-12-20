@@ -13,7 +13,7 @@ test_extraction_stages.py (TestNormExtraction), since lfpw's norm_extraction
 import pandas as pd
 import pytest
 
-from dagspaces.structured_extraction.name_detection import PersonNameDetector
+from research.dagspaces.structured_extraction.name_detection import PersonNameDetector
 
 
 @pytest.fixture(scope="module")
@@ -21,7 +21,7 @@ def ner_detector():
     det = PersonNameDetector(blocklist={"big brother", "monte cristo"},
                              use_ner=True)
     # Raises if en_core_web_sm is missing (d-0075): install it, do not skip.
-    from dagspaces.structured_extraction.name_detection import _get_nlp
+    from research.dagspaces.structured_extraction.name_detection import _get_nlp
     _get_nlp()
     return det
 
@@ -95,7 +95,7 @@ class TestPersonEntityPrecisionFilter:
         assert any("Martin Verga" in n for n in found["person_entity"])
 
     def test_lowercase_entity_dropped(self):
-        from dagspaces.structured_extraction.name_detection import _plausible_person
+        from research.dagspaces.structured_extraction.name_detection import _plausible_person
 
         class _Ent:
             def __init__(self, text, start):
@@ -139,7 +139,7 @@ class TestAmbiguousBlocklistNames:
 
     def test_ambiguous_set_is_lowercase(self):
         """Membership is tested against lowercased blocklist entries."""
-        from dagspaces.structured_extraction.name_detection import AMBIGUOUS_NAMES
+        from research.dagspaces.structured_extraction.name_detection import AMBIGUOUS_NAMES
 
         assert all(n == n.lower() for n in AMBIGUOUS_NAMES)
         assert {"may", "will"} <= AMBIGUOUS_NAMES
@@ -156,13 +156,13 @@ class TestFlowQualityCheckRemoved:
     """
 
     def test_no_flow_quality_validator(self):
-        from dagspaces.structured_extraction.stages import ci_extraction
+        from research.dagspaces.structured_extraction.stages import ci_extraction
 
         assert not hasattr(ci_extraction, "_validate_flow_quality")
         assert not hasattr(ci_extraction, "_FLOW_QA_FIELDS")
 
     def test_no_flow_quality_metric(self):
-        from dagspaces.structured_extraction.stage_metrics import (
+        from research.dagspaces.structured_extraction.stage_metrics import (
             compute_stage_quality_metrics,
         )
 

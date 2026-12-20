@@ -10,6 +10,7 @@ import pytest
 from omegaconf import OmegaConf
 
 from tests._contracts import check_cli, check_wandb_shim
+from tests.boundaries import package
 
 # dagspace -> (project, experiment name, env var prefix, full-column stages, extra internal columns)
 SHIMS = {
@@ -47,5 +48,5 @@ def test_shim_names_its_dagspace_from_hydra_config(dagspace):
         "wandb": {"enabled": True, "project": "test-project"},
         "experiment": {"name": "test_exp"},
     })
-    wc = importlib.import_module(f"dagspaces.{dagspace}.wandb_logger").WandbConfig
+    wc = importlib.import_module(f"{package(dagspace)}.wandb_logger").WandbConfig
     assert wc.from_hydra_config(cfg).dagspace_name == dagspace

@@ -6,8 +6,8 @@ import pandas as pd
 import pytest
 from omegaconf import OmegaConf
 
-from dagspaces.structured_extraction.stages import fetch_gutenberg as fg
-from dagspaces.structured_extraction.stages import front_matter as fm
+from research.dagspaces.structured_extraction.stages import fetch_gutenberg as fg
+from research.dagspaces.structured_extraction.stages import front_matter as fm
 from tests.structured_extraction._engine import ScriptedEngine
 
 GB = ("*** START OF THE PROJECT GUTENBERG EBOOK TEST ***\n{body}\n"

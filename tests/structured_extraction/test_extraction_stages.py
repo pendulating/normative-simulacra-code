@@ -27,7 +27,7 @@ import pytest
 from omegaconf import OmegaConf
 
 from tests.structured_extraction._engine import ScriptedEngine
-from dagspaces.structured_extraction.stages import (
+from research.dagspaces.structured_extraction.stages import (
     ci_extraction as ci_ext_mod,
     ci_reasoning as ci_rsn_mod,
     norm_extraction as norm_ext_mod,
@@ -394,7 +394,7 @@ def test_shipped_reasoning_prompts_pass_the_guards(monkeypatch, stage_mod, key, 
     import yaml
     from pathlib import Path
 
-    import dagspaces.structured_extraction as se
+    import research.dagspaces.structured_extraction as se
 
     prompt = yaml.safe_load((Path(se.__file__).parent / "conf" / "prompt" / f"{variant}.yaml").read_text())
     seen: list[str] = []
@@ -421,7 +421,7 @@ def test_shipped_extraction_prompts_pass_the_guards(monkeypatch, stage_mod, key,
     import yaml
     from pathlib import Path
 
-    import dagspaces.structured_extraction as se
+    import research.dagspaces.structured_extraction as se
 
     prompt = yaml.safe_load((Path(se.__file__).parent / "conf" / "prompt" / f"{variant}.yaml").read_text())
     if stage_mod is ci_ext_mod:

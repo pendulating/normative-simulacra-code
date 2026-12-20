@@ -10,7 +10,7 @@ import re
 import pytest
 import yaml
 
-FRAMES_PATH = "dagspaces/vlm_geoprivacy_aug/conf/hypotheticals/capture_devices.yaml"
+FRAMES_PATH = "cvpr27/dagspaces/vlm_geoprivacy_aug/conf/hypotheticals/capture_devices.yaml"
 
 # Verdict / normative-conclusion vocabulary that would leak the answer.
 LEAK_PATTERNS = [

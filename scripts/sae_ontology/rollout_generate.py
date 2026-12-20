@@ -40,7 +40,7 @@ from dagspaces.common.stage_utils import project_root  # noqa: E402
 
 REPO = project_root()
 
-CONF_DIR = f"{REPO}/dagspaces/sae_ontology/conf"
+CONF_DIR = f"{REPO}/research/dagspaces/sae_ontology/conf"
 # ⚠️ /scratch is NODE-LOCAL. R1 needs a 48 GB card, which is a different node
 # from the one holding the phase-B scratch, so the default reads the /share
 # copy. Refresh it with scripts/sae_ontology/stage_rollout_inputs.sh.

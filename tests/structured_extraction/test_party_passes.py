@@ -18,9 +18,9 @@ import pytest
 from omegaconf import OmegaConf
 
 from dagspaces.common.gutenberg.chunking import chunk_text
-from dagspaces.structured_extraction import party_linking_schema as pls
-from dagspaces.structured_extraction.stages import party_candidates as pc
-from dagspaces.structured_extraction.stages import party_passes as pp
+from research.dagspaces.structured_extraction import party_linking_schema as pls
+from research.dagspaces.structured_extraction.stages import party_candidates as pc
+from research.dagspaces.structured_extraction.stages import party_passes as pp
 from tests.site_paths import env_path
 from tests.structured_extraction._engine import ScriptedEngine
 

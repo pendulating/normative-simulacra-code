@@ -45,6 +45,8 @@ dashboard history into two series.
 
 from __future__ import annotations
 
+import sys
+
 from typing import Any
 
 from dagspaces.common.wandb_logger import WandbConfig as _WandbConfigBase
@@ -102,8 +104,11 @@ def make_wandb_shim(
 
     WandbConfig.__qualname__ = "WandbConfig"
     WandbLogger.__qualname__ = "WandbLogger"
-    WandbConfig.__module__ = f"dagspaces.{dagspace}.wandb_logger"
-    WandbLogger.__module__ = f"dagspaces.{dagspace}.wandb_logger"
+    # The calling shim module, so the classes pickle by their import path:
+    # project dagspaces are not under dagspaces/ (research.dagspaces.<name>).
+    module = sys._getframe(1).f_globals.get("__name__", f"dagspaces.{dagspace}.wandb_logger")
+    WandbConfig.__module__ = module
+    WandbLogger.__module__ = module
     # Recorded so a test can assert the defaults without composing a config.
     WandbConfig.trawler_shim_defaults = dict(shim_defaults)
     return WandbConfig, WandbLogger

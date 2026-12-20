@@ -6,7 +6,7 @@ The `dagspaces.common.gutenberg` module pulls books from Project Gutenberg
 as a `chunks.parquet` ready for the structured_extraction pipelines.
 
 It replaces the per-run HTTP fetch in
-`dagspaces/structured_extraction/stages/fetch_gutenberg.py` for any new corpus
+`research/dagspaces/structured_extraction/stages/fetch_gutenberg.py` for any new corpus
 work. The legacy stage still works for the curated 10-book COLM list.
 
 ## Cache layout
@@ -99,7 +99,7 @@ prefetched pipeline:
 
 ```bash
 export FICTION_CHUNKS_PATH=$GUTENBERG_CACHE_ROOT/chunks_top50_en.parquet
-python -m dagspaces.structured_extraction.cli pipeline=fiction_norms_prefetched
+python -m research.dagspaces.structured_extraction.cli pipeline=fiction_norms_prefetched
 ```
 
 The output schema is a superset of the legacy `chunks.parquet` —

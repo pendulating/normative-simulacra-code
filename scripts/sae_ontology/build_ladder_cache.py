@@ -36,7 +36,7 @@ from dagspaces.common.stage_utils import project_root  # noqa: E402
 
 REPO = project_root()
 
-CONF_DIR = f"{REPO}/dagspaces/sae_ontology/conf"
+CONF_DIR = f"{REPO}/research/dagspaces/sae_ontology/conf"
 DEFAULT_CHUNKS = (
     "/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet"
 )
@@ -79,7 +79,7 @@ def main() -> int:
 
     from hydra import compose, initialize_config_dir
 
-    from dagspaces.sae_ontology.stages.activation_cache import run_activation_cache
+    from research.dagspaces.sae_ontology.stages.activation_cache import run_activation_cache
 
     chunks = pd.read_parquet(args.chunks)
     books = sorted(chunks["gutenberg_id"].unique())

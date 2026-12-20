@@ -9,8 +9,8 @@ import pandas as pd
 import pytest
 from omegaconf import OmegaConf
 
-from dagspaces.ci_heuristic.schemas import STEP_ORDER
-from dagspaces.ci_heuristic.stages.traverse import (
+from cvpr27.dagspaces.ci_heuristic.schemas import STEP_ORDER
+from cvpr27.dagspaces.ci_heuristic.stages.traverse import (
     _parse_json_artifact,
     run_traversal,
 )
@@ -126,7 +126,7 @@ class TestChainTraversal:
         with pytest.raises(ValueError, match="exemplar_path"):
             run_traversal(_cases_df(1), _cfg("l4"), run_inference=FakeInference())
 
-        gold_path = "dagspaces/ci_heuristic/corpus/tier_a/kumar2024_fitbit.json"
+        gold_path = "cvpr27/dagspaces/ci_heuristic/corpus/tier_a/kumar2024_fitbit.json"
         fake = FakeInference()
         run_traversal(_cases_df(1), _cfg("l4", exemplar_path=gold_path), run_inference=fake)
         usr = fake.rounds[0]["messages"][1]["content"]

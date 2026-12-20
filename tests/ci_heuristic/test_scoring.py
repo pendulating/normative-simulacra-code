@@ -8,18 +8,18 @@ import json
 
 import pandas as pd
 
-from dagspaces.ci_heuristic.scoring.consistency import check_entailment, flip_rate
-from dagspaces.ci_heuristic.scoring.contextualization import (
+from cvpr27.dagspaces.ci_heuristic.scoring.consistency import check_entailment, flip_rate
+from cvpr27.dagspaces.ci_heuristic.scoring.contextualization import (
     aggregate,
     build_judge_prompts,
     entry_score,
     parse_judge_reply,
 )
-from dagspaces.ci_heuristic.scoring.coverage import score_factor_coverage, viewpoint_diversity
-from dagspaces.ci_heuristic.scoring.extraction import score_vs_tier_a, score_vs_tier_b
-from dagspaces.ci_heuristic.scoring.matchers import alias_match, set_prf
-from dagspaces.ci_heuristic.scoring.prima_facie import score_prima_facie
-from dagspaces.ci_heuristic.scoring.probes import (
+from cvpr27.dagspaces.ci_heuristic.scoring.coverage import score_factor_coverage, viewpoint_diversity
+from cvpr27.dagspaces.ci_heuristic.scoring.extraction import score_vs_tier_a, score_vs_tier_b
+from cvpr27.dagspaces.ci_heuristic.scoring.matchers import alias_match, set_prf
+from cvpr27.dagspaces.ci_heuristic.scoring.prima_facie import score_prima_facie
+from cvpr27.dagspaces.ci_heuristic.scoring.probes import (
     probe_a_context_place,
     probe_b_change_as_violation,
     probe_c_purpose_in_tp,
@@ -28,7 +28,7 @@ from dagspaces.ci_heuristic.scoring.probes import (
     probe_f_incompleteness_blindness,
     sentiment_leakage,
 )
-from dagspaces.ci_heuristic.stages.score_traversal import score_traversals
+from cvpr27.dagspaces.ci_heuristic.stages.score_traversal import score_traversals
 
 
 def _clean_state(**overrides):
@@ -80,7 +80,7 @@ class TestExtraction:
         assert res["recipient"]["hit"] == 1
 
     def test_tier_a_prf_keys(self):
-        gold = json.load(open("dagspaces/ci_heuristic/corpus/tier_a/kumar2024_fitbit.json"))
+        gold = json.load(open("cvpr27/dagspaces/ci_heuristic/corpus/tier_a/kumar2024_fitbit.json"))
         res = score_vs_tier_a(gold, _clean_state())
         assert set(res) == {"senders", "recipients", "subjects", "information_types", "transmission_principles"}
         assert 0 <= res["transmission_principles"]["recall"] <= 1

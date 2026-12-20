@@ -10,7 +10,7 @@ from omegaconf import OmegaConf
 
 from dagspaces.common.gutenberg import chunking, paths
 from dagspaces.common.gutenberg.chunking import clean_gutenberg_boilerplate as clean
-from dagspaces.structured_extraction.stages import fetch_gutenberg as fg
+from research.dagspaces.structured_extraction.stages import fetch_gutenberg as fg
 
 GB = ("*** START OF THE PROJECT GUTENBERG EBOOK TEST ***\n{body}\n"
       "*** END OF THE PROJECT GUTENBERG EBOOK TEST ***\nlicense")
@@ -99,7 +99,7 @@ def test_runner_replaces_default_data_config_and_writes_texts(monkeypatch, tmp_p
     string each book's chunks were cut from (BookNLP reads it)."""
     import yaml
 
-    from dagspaces.structured_extraction.runners import fetch_gutenberg as runner_mod
+    from research.dagspaces.structured_extraction.runners import fetch_gutenberg as runner_mod
 
     p = _write_book(tmp_path, "b.txt", "Only this book.")
     data_yaml = tmp_path / "data.yaml"
