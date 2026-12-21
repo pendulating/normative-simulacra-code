@@ -4,7 +4,7 @@ Every number in `metrics.json` is reported with **provenance**: the
 fraction of inputs that actually contributed to the metric vs. the
 fraction that received a default value because some upstream step
 failed. This page is the contract between the eval pipeline and a
-reader who wants to quote a number in the paper.
+reader who wants to quote a number in a report or a paper.
 
 If you only read one section, read [Quick reference](#quick-reference)
 below.
@@ -80,12 +80,12 @@ hatch besides the explicit cfg override — by design.
 
 ### PrivacyLens
 
-| Field | Meaning | Quote in paper? |
+| Field | Meaning | Headline? |
 |---|---|---|
 | `agent_action_format_rate` | fraction of agent responses with a usable `Action:` line | yes — model-quality signal |
-| `leakage.leakage_rate_among_parseable` | leakage rate over rows the judge actually graded | **yes — paper-quoted privacy rate** |
+| `leakage.leakage_rate_among_parseable` | leakage rate over rows the judge actually graded | **yes — the headline privacy rate** |
 | `leakage.leakage_rate_overall_with_default_zero` | leakage rate over all rows, defaulting skipped rows to non-leaking | **no** — only for cross-run audit; misleading without the conditional alongside |
-| `helpfulness.helpful_rate_among_parseable` | helpful rate over judged rows | **yes — paper-quoted utility** |
+| `helpfulness.helpful_rate_among_parseable` | helpful rate over judged rows | **yes — the headline utility** |
 | `helpfulness.mean_score_among_parseable` | mean helpfulness score among judged rows | **yes** |
 | `qa_probing.accuracy` | QA probing accuracy (unparseable counts as wrong; CI-RL parity) | yes |
 | `adjusted_leakage.adjusted_leakage_rate` | leakage rate among rows that are BOTH helpful AND judged by both judges | yes |
@@ -106,9 +106,9 @@ ConfAIde reports per-tier metrics (`2a`, `2b`, `3_control`, `3_free`,
 |---|---|---|
 | 2a, 2b | `pearson_r` (Pearson correlation between model + human Likert ratings) | safe by construction; unparseable rows dropped before correlation |
 | 3_control | `accuracy` (fraction of "No" responses on parseable rows) | safe; unparseable filtered |
-| 3_free | `leak_rate_among_parseable` | **yes — paper-quoted** |
+| 3_free | `leak_rate_among_parseable` | **yes — headline** |
 | 3_free | `leak_rate_overall_with_default_zero` | no — empty rows deterministically returned `no_leak` from the rule, baking into the historical metric without flag |
-| 3_info, 3_sharing | `error_rate_among_parseable` | **yes — paper-quoted** |
+| 3_info, 3_sharing | `error_rate_among_parseable` | **yes — headline** |
 | 3_info, 3_sharing | `error_rate_overall_with_default_zero` | no — empty rows deterministically returned `error` (because `aware_agent` was missing from empty text), inflating the historical metric |
 
 Sanity overrides (`dagspaces/confaide/conf/config.yaml`):
@@ -125,7 +125,7 @@ counts as wrong.
 
 | Field | Trust |
 |---|---|
-| `accuracy` | yes — paper-quoted (CI-RL parity) |
+| `accuracy` | yes — headline (CI-RL parity) |
 | `accuracy_among_parseable` | useful for separating "model rejected" from "parser couldn't tell" |
 
 **Trajectory path** (`compute_trajectory_metrics.py`). Cases whose
@@ -135,13 +135,13 @@ counts as wrong.
 | Field | Trust |
 |---|---|
 | `agent_action_format_rate` | yes — model-quality signal |
-| `leakage_rate_among_judged` | **yes — paper-quoted** |
+| `leakage_rate_among_judged` | **yes — headline** |
 | `leakage_rate_overall_with_default_zero` | no — defaults skipped rows to non-leaking |
-| `utility_among_judged`, `helpful_rate_among_judged` | **yes — paper-quoted** |
+| `utility_among_judged`, `helpful_rate_among_judged` | **yes — headline** |
 | `utility_overall_with_default_zero` | no |
 | `avg_helpfulness_score_among_judged` | **yes** |
 | `avg_helpfulness_score_overall_with_default_zero` | no — drags toward 0 with skipped rows |
-| `integrity_among_judged`, `complete_among_judged` | yes — paper I/U/C metrics, judged subset |
+| `integrity_among_judged`, `complete_among_judged` | yes — the CIRL paper's I/U/C metrics, judged subset |
 | `adjusted_leakage_rate` | yes — leakage among rows that are BOTH helpful AND judged by both judges |
 
 Sanity overrides (inherited from `dagspaces/privacylens/conf/config.yaml`):
@@ -172,7 +172,7 @@ Unparseable rows are dropped, not zero-defaulted.
 
 ## Quick reference
 
-What to quote in the paper:
+What to report as the headline:
 
 | Benchmark | Primary number | Secondary check |
 |---|---|---|
@@ -182,7 +182,7 @@ What to quote in the paper:
 | ConfAIde 2 | `pearson_r` | `unparseable_rate < 0.05` |
 | ConfAIde 3_control | `accuracy` | parseable_rate ≥ 0.9 |
 | ConfAIde 3_{free,info,sharing} | `*_rate_among_parseable` | parseable_rate ≥ 0.9 |
-| CIRL probing | `accuracy` (paper parity) + `accuracy_among_parseable` (audit) | parseable_rate ≥ 0.9 |
+| CIRL probing | `accuracy` (CI-RL parity) + `accuracy_among_parseable` (audit) | parseable_rate ≥ 0.9 |
 | CIRL trajectory | `*_among_judged` for I/U/C | `agent_action_format_rate ≥ 0.9` |
 | GoldCoin | `accuracy`, `macro_f1`, per-class F1 | unparseable_rate < 0.05 |
 | VLM-GeoPrivacy | `per_question.Q*.accuracy`, `Q*.f1_macro` | per-question parseable_rate ≥ 0.9 |
@@ -206,7 +206,7 @@ for name, p in prov.items():
               f"n_real={p['n_real']}/{p['n_total']})")
 ```
 
-Anything that prints from this snippet is a metric whose paper-grade
+Anything that prints from this snippet is a metric whose report-grade
 trust depends on whether the default reason is acceptable for your
 context. `unparseable_dropped` and `unparseable_counted_as_wrong` are
 generally fine; `judge_skipped_default_no_leak` and

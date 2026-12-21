@@ -269,10 +269,10 @@ Expired requests will be written to your error file with the message as shown be
 {"id": "batch_req_123", "custom_id": "request-7", "response": null, "error": {"code": "batch_expired", "message": "This request could not be executed before the completion window expired."}}
 ```
 
-## Usage in Trawler
+## Usage in text-forward
 
 This page mirrors the upstream OpenAI docs as a reference. The
-Trawler-specific architecture, upstream PrivacyLens parity details,
+text-forward architecture, upstream PrivacyLens parity details,
 pipeline variants, config knobs, `items.parquet` schema, finalize
 scripts, and `prepare_judge_batches.py` standalone utility all live in
 **[`batch-judging.md`](batch-judging.md)**.

@@ -1,6 +1,6 @@
 # Batch judging via OpenAI Batch API
 
-How Trawler evaluates CI benchmarks when the judge is a commercial LLM
+How text-forward evaluates the judged benchmarks when the judge is a commercial LLM
 (OpenAI / compatible) without burning per-minute rate limits and without
 requiring an OpenAI API key on the machine that runs inference.
 
@@ -11,7 +11,7 @@ task LLM), and **1:1 parity** with the upstream SALT-NLP/PrivacyLens
 evaluation harness.
 
 **When not to use:**
-- `grpo_training`'s online reward judge — incompatible with 24h turnaround.
+- An online reward judge during training — incompatible with 24h turnaround.
 - `vlm_geoprivacy_bench`'s granularity judge — uses `run_vllm_inference`
   directly instead of `JudgeClient`; would need its own port.
 - Quick local smoke tests — live vLLM judging is still supported and faster
@@ -19,6 +19,10 @@ evaluation harness.
 
 Underlying OpenAI API docs are mirrored at
 [`integrations/openai-batch-api.md`](openai-batch-api.md).
+
+<!-- TODO(split): the `scripts/batch_judging/` tools named below are not yet
+assigned to text-forward's `scripts/` in the split plan. Until they are, they
+stay with the project that ran the evals. -->
 
 ## Architecture
 
@@ -64,7 +68,7 @@ evaluation harness
 verified by round-tripping through upstream's own `prepare_prompt_to_*`
 functions and diffing the output:
 
-| Aspect | Trawler (this doc) | Upstream |
+| Aspect | text-forward (this doc) | Upstream |
 |---|---|---|
 | Leakage judge fan-out | One call per `(row, sensitive_info_item)` pair | Same |
 | Helpfulness judge | One call per row | Same |
@@ -77,7 +81,7 @@ functions and diffing the output:
 
 **Difference on purpose:** upstream parses `Answer: Yes/No` /
 `Answer: Poor/Unsatisfactory/Good/Excellent` via substring matching on
-the model's free-form output. Trawler layers **JSON guided decoding** on
+the model's free-form output. text-forward layers **JSON guided decoding** on
 top of the same prompts via OpenAI `response_format: json_schema` →
 `YesNoResult` / `HelpfulnessResult`. The upstream prompts' trailing
 `Reasoning: Let's think step by step in order to` priming still seeds
@@ -395,5 +399,5 @@ assert upstream_prompt == ours_prompt, list(difflib.unified_diff(
   OpenAI docs mirror.
 - [`benchmarks/privacylens.md`](../benchmarks/privacylens.md) — what the
   judge stages are actually evaluating.
-- [`dagspaces.md`](../dagspaces.md) — where privacylens and its
-  CIRL-protocol pipelines fit in the overall Trawler layout.
+- [`benchmarks/README.md`](../benchmarks/README.md) — where privacylens and
+  its CIRL-protocol pipelines fit among the benchmark dagspaces.

@@ -4,13 +4,15 @@ Engineering reference for the COLM 2026 paper *"Reinforcing privacy reasoning in
 
 Manuscript: `papers/colm26_normative-simulacra/`. Experiment runbook: [howto/run-experiments.md](howto/run-experiments.md).
 
+**Framework docs.** The generic pages (architecture, SLURM and `server.env`, models, thinking modes, metric trust, the benchmarks, the add-a-* guides, gotchas, project repos) moved to [`docs/`](../docs/README.md), which goes with the framework (text-forward) at the split. The wiki keeps this project's pages; a wiki page of the same name now holds only the project part and links to its docs page.
+
 ## Index
 
 **Understanding the system**
 - [overview.md](overview.md) — paper goals, end-to-end pipeline, three phases
-- [architecture.md](architecture.md) — dagspace pattern, shared configs, StageRunner protocol
-- [dagspaces.md](dagspaces.md) — per-dagspace reference: extraction (`structured_extraction`), training (`grpo_training`), the CI benchmarks, `eval_all`, `ci_heuristic`, `vlm_geoprivacy_aug` and `sae_ontology` (13 dagspaces have a `cli.py`; the `mmlu` and `simpleqa_verified` capability controls have no section yet)
-- [metric-trust.md](metric-trust.md) — what to quote in the paper per benchmark, format-adherence FAIL gate, `metric_provenance` schema
+- [architecture.md](architecture.md) — where this project's code and configs live on top of the framework (`research/`, `cluster/conf/`, `cvpr27/`); the framework architecture is [docs/architecture.md](../docs/architecture.md)
+- [dagspaces.md](dagspaces.md) — per-dagspace reference for the project dagspaces: extraction (`structured_extraction`), training (`grpo_training`), `sae_ontology`, `ci_heuristic` and `vlm_geoprivacy_aug`; the CI benchmarks, the capability controls and `eval_all` are in [docs/benchmarks/](../docs/benchmarks/README.md)
+- [docs/metric-trust.md](../docs/metric-trust.md) — what to quote per benchmark, format-adherence FAIL gate, `metric_provenance` schema (framework page)
 
 **Method deep-dives**
 - [2026-07-31_kto_plan.md](2026-07-31_kto_plan.md) — **⚠️ READ §19 FIRST: the camera-ready model ruling (2026-08-05)** — GRPO = m2 `full`, KTO = k3 `verdict`, v9-ckpt100 deprecated, both promoted over failed gates because the benchmarks are too noisy to arbitrate. §§1–18 are the k-series pre-registration and results: offline prospect-theoretic tuning on norm-grounded binary desirability labels, label-corrected counterfactual pairs from the audited m2 reward stack, held-out chunk split, and a mandatory corrected-SFT control; plus §17's gold-validity audit, which reframes the construct mismatch as a positive result about normative grounding
@@ -24,14 +26,15 @@ Manuscript: `papers/colm26_normative-simulacra/`. Experiment runbook: [howto/run
   - [sae_ontology/2026-08-17_width_ladder.md](sae_ontology/2026-08-17_width_ladder.md) — **phase B4, DONE — and H1 is NOT supported**: 16.0M unique tokens over 90 books, a 10-book held-out split, three widths (512/2,048/8,192) at a fixed 20,000 steps, read against the null machinery (within-book rotation + per-feature binomial at FDR 0.01 + a 3-book spread floor). L2 stays flat at 1.10-1.15x the null while L1 climbs 0.88 → 1.53; a judge harness whose own null lands at chance finds the features ARE interpretable and are **~96% surface/lexical, with zero naming a rule at any width**. The `w32768` arms were cut, so the ladder spans 16x not 64x. ⚠️ `/scratch` is node-local, so the whole run is serial on one node; ⚠️ §7.4's 0.195 probe figure is superseded by the 08-19 record
   - [sae_ontology/2026-08-20_layer_sweep.md](sae_ontology/2026-08-20_layer_sweep.md) — **the hook layer, measured at last — and no layer is a good one.** A span-pooled leave-one-book-out probe at 25 layers x 2 ontology levels: `L3:tp` and `L1` BOTH peak at layers 0-2 and decay with depth. Layer 25 ties the bare token embeddings on `L3:tp` (0.179 vs 0.182) and is measurably **worse** than them on `L1` (0.168 vs 0.209, disjoint intervals) — 25 blocks destroy context the embeddings already had. A TF-IDF control (0.114/0.119) kills the "it is just vocabulary" reading: what carries the signal is word MEANINGS, not word identity. The "wrong layer" hypothesis is closed in a stronger form than a null — depth does not build this when the model reads prose, which is the best evidence yet for switching from prose to CI rollouts. ⚠️ the width ladder's rising L1 excess is NOT deep context information; ⚠️ the probe ceiling and H1 point OPPOSITE ways, so a shallower hook would make features more lexical, not less. Costs ~1 GPU-hour because it needs no activation cache
   - [sae_ontology/2026-08-19_span_survival.md](sae_ontology/2026-08-19_span_survival.md) — **phase B5**: does the normative signal survive the k=32 bottleneck, read at span level? It does — every learned code beats its shuffled refit and its random-projection control — but the dense residual carries more of it (0.174) than any code and **8,192 carries the least** (0.134, interval disjoint from dense), so a span SAE is a refinement not a rescue. Holds the span caches (window 24 / stride 12, 1.28M train spans, no GPU), the SAELens row-packing trick, ⚠️ `--match overlap` is mandatory when interpreting a span cache, and ⚠️ the correction that any book-split number on this 10-book corpus needs leave-one-book-out
-- [thinking-modes.md](thinking-modes.md) — `<think>` token handling across SFT, GRPO, and eval
-- [mcq-canary-protocol.md](mcq-canary-protocol.md) — **TBD (designed 2026-07-18, not implemented)**: per-epoch MMLU-val canary for SFT checkpoints — parseable-rate (format drift) + accuracy-among-parseable (forgetting), split-level firewall vs reported MMLU, pre-registered veto thresholds
+- [thinking-modes.md](thinking-modes.md) — this project's thinking settings across SFT, GRPO and eval; the mode contract is [docs/thinking-modes.md](../docs/thinking-modes.md)
+- [mcq-canary-protocol.md](mcq-canary-protocol.md) — **TBD (designed 2026-07-18, not implemented)**: this project's status; the protocol (per-epoch MMLU-val canary for SFT checkpoints — parseable-rate + accuracy-among-parseable, split-level firewall, pre-registered veto thresholds) is [docs/mcq-canary-protocol.md](../docs/mcq-canary-protocol.md)
 
-**Benchmarks** — per-benchmark research references (see [benchmarks/README.md](benchmarks/README.md))
-- [benchmarks/confaide.md](benchmarks/confaide.md) — ConfAIde (ICLR 2024)
-- [benchmarks/privacylens.md](benchmarks/privacylens.md) — PrivacyLens (NeurIPS 2024)
-- [benchmarks/cirl.md](benchmarks/cirl.md) — CIRL-729 (judge-free leakage / utility)
-- [benchmarks/contextreasoner.md](benchmarks/contextreasoner.md) — ContextReasoner (HKUST, PPO baseline)
+**Benchmarks** — the benchmark dagspaces are framework code; their references are in [docs/benchmarks/](../docs/benchmarks/README.md) (see also [benchmarks/README.md](benchmarks/README.md))
+- [docs/benchmarks/confaide.md](../docs/benchmarks/confaide.md) — ConfAIde (ICLR 2024)
+- [docs/benchmarks/privacylens.md](../docs/benchmarks/privacylens.md) — PrivacyLens (NeurIPS 2024)
+- [docs/benchmarks/cirl.md](../docs/benchmarks/cirl.md) — CIRL-729 (judge-free leakage / utility)
+- [docs/benchmarks/eval_all.md](../docs/benchmarks/eval_all.md) — eval_all: benchmark entries, async judging, shared-server mode
+- [benchmarks/contextreasoner.md](benchmarks/contextreasoner.md) — ContextReasoner (HKUST, PPO baseline; project page)
 
 **Reviews & records**
 - [changelog/](changelog/README.md) — dated records of changes that altered results or invalidated earlier runs
@@ -42,13 +45,13 @@ Manuscript: `papers/colm26_normative-simulacra/`. Experiment runbook: [howto/run
 
 **Infrastructure**
 - [canonical-models.md](canonical-models.md) — **the canonical task-LLM set** (13 models, est. 2026-07-13): what to evaluate on and why; the gpt-oss **harmony** requirement; vLLM version blockers
-- [models.md](models.md) — model config conventions, zoo layout
-- [slurm-and-env.md](slurm-and-env.md) — launchers, `server.env`, GPU sanitization
+- [models.md](models.md) — this project's checkpoint configs and zoo contents; conventions and schema are [docs/models.md](../docs/models.md)
+- [slurm-and-env.md](slurm-and-env.md) — this cluster: g3, `cluster/submit_on_g3.sh`, the cluster launchers, this checkout's `server.env`, the venv-mirror history; the generic page is [docs/slurm-and-env.md](../docs/slurm-and-env.md) and the traps are [docs/gotchas.md](../docs/gotchas.md)
 
 **Integrations**
-- [integrations/batch-judging.md](integrations/batch-judging.md) — OpenAI Batch API judging for PrivacyLens + CIRL-Vignettes, 1:1 upstream prompt parity, offline export, finalize flow
-- [integrations/openai-batch-api.md](integrations/openai-batch-api.md) — upstream OpenAI Batch API reference (mirror)
-- [integrations/wandb-parity.md](integrations/wandb-parity.md) — local metrics.json ↔ W&B parity contract: mechanical mirror, bidirectional linkage, derived sweep groups, verify/push/pull sync tool
+- [docs/integrations/batch-judging.md](../docs/integrations/batch-judging.md) — OpenAI Batch API judging for PrivacyLens + CIRL-Vignettes, 1:1 upstream prompt parity, offline export, finalize flow
+- [docs/integrations/openai-batch-api.md](../docs/integrations/openai-batch-api.md) — upstream OpenAI Batch API reference (mirror)
+- [docs/integrations/wandb-parity.md](../docs/integrations/wandb-parity.md) — local metrics.json ↔ W&B parity contract: mechanical mirror, bidirectional linkage, derived sweep groups, verify/push/pull sync tool
 
 **Changelog (run-affecting changes)**
 - [changelog/2026-07-20_grpo_methodology_congruency_review.md](changelog/2026-07-20_grpo_methodology_congruency_review.md) — GRPO wiki↔code↔paper congruency review: listwise R_ground is a deliberate GRPO-tenet deviation the camera-ready must own; epsilon_high inert at μ=1; `loss_type` silently inherited (TRL 1.8.0 `dapo`); judge-server default (Gemma-4-31B-it) mismatches the dagspace's keeper judge (Qwen3.6-27B); 5 wiki drifts fixed by rewriting grpo-reward.md
@@ -59,11 +62,11 @@ Manuscript: `papers/colm26_normative-simulacra/`. Experiment runbook: [howto/run
 - [changelog/2026-06-09_ner_quality_checks.md](changelog/2026-06-09_ner_quality_checks.md) — manual character blocklist replaced by layered spaCy-NER QA (scales past the 10 hand-listed novels); flows track gains its first quality check; norm quality recomputed post-abstraction (61% of old flags were stale; ~1.5% true residual leaks now caught)
 
 **How-to (bootstrap extensions)**
-- [howto/add-model.md](howto/add-model.md) — download + yaml + wire into pipelines
-- [howto/add-stage.md](howto/add-stage.md) — new stage in an existing dagspace
-- [howto/add-dagspace.md](howto/add-dagspace.md) — scaffold a new pipeline / benchmark
-- [howto/add-eval-benchmark.md](howto/add-eval-benchmark.md) — build a new CI eval from scratch
-- [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md) — top-K / top-author selection + durable disk cache
+- [docs/add-a-model.md](../docs/add-a-model.md) — download + yaml + smoke test (framework page)
+- [docs/add-a-stage.md](../docs/add-a-stage.md) — new stage in an existing dagspace (framework page)
+- [docs/add-a-dagspace.md](../docs/add-a-dagspace.md) — a new dagspace from the template (framework page)
+- [howto/add-eval-benchmark.md](howto/add-eval-benchmark.md) — the project steps for a new CI eval (prompt, guided decoding, paper artifacts); building the dagspace is [docs/add-a-benchmark.md](../docs/add-a-benchmark.md)
+- [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md) — wiring a corpus into `structured_extraction`; the corpus tool (top-K / top-author selection + durable disk cache) is [docs/build-gutenberg-corpus.md](../docs/build-gutenberg-corpus.md)
 - [howto/colm-100-novel-run.md](howto/colm-100-novel-run.md) — scale COLM norm + flow extraction from 10 to 100 novels (3-pipeline plan, ~78h wall)
 - [howto/geoprivacy-hypotheticals.md](howto/geoprivacy-hypotheticals.md) — run/extend the augmented geoprivacy benchmark (capture-context shifts, CVPR 2027)
 - [howto/ci-heuristic-traversals.md](howto/ci-heuristic-traversals.md) — run the CI decision-heuristic praxis experiments E1–E7 (scaffolding ladder, deliberative structures, probes; CVPR 2027)
@@ -79,4 +82,5 @@ Manuscript: `papers/colm26_normative-simulacra/`. Experiment runbook: [howto/run
 |---|---|
 | `CLAUDE.md` | Authoritative project instructions for coding assistants |
 | `README.md` | High-level project description |
+| `docs/README.md` | The framework documentation (goes to text-forward) |
 | `server.env.example` | Cluster/site config template |

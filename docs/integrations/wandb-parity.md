@@ -71,8 +71,8 @@ local data loss.
 
 - Applies to the **shared eval loop** dagspaces (goldcoin_hipaa,
   privacylens, confaide, cirl, vlm_geoprivacy_bench, mmlu,
-  simpleqa_verified, …). `grpo_training` / `structured_extraction` don't emit
-  benchmark metrics.json and are out of scope.
+  simpleqa_verified, …). Dagspaces that do not emit a benchmark
+  `metrics.json` (training, extraction) are out of scope.
 - The mirror never *reads* W&B at eval time — disk stays the source of
   truth; W&B is the redundant copy.
 - Tables/parquets are not mirrored (size); `metrics.json` + scalars are the

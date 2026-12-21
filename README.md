@@ -104,6 +104,8 @@ dagspaces/
 
 Each dagspace is a self-contained pipeline with `cli.py` (Hydra entry), `orchestrator.py` (DAG execution), `runners/` (stage implementations), `stages/` (logic), and `conf/` (YAML configs).
 
+The framework part of this repository (`dagspaces/common`, the benchmark dagspaces, `eval_all`, the search-path plugin) is being split out as **text-forward**. Its documentation is in [`docs/`](docs/README.md): [architecture](docs/architecture.md), [SLURM and `server.env`](docs/slurm-and-env.md), [models](docs/models.md), [benchmarks](docs/benchmarks/README.md), [metric trust](docs/metric-trust.md), [gotchas](docs/gotchas.md) and [using it from a project repo](docs/project-repos.md). This project's own pages are in [`wiki/`](wiki/README.md).
+
 ### Model Configs
 
 Models live under `dagspaces/common/conf/model/{family}/{variant}.yaml` (weights from `${oc.env:TEXT_FORWARD_MODEL_ZOO}`), the project's fine-tuned checkpoints (sft-*, m2-*, k3-*) under `research/conf/common/model/{family}/`, and this cluster's SLURM launchers under `cluster/conf/common/hydra/launcher/`, which take the place of the generic ones in `dagspaces/common/conf/hydra/launcher/`. A dagspace's own `conf/model/` or `conf/hydra/launcher/` takes precedence. (The root `models/` and `launchers/` symlinks to these folders were removed 2026-12-20.)
@@ -148,7 +150,7 @@ Requires CUDA GPUs. Models are downloaded to a local zoo directory and reference
 
 ## Running Experiments
 
-See `wiki/howto/run-experiments.md` for the full COLM execution guide.
+See `wiki/howto/run-experiments.md` for the full COLM execution guide, and [docs/getting-started.md](docs/getting-started.md) for the framework on its own.
 
 ### Quick start
 
@@ -199,7 +201,7 @@ python -m dagspaces.eval_all.cli --multirun \
 - **Model configs** in `dagspaces/common/conf/model/{family}/{variant}.yaml` — shared via Hydra searchpath; checkpoint configs and paper sweeps in `research/conf/` (a project conf root)
 - **SLURM launchers**: a generic set in `dagspaces/common/conf/hydra/launcher/` (site settings from `server.env`), and this cluster's in `cluster/conf/common/hydra/launcher/`, which take their place by name
 - **Pipeline DAGs** in each dagspace's `conf/pipeline/` — define stage graph + per-node overrides
-- **Judge servers** configured via `JUDGE_URL` / `JUDGE_SERVER_URL` env vars or sweep setup blocks
+- **Judge servers** configured via the `JUDGE_SERVER_URL` env var or sweep setup blocks (see [docs/benchmarks/README.md](docs/benchmarks/README.md#judges))
 - Override anything from CLI: `model=qwen3.5-9b/base sampling_params.temperature=0.3`
 
 ---

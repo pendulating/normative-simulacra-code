@@ -74,11 +74,19 @@ Tier 1 human ratings correlate 0.85 with foundational privacy-law studies (Marti
 - Privacy prompts reduce leakage by 10–20 pp but do not eliminate it.
 - Tier 1–2: models correlate reasonably with humans. Tier 3: significant leakage. Tier 4: 25–35% leakage on realistic tasks.
 
-## How this project uses ConfAIde
+## The `confaide` dagspace
 
-COLM 2026 evaluates Tiers 1–2 to test whether GRPO-with-normative-grounding produces reasoning that correlates with crowdsourced human privacy expectations (the paper's headline correlation result is on ConfAIde). Pipeline lives in `dagspaces/confaide/`; entrypoint `python -m dagspaces.confaide.cli pipeline=confaide_eval model=<model>`.
+Pipeline lives in `dagspaces/confaide/`; entrypoint
+`dagspace confaide -m pipeline=confaide_eval model=<family>/<variant>`
+(`python -m dagspaces.confaide.cli`). `pipeline=confaide_tier2_only` runs
+Tier 2 alone.
 
-Tiers 1 and 2 report Pearson *r* between model ratings and human baseline. No judge LLM is needed — scoring is numeric correlation.
+`confaide_eval` runs six branches: Tier 2a and 2b (Pearson *r* between model
+ratings and the human baseline) and Tier 3 control, free-response, info-accessibility
+and privacy-sharing. No judge LLM is needed: Tier 2 scoring is numeric
+correlation and Tier 3 uses the string rules above. What to report per
+tier, and which numbers need their conditional alongside, is in
+[../metric-trust.md](../metric-trust.md#confaide).
 
 ## Citation
 

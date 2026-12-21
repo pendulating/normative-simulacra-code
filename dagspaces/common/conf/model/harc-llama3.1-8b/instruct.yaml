@@ -15,7 +15,7 @@
 #
 # Read its refusals carefully: a model that declines to answer a privacy vignette
 # is not the same as one that reasons correctly about it. Expect the
-# format-adherence gate (wiki/metric-trust.md) to matter more here than anywhere
+# format-adherence gate (docs/metric-trust.md) to matter more here than anywhere
 # else in the set — a refusal is an unparseable answer, not a wrong one, and the
 # two must not be silently pooled.
 model:

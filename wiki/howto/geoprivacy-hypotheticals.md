@@ -61,7 +61,7 @@ normative shift.
 
 Pairs where either side is unparseable are **dropped and counted** in
 `metric_provenance` (`n_real` vs `n_total`), never zero-defaulted — the
-usual [metric-trust](../metric-trust.md) rules apply.
+usual [metric-trust](../../docs/metric-trust.md) rules apply.
 
 ## Adding a variant
 

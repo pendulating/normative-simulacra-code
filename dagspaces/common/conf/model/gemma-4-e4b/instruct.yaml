@@ -3,7 +3,7 @@
 model:
   model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/Gemma-4-E4B-it
   model_family: gemma-4
-  # Single source of truth for SFT / GRPO / eval. See wiki/thinking-modes.md.
+  # Single source of truth for SFT / GRPO / eval. See docs/thinking-modes.md.
   # Gemma-4 is reasoning-capable — set to "off" for structured-extraction tasks.
   thinking_mode: off
   engine_kwargs:

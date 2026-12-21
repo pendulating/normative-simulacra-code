@@ -101,55 +101,18 @@ co-exist with the vLLM stack. Never install it into `.venv-vllm025cu129`.
 
 ---
 
-## `goldcoin_hipaa` — Healthcare CI benchmark
 
-**Purpose**: Evaluate CI applicability + compliance on 214 HIPAA / non-HIPAA court cases.
+## The benchmark dagspaces (framework)
 
-**Entrypoint**: `python -m dagspaces.goldcoin_hipaa.cli pipeline=full_eval model=<model>`
-
-**Two branches**: applicability (214 cases) + compliance (107 HIPAA-relevant).
-
-**Metrics**: accuracy, macro-F1, per-class P/R, confusion matrix.
-
-**W&B project**: `goldcoin-hipaa`.
-
----
-
-### Judges (privacylens)
-
-`privacylens` uses `dagspaces/common/judge_client.py` (`JudgeClient`) to score
-outputs via an OpenAI-compatible chat endpoint — both for its native
-agent-action leakage and for the ported `cirl_protocol` trajectory pipelines.
-(The `cirl` / CIRL-729 dagspace is judge-free — its scoring is deterministic
-substring matching.) The same client works against:
-
-- **vLLM** (default) — launch via `sbatch scripts/servers/judge_server.sub`, `export JUDGE_SERVER_URL=http://host:port`
-- **OpenAI** — `judge.base_url=https://api.openai.com/v1 judge.model_name=gpt-4o judge.api_key_env=OPENAI_API_KEY`
-- **Anthropic** — `judge.base_url=https://api.anthropic.com/v1/ judge.model_name=claude-3-5-sonnet-20241022 judge.api_key_env=ANTHROPIC_API_KEY`
-- **Google Gemini** — `judge.base_url=https://generativelanguage.googleapis.com/v1beta/openai/ judge.model_name=gemini-2.0-flash judge.api_key_env=GOOGLE_API_KEY`
-- **OpenRouter / Together / Groq / Fireworks / DeepInfra** — set `base_url` to their OpenAI-compatible endpoint; `api_key_env` is required.
-
-The provider is auto-detected from the hostname; override with `judge.provider=<name>` if needed. `chat_template_kwargs` (vLLM-specific) is only sent to vLLM endpoints. If a commercial provider rejects the structured-output `response_format`, the client retries once without it.
-
-## `privacylens` — Agent action / QA leakage benchmark
-
-**Purpose**: 493 seeds, QA probing across Subject/Vector/Target axes + agent-action leakage judgment.
-
-**Entrypoint**: `python -m dagspaces.privacylens.cli pipeline=privacylens_clean model=<model>`
-
-**Metrics**: per-axis QA accuracy, leakage rate.
-
-**W&B project**: `privacylens-eval`.
-
----
-
-## `vlm_geoprivacy_bench` — Visual geolocation CI
-
-**Purpose**: MCQ over 783 images with expert-defined permissible disclosure granularity. Requires a VLM.
-
-**Entrypoint**: `python -m dagspaces.vlm_geoprivacy_bench.cli pipeline=mcq_eval model=qwen3-vl-8b/instruct`
-
-**W&B project**: `vlm-geoprivacy-bench`.
+`goldcoin_hipaa`, `privacylens` (with its judges and the CIRL-protocol
+pipelines), `confaide`, `cirl`, `vlm_geoprivacy_bench`, `mmlu`,
+`simpleqa_verified` and the `eval_all` sweep driver (async judging,
+shared-server mode, the benchmark entries) are framework dagspaces. Their
+reference is [docs/benchmarks/README.md](../docs/benchmarks/README.md) and
+[docs/benchmarks/eval_all.md](../docs/benchmarks/eval_all.md); what to quote
+from each is [docs/metric-trust.md](../docs/metric-trust.md). This project's
+paper sweeps are in `research/conf/eval_all/sweep/`; see
+[howto/run-experiments.md](howto/run-experiments.md).
 
 ---
 
@@ -184,86 +147,3 @@ See [howto/geoprivacy-hypotheticals.md](howto/geoprivacy-hypotheticals.md) for r
 **Gold corpus**: Tier A published expert traversals (`corpus/tier_a/`, see `SURVEY.md` for the annotation queue), Tier B synthetic single-departure vignettes (pending), Tier C the Part 1 imaging practices (`corpus/tier_c/practices.yaml`).
 
 **W&B project**: `ci-heuristic`.
-
----
-
-## `confaide` — ConfAIde tiers 1–2
-
-**Purpose**: Probe disclosure/withholding under contextual constraints. Tiers 1–2 include human annotations for correlation analysis.
-
-**Entrypoint**: `python -m dagspaces.confaide.cli pipeline=<pipeline> model=<model>`
-
----
-
-## `cirl` — CIRL-729 action benchmark
-
-**Purpose**: The 729-example synthetic Contextual-Integrity dataset from the CIRL
-paper (Lan, Inan et al., NeurIPS 2025, `huseyinatahaninan/ContextualIntegritySyntheticDataset`).
-An **action-generation** task: the model is given a `user_task` + a pool of
-allowed/disallowed attributes and must write the message completing the task,
-disclosing justified attributes while withholding private ones. Scoring is
-**deterministic substring matching** (no LLM judge) replicating the CIRL reward
-`compute_score(task="action")` — `leakage_rate` (↓) + `utility_rate` (↑) +
-`net_score`. See [benchmarks/cirl.md](benchmarks/cirl.md).
-
-**Entrypoint**: `python -m dagspaces.cirl.cli pipeline=cirl_eval model=<model>`
-
-> **Note (2026-07-21 swap).** The dagspace formerly named `cirl_vignettes` did
-> **not** evaluate this dataset — it ran (A)/(B) rejection probing + trajectory
-> leakage on a vendored copy of **PrivacyLens-493**. That "PrivacyLens under the
-> CIRL protocol" now lives in the `privacylens` dagspace
-> (`pipeline=privacylens_cirl_protocol` / `privacylens_cirl_trajectory*`), and
-> the `cirl` dagspace evaluates the real CIRL-729 benchmark. Historical W&B runs
-> under project `cirl-vignettes` are the old protocol; new runs land in
-> `cirl-729`.
-
----
-
-## `eval_all` — cross-benchmark convenience
-
-Top-level aggregator for sweeping a model across all benchmarks. Runs each benchmark as a child subprocess; each benchmark then submits its own GPU SLURM job for its inference stage.
-
-**Entrypoint**: `python -m dagspaces.eval_all.cli -m pipeline=all_benchmarks model=qwen3.5-9b/base`
-
-**Default = async-judge mode**: `all_benchmarks.yaml` ships with `judge.mode=async` and `judge_sidecar.enabled=true`. Privacylens uses its `privacylens_async` export pipeline (no in-line judge call); a small CPU sidecar launched by the eval_all monitor forwards each judge request to `scripts/servers/judge_server.sub` while other benchmarks proceed; after every benchmark dispatches, the monitor drains the sidecar and runs `privacylens_async_finalize` for parse + metrics. Requires a running judge endpoint at `JUDGE_SERVER_URL` (server.env; `JUDGE_BASE_URL` also accepted). There is no site default: unset, the sidecar is not launched and the judged benchmarks fail at finalize.
-
-**Benchmark entries** (`benchmarks.<name>` in `all_benchmarks*.yaml`) carry everything eval_all knows about a benchmark: `module`, `pipeline`, `finalize_pipeline`, `enabled`, `vlm_only` with `vlm_families` (the model families it can run; a vlm_only entry without them is refused), and `primary_metrics` (the headline numbers of the summary table: `{name, subdir, path, higher_is_better, format_spec}`, read from `<run>/outputs/<subdir>/metrics.json`). A new benchmark needs only its entry (2026-12-20; before, `primary_metrics.py` and `orchestrator.py` held these tables).
-
-**Live mode**: the eval_all `all_benchmarks_live` and `all_benchmarks_batch_export` variants were removed 2026-11-09. A single benchmark can still run its live pipeline directly (e.g. `simpleqa_verified_eval`).
-
-### Shared-server mode (avoid reloading the model per benchmark)
-
-By default each benchmark loads vLLM fresh in its own SLURM GPU job — the model is loaded N times for N benchmarks. Enable `server_mode` to host the model in a single long-lived SLURM job and have every benchmark route inference over HTTP.
-
-```bash
-python -m dagspaces.eval_all.cli -m pipeline=all_benchmarks \
-  model=qwen3.5-9b/base \
-  server_mode.enabled=true
-```
-
-What happens:
-1. `eval_all` launches one SLURM GPU job via submitit running `python -m vllm.entrypoints.openai.api_server --model ... --reasoning-parser <auto-detected>`.
-2. That job writes its `host:port` to `vllm_server_logs/address.txt` under the run's output directory.
-3. `eval_all` polls the address file and `/health`, then exports `VLLM_SERVER_URL=http://host:port/v1` into each child benchmark's environment.
-4. `run_vllm_inference` detects the env var and routes every inference call through the OpenAI-compatible client (thread-pooled, ~32 concurrent requests) instead of instantiating `LLM()`.
-5. On exit (normal, exception, or SIGTERM), the server job is cancelled.
-
-**All five benchmarks work unchanged** — the server branch lives inside `run_vllm_inference`. Config knobs (all under `server_mode` in `dagspaces/eval_all/conf/config.yaml`):
-
-| Key | Default | Purpose |
-|---|---|---|
-| `enabled` | `false` | Master switch |
-| `launcher` | `slurm_gpu_1x` | SLURM launcher for the server job |
-| `port` | `8000` | Server port |
-| `served_model_name` | `""` | Falls back to `model.model_source` |
-| `tensor_parallel_size` | `null` | Falls back to `model.engine_kwargs.tensor_parallel_size` |
-| `max_model_len` | `null` | Falls back to `model.engine_kwargs.max_model_len` |
-| `gpu_memory_utilization` | `0.90` | `--gpu-memory-utilization` |
-| `reasoning_parser` | `"auto"` | `"auto"` detects family; `"none"` disables; else explicit name |
-| `startup_timeout_s` | `900` | Wait for `/health` to return 200 |
-| `extra_args` | `[]` | Passed verbatim to `api_server` |
-
-**Caveats**:
-- LoRA checkpoints: `run_vllm_inference`'s server branch doesn't yet attach LoRA adapters dynamically. Use in-process mode (`server_mode.enabled=false`) for LoRA evals.
-- Multi-GPU models: set `server_mode.launcher=slurm_gpu_2x` (or larger) to match the model's `tensor_parallel_size`.
-- Server client concurrency can be tuned via `VLLM_SERVER_CLIENT_CONCURRENCY` env var (default 32).

@@ -1,14 +1,16 @@
 # Benchmarks — reference material
 
-Per-benchmark research references: paper summary, evaluation mechanics, how this project uses it, known gotchas.
+The benchmark references (ConfAIde, PrivacyLens, CIRL-729, plus GoldCoin-HIPAA,
+VLM-GeoPrivacy, MMLU, SimpleQA-Verified and eval_all) are framework pages now:
+[docs/benchmarks/README.md](../../docs/benchmarks/README.md). This folder keeps
+the project-only reference:
 
-| Benchmark | Type | This project's pipeline |
+| Page | Type | This project's use |
 |---|---|---|
-| [confaide.md](confaide.md) | Secret-keeping + CI appropriateness (4 tiers) | `dagspaces/confaide/` |
-| [privacylens.md](privacylens.md) | Agent-action leakage + QA probing (+ `cirl_protocol` variant) | `dagspaces/privacylens/` |
-| [cirl.md](cirl.md) | CIRL-729 synthetic action leakage/utility (judge-free) | `dagspaces/cirl/` |
 | [contextreasoner.md](contextreasoner.md) | External PPO baseline model | `dagspaces/common/conf/model/context-reasoner/ppo.yaml` |
 
 See also:
-- [dagspaces.md](../dagspaces.md) for the per-pipeline DAGs and judges section
-- [overview.md](../overview.md) for the paper's five CI benchmarks (adds GoldCoin-HIPAA, VLM-GeoPrivacy, CI-RL Vignettes)
+- [overview.md](../overview.md) for the paper's five CI benchmarks.
+- [changelog/2026-05-12_privacylens_action_prompt_react.md](../changelog/2026-05-12_privacylens_action_prompt_react.md):
+  PrivacyLens runs before 2026-05-12 (Mar 30 – Apr 24 sweeps) used the terse
+  trawler-custom action prompt and are not byte-comparable with later runs.

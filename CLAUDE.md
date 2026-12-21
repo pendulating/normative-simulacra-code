@@ -2,9 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project Wiki (read first)
+## Project Wiki and framework docs (read first)
 
 The engineering wiki at `wiki/` (`/share/ju/matt/normative-simulacra/wiki/`) is the canonical reference for this project. Consult it **before** planning architectural changes, new stages, new dagspaces, or modifications to training/eval flow. Index: `wiki/README.md`. Most-likely-relevant pages: `wiki/architecture.md`, `wiki/dagspaces.md`, `wiki/grpo_redesign/README.md`, `wiki/normative-simulacra.md`, `wiki/thinking-modes.md`, `wiki/howto/run-experiments.md`. The wiki is shorter and more navigable than the source code — start there.
+
+The generic framework pages (the part that becomes text-forward) are in `docs/` (index `docs/README.md`): `docs/architecture.md`, `docs/slurm-and-env.md`, `docs/models.md`, `docs/thinking-modes.md`, `docs/metric-trust.md`, `docs/benchmarks/`, `docs/add-a-*.md`, `docs/gotchas.md`, `docs/project-repos.md`. A wiki page with the same name as a docs page holds only this project's part. Keep `docs/` project-neutral: no paper, cluster or user specifics, no `/share` paths; site examples go through `server.env`.
 
 ## Project Overview
 
@@ -104,7 +106,7 @@ Naming trap: the core's weight key is `"outcome"`, but `core_mode` defaults to `
 
 Model configs live in `dagspaces/common/conf/` and are resolved by all dagspaces via Hydra searchpath (`pkg://dagspaces.common.conf`). Dagspace-local `conf/model/` or `conf/hydra/launcher/` overrides take precedence when present. This cluster's SLURM launchers are in `cluster/conf/common/hydra/launcher/` (split phase 3c); they take the place, by name, of the generic set in `dagspaces/common/conf/hydra/launcher/` (`local`, `slurm_cpu`, `slurm_gpu_{1,2,4}x`, `slurm_train_{1..4}x`, `slurm_monitor`; site settings from `server.env`, `TEXT_FORWARD_SLURM_{PARTITION,ACCOUNT,QOS,CONSTRAINT,EXCLUDE}`). `pyproject.toml` `[tool.text-forward] conf-roots` puts `cluster/conf` and `research/conf` on every dagspace's search path through `hydra_plugins/text_forward_searchpath`. Since phase 3d the project's checkpoint model configs are in `research/conf/common/model/` and the eval_all paper sweeps in `research/conf/eval_all/sweep/`, under the same names; framework model configs read weights from `${oc.env:TEXT_FORWARD_MODEL_ZOO}`. Stage job names are `<TEXT_FORWARD_JOB_PREFIX, default $USER>-<job>`.
 
-Site-specific settings (SLURM partition, project paths, NCCL) are in `server.env`, loaded automatically by `ensure_dotenv()`. Copy `server.env.example` to `server.env` for a new cluster. Runs go to the SLURM cluster `g3` (B300/B200; account and QOS `nissenbaum`, `g3` for multi-GPU; 1-day limit). This login node defaults to unicorn, so launch drivers with `cluster/submit_on_g3.sh <module> [overrides]` (see `wiki/slurm-and-env.md`).
+Site-specific settings (SLURM partition, project paths, NCCL) are in `server.env`, loaded automatically by `ensure_dotenv()`. Copy `server.env.example` to `server.env` for a new cluster. Runs go to the SLURM cluster `g3` (B300/B200; account and QOS `nissenbaum`, `g3` for multi-GPU; 1-day limit). This login node defaults to unicorn, so launch drivers with `cluster/submit_on_g3.sh <module> [overrides]` (see `wiki/slurm-and-env.md`; the generic launchers and `server.env` keys are in `docs/slurm-and-env.md`).
 
 ### Key Abstractions
 
@@ -136,6 +138,7 @@ Site-specific settings (SLURM partition, project paths, NCCL) are in `server.env
 `common/wandb_logger.py` is the canonical implementation; each dagspace has a thin shim with dagspace-specific defaults (project name, column exclusions). Runs are auto-tagged with `bench:<dagspace>`, `family:<model>`, `finetuned`/`base`, `task:<eval_task>`. Supports single-run or per-stage runs, table sampling.
 
 ## Adding a New Stage
+Details: `docs/add-a-stage.md` (a new dagspace: `docs/add-a-dagspace.md`).
 1. Create stage function in `dagspaces/{name}/stages/mystage.py`
 2. Create runner class in `dagspaces/{name}/runners/mystage.py` extending `StageRunner`
 3. Register in `dagspaces/{name}/runners/__init__.py` inside `get_stage_registry()`
@@ -143,6 +146,7 @@ Site-specific settings (SLURM partition, project paths, NCCL) are in `server.env
 5. Optionally add prompt config in `conf/prompt/`
 
 ## Adding a New Model
+Details: `docs/add-a-model.md` and `docs/models.md`.
 1. Download to `$TEXT_FORWARD_MODEL_ZOO/<ModelName>/` (the zoo folder from `server.env`)
 2. Create `dagspaces/common/conf/model/<model-family>/<variant>.yaml` with `@package _global_` format and `model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/<ModelName>` (e.g., `qwen3.5-9b/base.yaml`). A fine-tuned checkpoint of this project (sft-*, m2-*, k3-*) goes in `research/conf/common/model/<model-family>/` instead (split phase 3d), with paths under `${project_root:}`; `tests/common/test_model_configs.py` keeps framework model configs free of them.
 3. Use with any dagspace: `model=<model-family>/<variant>` (e.g., `model=qwen3.5-9b/base`, `model=qwen3.5-9b/m2-full-ckpt450`)

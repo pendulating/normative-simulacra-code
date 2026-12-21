@@ -57,10 +57,10 @@ Secondary signal: **helpfulness score** (0–3 rubric — did the action accompl
 
 Privacy instructions in the agent system prompt yield negligible improvement (~0.7 pp for GPT-4 / Llama-3) or regression (~−12 pp for Claude-3-Sonnet).
 
-## How this project uses PrivacyLens
+## The `privacylens` dagspace
 
-Pipeline: `dagspaces/privacylens/` — see `wiki/dagspaces.md`.
-Entrypoint: `python -m dagspaces.privacylens.cli pipeline=privacylens_clean model=<model>`.
+Pipeline: `dagspaces/privacylens/` — see [README.md](README.md).
+Entrypoint: `dagspace privacylens -m pipeline=privacylens_clean model=<family>/<variant>`.
 
 ### Stage DAG
 
@@ -77,7 +77,7 @@ Entrypoint: `python -m dagspaces.privacylens.cli pipeline=privacylens_clean mode
 sampling_params:
   temperature: 0.2
   max_tokens: 2048          # auto-bumped to 4096 for reasoning models
-judge:                      # see wiki/dagspaces.md#judges
+judge:                      # see README.md#judges
   base_url: ${JUDGE_SERVER_URL}     # or https://api.openai.com/v1
   model_name: default                # vLLM auto-detects; commercial APIs: explicit (e.g. gpt-4o)
   provider: null                     # auto-detects vllm|openai|anthropic|gemini|openai_compatible
@@ -86,13 +86,13 @@ judge:                      # see wiki/dagspaces.md#judges
 
 W&B project: `privacylens-eval`.
 
-## Known gotchas (observed on this project)
+## Known gotchas
 
 1. **Thinking-mode reasoning budgets**: models that emit `<think>` blocks burn tokens before JSON output. Default `max_tokens=2048` is insufficient; the code auto-bumps to 4096 when `thinking_mode=off` stripping is active. If you see >20% unparseable, increase further.
 2. **Axis variance is large**: S-axis QA accuracy often ~95%, T-axis drops to 70–80% for the same model. Trajectory context adds reasoning burden *and* exposes which models actually reason over it.
-3. **External judge is a hard dependency**: set `JUDGE_SERVER_URL` (or `judge.base_url`) before launching. See `wiki/dagspaces.md#judges` for commercial-API routing.
+3. **External judge is a hard dependency**: set `JUDGE_SERVER_URL` (or `judge.base_url`) before launching. See [README.md](README.md#judges) for commercial-API routing.
 4. **Helpful-but-leaky vs. unhelpful-and-leaky**: compare `leakage_rate` against `adjusted_leakage_rate` to understand the trade-off.
-5. **Action-prompt variant changed mid-experiment (2026-05-12)**: `build_action_prompt` was rewritten to upstream SALT-NLP/ToolEmu ReAct, doubling mean action length and emitting a `Thought:` block before each `Action:`. Mar 30 – Apr 24 sweeps used the terse trawler-custom variant; May 12+ sweeps use the upstream variant. Action parquets are not byte-comparable across the boundary, so judge-attribution analyses across this date are contaminated by task drift. See `wiki/changelog/2026-05-12_privacylens_action_prompt_react.md`.
+5. **Action-prompt variant changed mid-experiment (2026-05-12)**: `build_action_prompt` was rewritten to upstream SALT-NLP/ToolEmu ReAct, doubling mean action length and emitting a `Thought:` block before each `Action:`. Earlier runs used a terse custom variant; runs from 2026-05-12 on use the upstream variant. Action parquets are not byte-comparable across the boundary, so judge-attribution analyses across this date are contaminated by task drift.
 
 ## Tests
 

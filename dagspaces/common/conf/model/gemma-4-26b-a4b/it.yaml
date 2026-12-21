@@ -26,7 +26,7 @@
 # against the dense's 27k / 2.8x.
 #
 # Kept on the dense for gold labels by an explicit call on label quality
-# (26B/4B-active vs 31B dense), NOT on speed. See wiki/slurm-and-env.md.
+# (26B/4B-active vs 31B dense), NOT on speed. See docs/slurm-and-env.md.
 #
 # For 4×A6000 pipelines: pair with `launcher: slurm_gpu_4x` and set
 # data_parallel_size=2 in node overrides (two TP=2 replicas). Do NOT use TP=4 —

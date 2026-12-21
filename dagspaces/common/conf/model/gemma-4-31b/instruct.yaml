@@ -15,7 +15,7 @@
 #   fail. Do not try to buy KV headroom that way.
 # * Attention is forced to TRITON_ATTN by head_dim=256; FLASH_ATTN and FLASHINFER
 #   both reject it ("head_size not supported"). Not a tunable.
-# * Requires NCCL_SHM_DISABLE=0 (see wiki/slurm-and-env.md) — worth ~21% here.
+# * Requires NCCL_SHM_DISABLE=0 (see docs/slurm-and-env.md) — worth ~21% here.
 #
 # The MoE gemma-4-26b-a4b is ~2.4x faster; this model is used for gold labels by
 # an explicit call on label quality, not speed.

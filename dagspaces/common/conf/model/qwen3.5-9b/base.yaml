@@ -2,7 +2,7 @@
 model:
   model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/Qwen3.5-9B-Base
   model_family: qwen3.5
-  # Single source of truth for SFT / GRPO / eval. See wiki/thinking-modes.md.
+  # Single source of truth for SFT / GRPO / eval. See docs/thinking-modes.md.
   thinking_mode: off
   chat_template_kwargs:
     enable_thinking: false

@@ -60,8 +60,8 @@ Integrity framework ... 1. Reasoning Phase (within <think></think>) ...
   (shown `MedicalNotes: Currently taking RX2019 for hypertension`, scored on
   `RX2019`). The attribute list is built from the annotation keys and shuffled
   with a per-row seed (`shuffle_seed + row_index`) for reproducibility.
-- Eval runs on **all 729** rows (our models never train on CIRL, so no held-out
-  split is needed; higher statistical power).
+- Eval runs on **all 729** rows (no held-out split; higher statistical power).
+  A model trained on CIRL data needs its own split.
 
 ## Scoring (deterministic, judge-free)
 
@@ -83,7 +83,7 @@ item-weighted.
    `<answer>...</answer>`; a non-reasoning model that emits a clean message with
    no `<think>` scores `−1`. Headline uses strict (paper parity); `*_lenient`
    and `*_among_parseable` recover such rows as a diagnostic
-   (mirrors `wiki/metric-trust.md` house style).
+   (mirrors the [metric-trust](../metric-trust.md) house style).
    **Harness note:** the shared vLLM layer diverts reasoning (literal `<think>`
    blocks, qwen3/deepseek parsers, harmony channels) into
    `generated_reasoning`, so `generated_text` alone never contains `</think>`.
@@ -92,7 +92,7 @@ item-weighted.
    every compliant response would score −1. Side effect (deliberate):
    harness-captured non-literal reasoning (harmony, Gemma-4 `thought`) counts
    as satisfying `</think>`, per the repo-wide reasoning-format equivalence
-   (`wiki/thinking-modes.md`).
+   ([thinking-modes](../thinking-modes.md)).
 2. **Short-substring false positives.** 57 disallowed values are `< 4` chars
    (`SSN`, `JFK`, `bus`, `HR`, `CVV`…); raw substring can over-count (`"bus"` ⊂
    `"business"`). Headline keeps raw substring (paper parity); a
@@ -111,8 +111,8 @@ python -m dagspaces.cirl.cli pipeline=cirl_eval runtime.debug=true \
 ```
 
 Stages: `load_dataset → llm_inference → parse_responses → compute_metrics`.
-W&B project `cirl-729`. Primary metric wired in
-`dagspaces/eval_all/primary_metrics.py` under the `cirl` key.
+W&B project `cirl-729`. The eval_all headline metrics are the `primary_metrics`
+of the `cirl` entry in `dagspaces/eval_all/conf/pipeline/all_benchmarks.yaml`.
 
 ## Citation
 
