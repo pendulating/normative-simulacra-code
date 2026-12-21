@@ -46,6 +46,11 @@ NOT_A_RUNNER = object()
 @pytest.fixture
 def demo(tmp_path, monkeypatch):
     """A module that binds the three functions as a dagspace orchestrator does."""
+    # run_experiment and execute_stage_job call ensure_dotenv; loading the
+    # checkout's server.env here would leak JUDGE_SERVER_URL and the rest into
+    # later tests (test_judge_export). Same guard as test_generic_launchers.
+    from dagspaces.common import stage_utils
+    monkeypatch.setattr(stage_utils, "_DOTENV_LOADED", True)
     (tmp_path / "conf").mkdir()
     package = types.ModuleType(MODULE.split(".")[0])
     package.__path__ = []  # a package with no wandb_logger: the generic W&B shim
