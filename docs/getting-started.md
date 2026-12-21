@@ -11,7 +11,7 @@ Python 3.12 and [uv](https://docs.astral.sh/uv/).
 ```bash
 git clone git@github.com:<owner>/text-forward.git
 cd text-forward
-uv sync                       # the core: vLLM, torch, Hydra, submitit, pandas
+uv sync                       # the core: vLLM, torch, Hydra, submitit, pandas, W&B
 source .venv/bin/activate
 ```
 
@@ -19,21 +19,23 @@ Add extras for what you need:
 
 | Extra | For |
 |-------|-----|
-| `train` | SFT, GRPO, KTO (TRL, PEFT, accelerate, datasets) |
-| `judge` | The LLM-judge client (OpenAI-compatible APIs) |
+| `train` | SFT and GRPO (TRL, pinned to 1.8.0; PEFT, accelerate, datasets) |
+| `kernels` | Fast attention and the Qwen3.5 kernels for training (flash-attn, causal-conv1d, flash-linear-attention). uv builds the first two from source, which takes about an hour. |
+| `judge` | The LLM-judge client and the batch API (openai) |
 | `embed` | sentence-transformers |
 | `vision` | The VLM benchmarks (Pillow) |
-| `wandb` | W&B logging |
-| `notebooks` | marimo, matplotlib |
+| `wandb` | W&B logging. wandb is in the core for now, so this extra changes nothing yet. |
+| `notebooks` | marimo, matplotlib, scipy, scikit-learn, umap-learn |
 | `dev` | pytest, ruff |
 
 ```bash
-uv sync --extra train --extra judge --extra wandb
+uv sync --extra train --extra judge --extra dev
 ```
 
-<!-- TODO(split): confirm the extras names and contents against the
-core + extras pyproject rewrite, and whether a scripts/build_venv.sh wraps
-`uv sync` for cluster venvs as in image-forward. -->
+The lists are `[project.optional-dependencies]` in `pyproject.toml`.
+
+<!-- TODO(split): whether a scripts/build_venv.sh wraps `uv sync` for cluster
+venvs, as in image-forward (see the TODO in slurm-and-env.md). -->
 
 Check the install with the tests that need no GPU, SLURM or local data:
 
@@ -59,21 +61,26 @@ The `_template` dagspace runs one generate stage over a text column. Its default
 data is `examples/passages/`: 10 public-domain passages.
 
 ```bash
-dagspace _template -m hydra/launcher=local pipeline=<example pipeline>
+dagspace _template pipeline=generate_passages runtime.sample_n=3
 ```
 
-The output is a parquet table under `multirun/<date>_<name>/<time>/0/outputs/`,
-one row per passage with the model's answer.
-
-<!-- TODO(split): give the template's pipeline name and output path once
-dagspaces/_template/ and examples/passages/ land. -->
+The default model is `qwen3.5-2b/instruct` (from `TEXT_FORWARD_MODEL_ZOO`);
+give another with `model=<family>/<variant>`. `runtime.sample_n=3` runs 3 of
+the 10 passages. The output is
+`outputs/<date>_TEMPLATE/<time>/template/outputs/generate/results.parquet`: one
+row per passage, with the model's answer in `answer`.
 
 ## 4. Run the same pipeline on SLURM
 
-Change only the launcher of the stage: give its node a SLURM launcher (for
-example `slurm_gpu_1x`) in place of null. The monitor stays in your shell
-(`hydra/launcher=local`) or becomes a small CPU job (`hydra/launcher=slurm_monitor`).
-The launchers read the partition and the venv from `server.env`. See
+Change only the launcher of the stage. The template's node takes its launcher
+from `runtime.stage_launcher` (null: the stage runs in the CLI process):
+
+```bash
+dagspace _template pipeline=generate_passages runtime.stage_launcher=slurm_gpu_1x
+```
+
+The CLI stays in your shell as the monitor and waits for the stage job. The
+launchers read the partition and the venv from `server.env`. See
 [slurm-and-env.md](slurm-and-env.md#3-run).
 
 ## 5. Run a benchmark on any model
@@ -91,13 +98,22 @@ judged benchmarks need a judge endpoint (`JUDGE_SERVER_URL`; see
 
 ## 6. Train SFT, or GRPO with your own reward
 
-The training dagspace runs SFT, GRPO and KTO. Your GRPO reward and dataset
-builder are named by import path in the training config, so they live in your
-project and the framework code does not change. See
-[project-repos.md](project-repos.md#training-plugins).
+The training dagspace runs SFT and GRPO, each on a LoRA adapter:
 
-<!-- TODO(split): add the SFT and GRPO commands and a minimal reward plugin
-example once dagspaces/training/ is final. -->
+```bash
+# SFT on a parquet with a `messages` column (chat messages)
+SFT_DATASET_PATH=<parquet> dagspace training -m pipeline=sft model=<family>/<variant>
+
+# GRPO from the SFT adapter, over a parquet with a `text` column
+GRPO_PROMPTS_PATH=<parquet> dagspace training -m pipeline=grpo \
+    model=<family>/<variant> +model.lora_path=<SFT adapter> training/grpo=my_task
+```
+
+GRPO has no built-in reward. Your reward and dataset builder are functions in
+your project, named by import path in a `training/grpo` config (`my_task`
+above), so the framework code does not change. See
+[project-repos.md](project-repos.md#training-plugins) for the plugin keys and a
+minimal reward.
 
 ## 7. Add a stage or a dagspace
 

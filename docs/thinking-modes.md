@@ -40,12 +40,17 @@ templates it injects:
 
 ### The training dagspace's thinking flag
 
-The SFT chat template and the GRPO generation template have their own
-thinking setting. When it is unset, it is derived from `model.thinking_mode`.
-
-<!-- TODO(split): name the training config keys (today `enable_thinking_grpo`
-in the project's GRPO config, and the SFT template choice) once
-dagspaces/training/ settles them. -->
+- **GRPO:** `training.grpo.enable_thinking_grpo` (true/false). When it is
+  unset (the default), the stage derives it from the model config
+  (`resolve_thinking_mode(cfg.model, default=True)`). The value reaches the
+  plugins as `GRPOTaskContext.enable_thinking`, so the dataset builder renders
+  the rollout prompts with the same flag, and it is recorded in
+  `training_metadata.json`.
+- **SFT:** no key of its own. The stage reads `resolve_thinking_mode(cfg.model,
+  default=False)`. The flag matters only when the stage falls back to its
+  built-in Qwen template, which then adds the closed `<think>\n\n</think>\n\n`
+  block when thinking is off. A model template with `{% generation %}` markers,
+  or TRL's training template for the family, is used as it is.
 
 ### Reading the resolved value
 

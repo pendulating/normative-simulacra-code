@@ -60,12 +60,27 @@ see [slurm-and-env.md](slurm-and-env.md#3-run) to run them on your own GPU.
 
 ## 4. Fine-tune it (optional)
 
-Train SFT or GRPO with the training dagspace (`dagspace training`, with
-`model=<family>/<variant>` as the base), then write a sibling config that adds
-`lora_path` pointing at the checkpoint, and evaluate that config.
+Train SFT or GRPO with the training dagspace, with `model=<family>/<variant>`
+as the base:
 
-<!-- TODO(split): give the training command and the QLoRA / multi-GPU config
-names once dagspaces/training/ settles them. -->
+```bash
+SFT_DATASET_PATH=<parquet> dagspace training -m pipeline=sft model=<family>/<variant>
+```
+
+Then write a sibling config that adds `lora_path` pointing at the checkpoint
+(`<run dir>/sft/outputs/sft/checkpoint`), and evaluate that config. GRPO and
+its reward plugins are in [project-repos.md](project-repos.md#training-plugins).
+
+For a large model, pick an SFT config and a launcher with more GPUs:
+
+| Case | Overrides |
+|------|-----------|
+| QLoRA, one GPU (for example a 27B model) | `training/sft=sft_27b` |
+| A dequantized model that needs FSDP on 2 GPUs (gpt-oss-20b) | `training/sft=gpt_oss pipeline.graph.nodes.sft_training.launcher=slurm_train_2x` |
+| DDP over N GPUs | `pipeline.graph.nodes.sft_training.launcher=slurm_train_<N>x` |
+
+The SFT stage starts one process per GPU of its job. See
+[models.md](models.md#special-cases).
 
 ## Gotchas
 

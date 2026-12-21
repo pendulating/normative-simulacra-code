@@ -86,6 +86,11 @@ Three judge modes:
 | `async` | The pipeline exports the judge requests and exits; a sidecar sends them; a `*_async_finalize` pipeline parses and computes the metrics (the eval_all default; see [eval_all.md](eval_all.md)) |
 | `batch_export` | The judge stages write OpenAI Batch API JSONL for a 24 h, half-price batch (see [../integrations/batch-judging.md](../integrations/batch-judging.md)) |
 
-<!-- TODO(split): scripts/servers/judge_server.sub still exports PCIe NCCL
-flags for TP>1 and has site defaults; the plan moves it to text-forward's
-scripts/ in phase 5. -->
+`judge_server.sub` reads its site settings from `server.env`: the model zoo,
+the venv, the cache folders and, for a judge with tensor parallelism above 1,
+the `NCCL_*` transport settings (see [../slurm-and-env.md](../slurm-and-env.md#nccl)).
+Give the partition, account and node with sbatch's own options. Set the model
+with `JUDGE_MODEL` and the tensor parallelism with `JUDGE_TP`.
+
+<!-- TODO(split): the plan moves scripts/servers/judge_server.sub to
+text-forward's scripts/ in phase 5. -->

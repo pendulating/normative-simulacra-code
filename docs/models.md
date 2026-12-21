@@ -121,14 +121,18 @@ AWQ) behaves the same.
   into a fresh temporary folder per call (an older version cached the remap
   inside the adapter folder and served a stale remap after a retrain).
 - **QLoRA (models ≥ 12B in 4-bit)**: train on one GPU; quantized parameters
-  cannot be synced across DDP ranks.
+  cannot be synced across DDP ranks. `training/sft=sft_27b` is the QLoRA SFT
+  config (`training.sft.quantization.load_in_4bit: true`, nf4; written for
+  Qwen3.5-27B on one 48 GB GPU).
 - **Large dequantized models** (for example gpt-oss-20b, MXFP4 → bf16, about
-  40 GB): train on 2 GPUs with DDP.
+  40 GB): train on 2 GPUs with FSDP, which shards the model (DDP copies it to
+  each GPU and runs out of memory). `training/sft=gpt_oss` sets
+  `training.sft.fsdp`; give the node a 2-GPU launcher:
+  `pipeline.graph.nodes.sft_training.launcher=slurm_train_2x`. The SFT stage
+  starts one process per GPU of its job (`accelerate launch`).
 - **gpt-oss** returns a harmony `analysis` and `final` channel; the answer is
   the `final` channel (see [thinking-modes.md](thinking-modes.md)).
 
-<!-- TODO(split): name the training dagspace's configs for QLoRA and large
-models once dagspaces/training/ settles them. -->
 
 ## Version pins
 
@@ -137,5 +141,8 @@ the CUDA-linked packages (FlashInfer, triton, transformers, ...) to the versions
 the vLLM wheel was built against. A model family that needs a newer vLLM needs
 its own venv (see [gotchas.md](gotchas.md#one-venv-per-launcher)).
 
-<!-- TODO(split): link the pyproject [tool.uv] constraint list once the
-core + extras pyproject lands. -->
+The pins are in `pyproject.toml`: vLLM and torch in `[project] dependencies`,
+the cu129 index in `[tool.uv.sources]`, and the CUDA-linked versions in
+`[tool.uv] constraint-dependencies` (triton, FlashInfer, transformers,
+tokenizers, huggingface-hub, safetensors, compressed-tensors, xgrammar,
+numpy).

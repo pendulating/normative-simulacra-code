@@ -1,7 +1,7 @@
 # Architecture
 
 text-forward runs LLMs over text tables on GPU clusters: inference, LLM
-judging, benchmark evaluation and fine-tuning (SFT, GRPO, KTO). It uses vLLM
+judging, benchmark evaluation and fine-tuning (SFT and GRPO). It uses vLLM
 for inference, Hydra for configs and SLURM (through submitit) for the GPU
 jobs. W&B logging is optional.
 
@@ -31,12 +31,17 @@ The framework dagspaces:
 | `goldcoin_hipaa`, `privacylens`, `confaide`, `cirl`, `vlm_geoprivacy_bench` | Contextual-integrity benchmarks (see [benchmarks/README.md](benchmarks/README.md)) |
 | `mmlu`, `simpleqa_verified` | Capability controls |
 | `eval_all` | The sweep driver: one model set over every benchmark |
-| `training` | SFT, GRPO with a reward and a dataset builder named by import path, and KTO |
+| `training` | SFT, and GRPO with a reward and a dataset builder named by import path |
 | `_template` | The smallest dagspace: one generate stage over a text column. `scripts/new_dagspace.py` copies it. |
 
-<!-- TODO(split): `dagspaces/training/` is being refactored out of the
-project's training dagspace; its config keys are not final. Document them
-here (or in a training page) when they are. -->
+The training dagspace has two pipelines, `pipeline=sft` and `pipeline=grpo`,
+and two config groups: `training/sft` (the SFT settings, under `training.sft`)
+and `training/grpo` (the GRPO settings, under `training.grpo`). GRPO has no
+built-in reward or dataset: `training.grpo.reward` and
+`training.grpo.dataset_builder` name the project's functions by import path
+(`dagspaces/training/plugins.py`). A project adds other trainers or data-prep
+stages to a training pipeline with `pipeline.stage_runners`. See
+[project-repos.md](project-repos.md#training-plugins).
 
 ## A dagspace
 
@@ -57,13 +62,18 @@ Each dagspace has the same files:
 caller's file, loads `server.env` before Hydra composes, and refuses a
 `+sweep=<name>` that Hydra did not find as a config.
 
-A new dagspace makes its orchestrator with `make_dagspace` (see
-[add-a-dagspace.md](add-a-dagspace.md)). The benchmark dagspaces give their
-per-dagspace settings to the shared eval loop in `common/orchestrator.py`.
+A new dagspace makes its orchestrator with `make_dagspace`
+(`dagspaces/common/dagspace_factory.py`; see
+[add-a-dagspace.md](add-a-dagspace.md#the-orchestrator)). Its arguments and
+keyword settings are the fields of `OrchestratorHooks`, the per-dagspace
+settings of the shared run loop in `common/orchestrator.py` (`run_experiment`
+in the monitor, `execute_stage` in each stage job). The benchmark dagspaces
+write the same settings by hand, as `ORCHESTRATOR_HOOKS = OrchestratorHooks(...)`
+in their `orchestrator.py`, and run the same loop. The training dagspace has
+its own run loop.
 
-<!-- TODO(split): `make_dagspace` (dagspaces/common/dagspace_factory.py) is
-being reconciled with `make_cli` + `OrchestratorHooks`; the hooks become its
-settings. Update this section once the benchmark dagspaces use it. -->
+<!-- TODO(split): the benchmark dagspaces still write ORCHESTRATOR_HOOKS by
+hand. Update this section if they move to make_dagspace. -->
 
 ## A run
 
@@ -215,5 +225,7 @@ W&B mirror of each `metrics.json`). See [metric-trust.md](metric-trust.md),
 with a plain OmegaConf config: no Hydra context and no orchestrator. A stage
 function is `(df, cfg) -> df`, so a project can call it from its own script.
 
-<!-- TODO(split): the plan adds a test that runs run_vllm_inference with a
-fake engine and no Hydra. Link it here when it exists. -->
+`tests/common/test_inference_without_hydra.py` holds this to account: it runs
+`run_vllm_inference` with a fake vLLM engine on a plain OmegaConf config (a
+framework model config read with `OmegaConf.load`), with Hydra, the orchestrator and
+the CLI blocked from import, and checks that Hydra stays uninitialized.

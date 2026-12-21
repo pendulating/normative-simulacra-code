@@ -85,10 +85,14 @@ runs in the monitor's process. To run a node on the GPU of your own machine,
 set its launcher to null:
 `pipeline.graph.nodes.<node>.launcher=null`.
 
+A pipeline can also take a node's launcher from a config key. The template
+dagspace does (`launcher: ${runtime.stage_launcher}`, null by default), so
+`runtime.stage_launcher=slurm_gpu_1x` sends its stage to a GPU job.
+
 <!-- TODO(split): image-forward has one switch for this
-(runtime.stage_launcher). text-forward's benchmark pipelines read
-TEXT_FORWARD_EVAL_INFER_LAUNCHER per node instead; decide whether to adopt
-runtime.stage_launcher. -->
+(runtime.stage_launcher). The template dagspace reads runtime.stage_launcher;
+text-forward's benchmark pipelines read TEXT_FORWARD_EVAL_INFER_LAUNCHER per
+node instead. Decide whether the benchmarks adopt runtime.stage_launcher. -->
 
 The job logs are in `<run dir>/.slurm_jobs/<node>/`. A real submitit SLURM
 job leaves a `*_submission.sh` there, and its id is in `sacct`.

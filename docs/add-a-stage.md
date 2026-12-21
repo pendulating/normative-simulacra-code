@@ -64,9 +64,19 @@ class MyMetricsRunner(StageRunner):
         return StageResult(outputs=outputs, metadata={"n": 0})
 ```
 
-<!-- TODO(split): image-forward's DataFrameStageRunner takes the stage
-function in its constructor and lives in dagspaces/common/runners/dataframe.py.
-Update this example if text-forward adopts that form with make_dagspace. -->
+`DataFrameStageRunner` (`dagspaces/common/runners/base.py`) also takes the
+stage name and function in its constructor, as image-forward writes it. Then
+no subclass is needed:
+
+```python
+from dagspaces.common.runners.base import DataFrameStageRunner
+
+from .stages.my_stage import run_my_stage
+
+runner = DataFrameStageRunner("my_stage", run_my_stage)   # input_key="dataset" by default
+```
+
+This is the form a `make_dagspace` dagspace uses in its `stages=` mapping.
 
 ## 3. Register it
 
