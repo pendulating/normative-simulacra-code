@@ -1,13 +1,9 @@
-"""Which repo each dagspace goes to in the text-forward split.
+"""Where this project's dagspaces live, next to the text-forward framework.
 
-wiki/text-forward-split-plan.md, "Target layout". Framework tests (tests/common,
-tests/integration, tests/eval_all, tests/training and the benchmark folders) use
-only FRAMEWORK dagspaces; tests/test_boundaries.py enforces it. Phase 2f moved the
-project dagspaces to research/dagspaces/ and the CVPR-27 ones to cvpr27/dagspaces/
-(MOVED, package(), folder()). Phase 2a made grpo_training the framework dagspace
-`training` (generic SFT/GRPO/KTO trainers, GRPO plugins) and moved the m-series
-reward and the KTO arms to the project packages research/reward and research/kto
-(PROJECT_PACKAGES), which are not dagspaces.
+The framework (dagspaces/) is the installed text-forward; its own boundary
+tests are in that repo. Here: the project dagspaces (research/dagspaces/), the
+CVPR-27 holding folder (cvpr27/dagspaces/, until it moves to its own repo) and
+the project packages that are not dagspaces.
 """
 
 from __future__ import annotations
@@ -16,15 +12,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 
-FRAMEWORK = frozenset({
-    "common", "eval_all", "training", "_template",
-    "goldcoin_hipaa", "privacylens", "confaide", "cirl",
-    "vlm_geoprivacy_bench", "mmlu", "simpleqa_verified",
-})
 PROJECT = frozenset({"structured_extraction", "sae_ontology"})
 CVPR27 = frozenset({"ci_heuristic", "vlm_geoprivacy_aug"})
 
-#: Package of the dagspaces that phase 2f moved out of dagspaces/.
+#: Package of each project dagspace.
 MOVED = {
     "structured_extraction": "research.dagspaces",
     "sae_ontology": "research.dagspaces",
@@ -33,19 +24,21 @@ MOVED = {
 }
 #: Project packages that are not dagspaces (split phase 2a).
 PROJECT_PACKAGES = ("research.reward", "research.kto")
-#: Folders that hold dagspace packages.
-DAGSPACE_ROOTS = ("dagspaces", "research/dagspaces", "cvpr27/dagspaces")
+#: Folders of this repo that hold dagspace packages.
+DAGSPACE_ROOTS = ("research/dagspaces", "cvpr27/dagspaces")
 
 
 def package(dagspace: str) -> str:
-    """The import path of a dagspace, e.g. ``research.dagspaces.sae_ontology``."""
+    """The import path of a dagspace, e.g. ``research.dagspaces.sae_ontology``;
+    a framework dagspace is ``dagspaces.<name>`` (text-forward)."""
     return f"{MOVED.get(dagspace, 'dagspaces')}.{dagspace}"
 
 
 def folder(dagspace: str) -> Path:
-    """The folder of a dagspace."""
+    """The folder of a dagspace: a project one in this repo, a framework one in
+    the text-forward checkout."""
+    if dagspace not in MOVED:
+        from dagspaces.common.paths import framework_home
+
+        return framework_home() / "dagspaces" / dagspace
     return REPO.joinpath(*package(dagspace).split("."))
-
-
-#: Test folders that belong to the framework.
-FRAMEWORK_TEST_DIRS = frozenset({"common", "integration"} | (FRAMEWORK - {"common"}))

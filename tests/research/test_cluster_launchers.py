@@ -11,7 +11,7 @@ from hydra import compose, initialize_config_dir
 from hydra.core.global_hydra import GlobalHydra
 
 from dagspaces.common import orchestrator
-from dagspaces.common.paths import conf_roots
+from dagspaces.common.paths import conf_roots, framework_home
 
 REPO = Path(__file__).resolve().parents[2]
 CLUSTER = REPO / "cluster" / "conf" / "common" / "hydra" / "launcher"
@@ -23,6 +23,9 @@ def project_roots(monkeypatch):
     for key in ("TEXT_FORWARD_NO_PROJECT_ROOTS", "TEXT_FORWARD_CONF_ROOTS"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.chdir(REPO)
+    # ensure_dotenv() exports it before any compose; the launchers source the
+    # framework's scripts/ops from it (as text-forward's generic launchers do).
+    monkeypatch.setenv("TEXT_FORWARD_HOME", str(framework_home()))
 
 
 def test_the_cluster_conf_root_is_on():
@@ -32,7 +35,7 @@ def test_the_cluster_conf_root_is_on():
 @pytest.mark.parametrize("name", NAMES)
 def test_the_per_node_loader_takes_the_cluster_launcher(name):
     for ds in ("goldcoin_hipaa", "training", "eval_all"):
-        path = orchestrator._find_launcher_file(str(REPO / "dagspaces" / ds / "conf"), name)
+        path = orchestrator._find_launcher_file(str(framework_home() / "dagspaces" / ds / "conf"), name)
         assert Path(path) == CLUSTER / f"{name}.yaml", ds
 
 
@@ -40,7 +43,7 @@ def test_the_per_node_loader_takes_the_cluster_launcher(name):
 def test_a_compose_takes_the_cluster_launcher(name):
     GlobalHydra.instance().clear()
     try:
-        with initialize_config_dir(config_dir=str(REPO / "dagspaces" / "goldcoin_hipaa" / "conf"),
+        with initialize_config_dir(config_dir=str(framework_home() / "dagspaces" / "goldcoin_hipaa" / "conf"),
                                    version_base=None):
             cfg = compose(config_name="config", overrides=[f"hydra/launcher={name}"],
                           return_hydra_config=True)

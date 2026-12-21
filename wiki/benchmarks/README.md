@@ -2,7 +2,7 @@
 
 The benchmark references (ConfAIde, PrivacyLens, CIRL-729, plus GoldCoin-HIPAA,
 VLM-GeoPrivacy, MMLU, SimpleQA-Verified and eval_all) are framework pages now:
-[docs/benchmarks/README.md](../../docs/benchmarks/README.md). This folder keeps
+[docs/benchmarks/README.md](https://github.com/pendulating/text-forward/blob/main/docs/benchmarks/README.md). This folder keeps
 the project-only reference:
 
 | Page | Type | This project's use |

@@ -1,7 +1,0 @@
-# @package _global_
-model:
-  model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/Llama-3.1-8B
-  model_family: llama3
-  engine_kwargs:
-    max_model_len: 16384
-    max_num_seqs: 16

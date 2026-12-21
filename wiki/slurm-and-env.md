@@ -1,10 +1,10 @@
 # SLURM and the environment on this cluster
 
-The framework page is [docs/slurm-and-env.md](../docs/slurm-and-env.md):
+The framework page is [docs/slurm-and-env.md](https://github.com/pendulating/text-forward/blob/main/docs/slurm-and-env.md):
 `server.env` and its keys, the generic launchers, running locally, the `srun`
 trap, NCCL (P2P off but **not** SHM on PCIe nodes), GPU sanitization, the
 node-local venv mirror and W&B tags. Things that cost time and give no error
-are in [docs/gotchas.md](../docs/gotchas.md). This page keeps this cluster's
+are in [docs/gotchas.md](https://github.com/pendulating/text-forward/blob/main/docs/gotchas.md). This page keeps this cluster's
 specifics.
 
 ## This checkout's `server.env`

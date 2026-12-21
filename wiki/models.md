@@ -1,8 +1,8 @@
 # Model configs in this project
 
-The framework page is [docs/models.md](../docs/models.md): the layout, the YAML
+The framework page is [docs/models.md](https://github.com/pendulating/text-forward/blob/main/docs/models.md): the layout, the YAML
 schema, the key fields, the node-local mirror and the special cases. To add a
-model, see [docs/add-a-model.md](../docs/add-a-model.md). **Which models to
+model, see [docs/add-a-model.md](https://github.com/pendulating/text-forward/blob/main/docs/add-a-model.md). **Which models to
 use** is [canonical-models.md](canonical-models.md): the canonical 13-model task
 set (established 2026-07-13), the gpt-oss **harmony** requirement and the vLLM
 version constraints.

@@ -2,7 +2,7 @@
 
 The protocol itself (probe set, the two metrics, the trigger rule, the
 split-level firewall, implementation notes) is the framework page
-[docs/mcq-canary-protocol.md](../docs/mcq-canary-protocol.md).
+[docs/mcq-canary-protocol.md](https://github.com/pendulating/text-forward/blob/main/docs/mcq-canary-protocol.md).
 
 **Status: TBD — designed 2026-07-18, deliberately not implemented.** The
 decision was to ship the 2026-07-18 SFT guards (best-epoch selection on

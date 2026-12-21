@@ -6,17 +6,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The engineering wiki at `wiki/` (`/share/ju/matt/normative-simulacra/wiki/`) is the canonical reference for this project. Consult it **before** planning architectural changes, new stages, new dagspaces, or modifications to training/eval flow. Index: `wiki/README.md`. Most-likely-relevant pages: `wiki/architecture.md`, `wiki/dagspaces.md`, `wiki/grpo_redesign/README.md`, `wiki/normative-simulacra.md`, `wiki/thinking-modes.md`, `wiki/howto/run-experiments.md`. The wiki is shorter and more navigable than the source code — start there.
 
-The generic framework pages (the part that becomes text-forward) are in `docs/` (index `docs/README.md`): `docs/architecture.md`, `docs/slurm-and-env.md`, `docs/models.md`, `docs/thinking-modes.md`, `docs/metric-trust.md`, `docs/benchmarks/`, `docs/add-a-*.md`, `docs/gotchas.md`, `docs/project-repos.md`. A wiki page with the same name as a docs page holds only this project's part. Keep `docs/` project-neutral: no paper, cluster or user specifics, no `/share` paths; site examples go through `server.env`.
+**The framework is text-forward**, a separate repo (`pendulating/text-forward`, private; checkout `/share/ju/matt/text-forward`, printed by `text-forward-home`). Since split phase 6 (2026-12-21) this repo holds only the project: `research/` (project dagspaces, the m-series reward, the KTO arms, `research/conf/`), `cluster/conf/` (this cluster's launchers), `cvpr27/` (until it moves to `ci-geoprivacy`), `scripts/` (project scripts), `wiki/`, `notebooks/`, `papers/`. Paths below under `dagspaces/`, `hydra_plugins/`, `docs/`, `examples/`, `scripts/ops/` (except `config_baseline.py`), `scripts/servers/`, `scripts/batch_judging/`, `scripts/new_dagspace.py` and `scripts/models/merge_lora.py` are in the text-forward checkout. Its docs (index `docs/README.md`) cover the framework; a wiki page with the same name holds only this project's part. Keep text-forward project-neutral: no paper, cluster or user specifics, no `/share` paths. `pyproject.toml` here pins a text-forward commit; the live venv `.venv-vllm025cu129` has both repos installed editable (compat mode), so `python -m dagspaces.<name>.cli` runs the text-forward checkout as it is on disk. A framework change is made, tested (`python -m pytest tests/ -q` in that checkout) and pushed there; bump the pin here when the project needs it.
 
 ## Project Overview
 
-**Trawler** is the experiment infrastructure for a COLM 2026 paper: *"Reinforcing privacy reasoning in LLMs via normative simulacra."* The paper proposes a method to teach LLMs contextual integrity (CI) reasoning by: (1) extracting structured normative representations from fiction novels, (2) fine-tuning via SFT then GRPO (with a KTO arm) against a modular reward grounded in each text's normative universe, and (3) evaluating on five CI-aligned benchmarks. Trawler implements the full pipeline as a DAG-based framework using vLLM for multi-GPU inference, Hydra for configuration, and SLURM for cluster execution. Python 3.12 only.
+This repo (`normative-simulacra`, formerly `trawler`) is the project for a COLM 2026 paper: *"Reinforcing privacy reasoning in LLMs via normative simulacra."* The paper proposes a method to teach LLMs contextual integrity (CI) reasoning by: (1) extracting structured normative representations from fiction novels, (2) fine-tuning via SFT then GRPO (with a KTO arm) against a modular reward grounded in each text's normative universe, and (3) evaluating on five CI-aligned benchmarks. It runs on text-forward, a DAG framework using vLLM for multi-GPU inference, Hydra for configuration, and SLURM for cluster execution. Python 3.12 only.
 
 ## Common Commands
 
 ```bash
-# Install
-uv pip install -e .
+# Install (the live venv already has both; for a new venv, from each checkout,
+# so that each repo's [tool.uv] compat editable mode applies)
+(cd /share/ju/matt/text-forward && uv pip install --no-deps -e .)
+uv pip install --no-deps -e .
 
 # Norm extraction from fiction (stages adopted from lfpw 2026-12-20; the COLM
 # 2026 extraction is at tag colm-extraction-2026)
@@ -51,7 +53,7 @@ See `wiki/howto/run-experiments.md` for the full COLM execution guide.
 
 ## Testing workflow (required)
 
-Pytest suite at `tests/` is the regression bar. **Run `python -m pytest tests/ -q` before reporting any source change as complete** — covers edits anywhere under `dagspaces/`, `tests/`, or any module the suite imports. Doc-only edits (`*.md`, `wiki/`, comment-only changes) skip the re-run. For multi-step changes, run at the natural end of each logical unit (not after every single edit).
+Pytest suite at `tests/` is the regression bar. **Run `python -m pytest tests/ -q` before reporting any source change as complete** — covers edits anywhere under `research/`, `cvpr27/`, `cluster/`, `scripts/`, `tests/`, or any module the suite imports. A change in the text-forward checkout also needs its own suite there (`cd /share/ju/matt/text-forward && python -m pytest tests/ -q`). Doc-only edits (`*.md`, `wiki/`, comment-only changes) skip the re-run. For multi-step changes, run at the natural end of each logical unit (not after every single edit).
 
 When ANY test fails, STOP and follow this protocol:
 
@@ -59,11 +61,11 @@ When ANY test fails, STOP and follow this protocol:
 2. **Reason through** the failure before acting. Answer in your response: (a) was it caused by the change you just made, or is it pre-existing? (b) what invariant does the assertion encode — *why* was it written? (c) is the test stale (the change makes the old invariant obsolete) or did the change introduce a regression? Cite file:line for both the test and the production code you suspect.
 3. **Ask the user** via `AskUserQuestion` before deciding how to resolve. Offer the concrete options that fit the failure — typically some subset of: revert the change, fix the production code, update the test to encode the new invariant, or investigate further. Never silently rewrite a test to make it pass — assertions encode invariants the user may want to preserve, and a green suite acquired by editing assertions is worse than a red one.
 
-Markers (`conftest.py`): `data` marks tests that read data outside git (model zoo, `outputs/`, other projects' corpora; paths from server.env via `tests/site_paths.py`, never a literal `/share` path); `gpu` and `slurm` are registered for tests that need them. A clean clone runs `pytest -m "not gpu and not slurm and not data"`. CI (`.github/workflows/ci.yml`) runs that selection and `ruff check .` on each push and pull request; the ruff per-file-ignores in `pyproject.toml` are a BLE001/S110 ratchet, so never add a line there to make CI pass.
+Markers (`conftest.py`): `data` marks tests that read data outside git (model zoo, `outputs/`, other projects' corpora; paths from server.env via `tests/site_paths.py`, never a literal `/share` path); `gpu` and `slurm` are registered for tests that need them. A clean clone runs `pytest -m "not gpu and not slurm and not data"`. text-forward's CI (`.github/workflows/ci.yml` there) runs that selection and `ruff check .`; this repo has no CI (it would need access to the private text-forward repo). The ruff per-file-ignores in `pyproject.toml` are a BLE001/S110 ratchet, so never add a line there to make CI pass.
 
-Layout: `tests/common/` (shared utilities), `tests/integration/` (cross-stage flows), `tests/{dagspace}/` (per-dagspace, e.g. `tests/privacylens/test_prompts.py`).
+Layout: `tests/research/` (project dagspaces, `reward/`, `kto/`, configs, launchers), `tests/cvpr27/` (the CVPR line), `tests/scripts/` (project scripts). The framework's tests (`tests/common`, the benchmark folders, ...) are in text-forward.
 
-Split boundary (`tests/boundaries.py`): each dagspace is assigned to the framework, the project or the CVPR-27 line. Framework tests (`tests/common`, `tests/integration`, `tests/eval_all`, the benchmark folders) may use only framework dagspaces; `tests/test_boundaries.py` enforces it, and that framework code imports no project code. Contract checks for project dagspaces are in `tests/research/`, for the CVPR line in `tests/cvpr27/` (shared helpers: `tests/_contracts.py`). `tests/test_project_api.py` lists every framework name project, CVPR or `scripts/` code may import; importing one that is not listed fails `test_boundaries.py`, so add it there deliberately.
+Split boundary: `tests/boundaries.py` maps each project dagspace to its package (`folder()` gives a framework dagspace's folder in the text-forward checkout). `tests/test_boundaries.py` checks that `research/`, `cvpr27/` and `scripts/` import only the framework names text-forward's `tests/test_project_api.py` lists; to use another, add it there (in text-forward) deliberately. Contract checks for project dagspaces are in `tests/research/`, for the CVPR line in `tests/cvpr27/` (shared helpers: `tests/_contracts.py`).
 
 ## Architecture
 

@@ -1,4 +1,0 @@
-# The 10 example passages in examples/passages/ (public domain, see CREDITS.md).
-# Point parquet_path at a table of your own; text_column names its text column.
-parquet_path: ${oc.env:TEXT_FORWARD_HOME}/examples/passages/passages.parquet
-text_column: text

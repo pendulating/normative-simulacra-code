@@ -18,8 +18,11 @@
 # activation cache) is pinned to the node-local scratch.
 set -uo pipefail
 REPO="${TEXT_FORWARD_PROJECT_ROOT:-${TRAWLER_PROJECT_ROOT:?export TEXT_FORWARD_PROJECT_ROOT (see server.env) before sbatch}}"
+# text-forward's scripts/ops helpers: TEXT_FORWARD_HOME, else the active venv's
+# text-forward-home.
+TF_HOME="${TEXT_FORWARD_HOME:-$(text-forward-home)}"
 # Old TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
-source "$REPO/scripts/ops/env_aliases.sh"
+source "$TF_HOME/scripts/ops/env_aliases.sh"
 cd "$REPO"
 export PYTHONPATH="$REPO:${PYTHONPATH:-}"
 export PYTHONUNBUFFERED=1
@@ -42,7 +45,7 @@ if [ -e "$_sys_stdcxx" ]; then
     export LD_PRELOAD="$_sys_stdcxx${LD_PRELOAD:+:$LD_PRELOAD}"
 fi
 source "${TEXT_FORWARD_VENV_ACTIVATE:-$REPO/.venv-vllm025cu129/bin/activate}"
-source "$REPO/scripts/ops/activate_stage_venv.sh" || true
+source "$TF_HOME/scripts/ops/activate_stage_venv.sh" || true
 
 OUT="${ROLLOUT_OUT:-$REPO/outputs/sae_rollouts/ci_extraction_fiction.parquet}"
 mkdir -p "$(dirname "$OUT")" .slurm_jobs/sae-rollouts

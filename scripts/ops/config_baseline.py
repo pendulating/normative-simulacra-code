@@ -70,14 +70,18 @@ def _install_resolvers() -> None:
 
 
 #: Folders that hold dagspaces (research/ and cvpr27/ since split phase 2f).
-DAGSPACE_ROOTS = ("dagspaces", "research/dagspaces", "cvpr27/dagspaces")
+DAGSPACE_ROOTS = ("research/dagspaces", "cvpr27/dagspaces")
 
 
 def dagspaces() -> dict[str, Path]:
     """Each dagspace name and its folder; the name keys the output, so a moved
     dagspace still diffs against an older baseline."""
-    return {p.parent.name: p.parent for root in DAGSPACE_ROOTS
-            for p in sorted((REPO / root).glob("*/cli.py"))
+    # The framework dagspaces are in the text-forward checkout (split phase 6).
+    from dagspaces.common.paths import framework_home
+
+    roots = [framework_home() / "dagspaces"] + [REPO / r for r in DAGSPACE_ROOTS]
+    return {p.parent.name: p.parent for root in roots
+            for p in sorted(root.glob("*/cli.py"))
             if (p.parent / "conf" / "config.yaml").is_file()}
 
 
@@ -160,7 +164,9 @@ def main() -> int:
     _install_resolvers()
     record = {"composed": 0, "compose_errors": {}, "resolve_errors": {}, "cases": {}}
     t0 = time.time()
-    common_models = _group_names(REPO / "dagspaces/common/conf", "common", "model")
+    from dagspaces.common.paths import framework_home
+
+    common_models = _group_names(framework_home() / "dagspaces/common/conf", "common", "model")
 
     for ds, ds_dir in sorted(dagspaces().items()):
         conf = ds_dir / "conf"

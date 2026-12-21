@@ -1079,8 +1079,8 @@ vs `ceil` fix in the cluster planner (§2), and the hook layer moving from block
 - [2026-08-17_width_ladder.md](2026-08-17_width_ladder.md) — **the H1 result**: the width ladder, the judge harness, and the linear-probe ceiling
 - [2026-08-19_span_survival.md](2026-08-19_span_survival.md) — **phase B5**: the survival test, the span caches, and the correction to the 08-17 probe figure
 - [2026-08-16_phase_a_b_findings.md](2026-08-16_phase_a_b_findings.md) — **the dated record**: every number phases A, B and B2 measured, including the held-out study that moved the binding constraint from tokens to sparsity
-- [docs/architecture.md](../../docs/architecture.md) — the dagspace pattern this follows
-- [docs/add-a-dagspace.md](../../docs/add-a-dagspace.md) — the scaffold
+- [docs/architecture.md](https://github.com/pendulating/text-forward/blob/main/docs/architecture.md) — the dagspace pattern this follows
+- [docs/add-a-dagspace.md](https://github.com/pendulating/text-forward/blob/main/docs/add-a-dagspace.md) — the scaffold
 - [normative-simulacra.md](../normative-simulacra.md) — the ontology source
 - [canonical-models.md](../canonical-models.md) — the arms, and why Gemma-4 is the gold-label family
 - [slurm-and-env.md](../slurm-and-env.md) — launchers, `server.env`, the /scratch mirror

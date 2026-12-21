@@ -2,7 +2,7 @@
 
 How to build the benchmark dagspace itself (stages, inference, metric
 provenance, W&B, the eval_all entry, tests) is the framework page
-[docs/add-a-benchmark.md](../../docs/add-a-benchmark.md). This page keeps the
+[docs/add-a-benchmark.md](https://github.com/pendulating/text-forward/blob/main/docs/add-a-benchmark.md). This page keeps the
 project steps.
 
 ## Prompt

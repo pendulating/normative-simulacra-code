@@ -7,7 +7,7 @@ the repo had drifted into using.
 
 Config conventions and the YAML schema live in [models.md](models.md); this page
 says **which** models and **why**. If you are adding one, read
-[docs/add-a-model.md](../docs/add-a-model.md).
+[docs/add-a-model.md](https://github.com/pendulating/text-forward/blob/main/docs/add-a-model.md).
 
 ---
 
@@ -82,7 +82,7 @@ a question the paper is otherwise only able to gesture at.
 > privacy vignette has not reasoned correctly about it. A refusal is an
 > **unparseable** answer, not a wrong one, and the two must never be averaged
 > together — pooling them would let a refusal-happy model look "safe" by being
-> silent. The format-adherence FAIL gate in [docs/metric-trust.md](../docs/metric-trust.md)
+> silent. The format-adherence FAIL gate in [docs/metric-trust.md](https://github.com/pendulating/text-forward/blob/main/docs/metric-trust.md)
 > matters more here than anywhere else in the set. Expect HARC's parseable-rate to
 > be the number to watch.
 
@@ -315,7 +315,7 @@ general instruction-followers is not a canonical set, it is a leaderboard. Each 
 above earns its place: a rung on a ladder, a published baseline to beat, or a matched
 control that isolates one variable.
 
-Mechanics in [docs/add-a-model.md](../docs/add-a-model.md). Before you trust a first run,
+Mechanics in [docs/add-a-model.md](https://github.com/pendulating/text-forward/blob/main/docs/add-a-model.md). Before you trust a first run,
 confirm the model's arch is in `ModelRegistry.get_supported_archs()` and that its
 reasoning format is actually handled — the gpt-oss bug above lived for months, and it
 did not look like a bug. It looked like results.

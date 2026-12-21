@@ -1,6 +1,6 @@
 # Thinking modes in this project
 
-The framework page is [docs/thinking-modes.md](../docs/thinking-modes.md): the
+The framework page is [docs/thinking-modes.md](https://github.com/pendulating/text-forward/blob/main/docs/thinking-modes.md): the
 three layers of the mode contract (chat template, reasoning parser, parsing
 code), `model.thinking_mode`, `resolve_thinking_mode`, the reasoning parser
 policies and the model-family notes. This page keeps what this project chose.

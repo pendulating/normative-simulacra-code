@@ -3,125 +3,42 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "text-forward"
+name = "normative-simulacra"
 version = "0.1.0"
-description = "Run LLMs over large text sets on a SLURM cluster: Hydra pipelines of vLLM stages, benchmark harnesses, and SFT/GRPO training."
+description = "Reinforcing privacy reasoning in LLMs via normative simulacra (COLM 2026): norm extraction from fiction, SFT/GRPO/KTO against a modular CI reward, evaluation on CI benchmarks."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Matt Franchi" }]
-keywords = ["nlp", "llm", "pipeline", "text-processing", "vllm"]
-classifiers = [
-  "Development Status :: 4 - Beta",
-  "Intended Audience :: Science/Research",
-  "Programming Language :: Python :: 3.12",
-  "Topic :: Scientific/Engineering :: Artificial Intelligence",
-]
 requires-python = ">=3.12,<3.13"
-# The core: the framework in dagspaces/ (DAG engine, vLLM inference, the
-# benchmark dagspaces, eval_all). Each entry is imported by framework code; the
-# floors are the versions of the live venv (.venv-vllm025cu129, 2026-12-21).
-# The default environment is vLLM 0.25 with CUDA 12.9: [tool.uv.sources] gives
-# the cu129 builds of torch and vLLM, and [tool.uv] constraint-dependencies
-# pins the CUDA stack the vLLM wheel links against.
+# The framework (dagspaces/, scripts/, docs/) is text-forward, pinned to a commit.
+# The live venv installs it editable from a checkout instead
+# (docs/project-repos.md in text-forward; CLAUDE.md here).
+# vLLM and the torch stack are listed again so that [tool.uv.sources]
+# (direct dependencies only) takes them from the cu129 builds.
 dependencies = [
+  "text-forward[train,judge,embed,vision] @ git+ssh://git@github.com/pendulating/text-forward.git@82113e88c72c94f83f9e11089925953d2514cf71",
   "vllm==0.25.0",
-  # vLLM pins torch, torchvision and torchaudio; they are listed here so that
-  # [tool.uv.sources] (direct dependencies only) takes them from the cu129 index.
   "torch==2.11.0",
   "torchvision==0.26.0",
   "torchaudio==2.11.0",
   "torchcodec>=0.15",
-  "transformers>=5.13.1",
-  "huggingface-hub>=1.23.0",
-  "safetensors>=0.8.0",
-  "hydra-core>=1.3.4",
-  "hydra-submitit-launcher>=1.2.0",
-  "submitit>=1.5.3",
-  "omegaconf>=2.3.1",
-  "jinja2>=3.1.6",
-  "pandas>=3.0.3",
-  "pyarrow>=25.0.0",
-  "numpy>=2.3.5",
-  "pydantic>=2.13.4",
-  "pyyaml>=6.0.3",
-  # procoder pins python-dotenv==1.0.0.
-  "python-dotenv>=1.0.0",
-  "json-repair>=0.61.5",
-  "psutil>=7.2.2",
-  "requests>=2.34.2",
-  # dagspaces/common/wandb_logger.py imports wandb at module level, and every
-  # orchestrator builds its W&B logger (a no-op when disabled) through it, so
-  # wandb is core until that import is made optional. The `wandb` extra below
-  # names it already, so install commands need not change then.
-  "wandb>=0.28.0",
-  # goldcoin_hipaa metrics (sklearn.metrics).
-  "scikit-learn>=1.9.0",
-  # Gutenberg source (dagspaces/common/gutenberg).
-  "beautifulsoup4>=4.15.0",
-  # PrivacyLens prompts and its ToolEmu port (dagspaces/privacylens).
-  "procoder @ git+https://github.com/dhh1995/PromptCoder.git@87155427e93f6ab95dbd658d7f500c2cedc05af6",
-  "langchain>=1.2.15",
-  "tiktoken>=0.13.0",
+  # structured_extraction's name detection; sae_ontology.
+  "spacy>=3.8.14",
+  "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85",
 ]
 
 [project.optional-dependencies]
-# SFT and GRPO (dagspaces/training; KTO in research/kto). TRL is pinned exactly:
-# stages/vllm_weight_sync_patches.py wraps TRL's colocate-vLLM internals.
-train = [
-  "trl==1.8.0",
-  "peft>=0.19.1",
-  "accelerate>=1.14.0",
-  "datasets>=5.0.0",
-  "packaging",
-]
-# Fast attention and Qwen3.5 GDN kernels for training (flash_attn is optional in
-# sft_training/kto_training; transformers uses causal-conv1d and fla when
-# present). flash-attn and causal-conv1d have no wheel for torch 2.11 + cu129:
-# uv builds them from source (about 1 hour), against the torch of the env.
-kernels = [
-  "flash-attn==2.8.3.post1",
-  "causal-conv1d==1.6.2.post1",
-  "flash-linear-attention==0.5.1",
-]
-# OpenAI-compatible clients: the LLM judge (common/judge_client.py), the batch
-# API (common/batch_api.py) and vllm_inference's server mode. vLLM already
-# requires openai; this names it for the judge-only paths.
-# Capped below the next major: openai 3 is out and untested here.
-judge = ["openai>=2.45.0,<3"]
-# Sentence embeddings (the training context embedder, the project norm universe
-# and reward, sae_ontology).
-# Capped below the next major: sentence-transformers 6 is out and untested here.
-embed = ["sentence-transformers>=5.6.0,<6"]
-# The VLM benchmarks (vlm_geoprivacy_bench; cvpr27 vlm_geoprivacy_aug).
-vision = ["pillow>=12.3.0"]
-# W&B logging. Core for now (see the note in dependencies).
-wandb = ["wandb>=0.28.0"]
+# Fast attention and Qwen3.5 GDN kernels for training (built from source, ~1 h).
+kernels = ["text-forward[kernels] @ git+ssh://git@github.com/pendulating/text-forward.git@82113e88c72c94f83f9e11089925953d2514cf71"]
 # The marimo analysis notebooks (notebooks/).
-notebooks = [
-  "marimo>=0.23.14",
-  "matplotlib>=3.11.1",
-  "scipy>=1.18.0",
-  "scikit-learn>=1.9.0",
-  "umap-learn>=0.5.12",
-]
-# Tests and lint ([tool.ruff.lint] below).
-dev = [
-  "pytest>=9.1.1",
-  "ruff>=0.16.2",
-]
-# Project-only (normative-simulacra; leaves text-forward at the split):
-# structured_extraction's name detection (spaCy) and sae_ontology. Two research
-# environments are NOT installable here:
+notebooks = ["text-forward[notebooks] @ git+ssh://git@github.com/pendulating/text-forward.git@82113e88c72c94f83f9e11089925953d2514cf71"]
+dev = ["text-forward[dev] @ git+ssh://git@github.com/pendulating/text-forward.git@82113e88c72c94f83f9e11089925953d2514cf71"]
+# Two research environments are NOT installable here:
 #   - BookNLP: research/dagspaces/structured_extraction/run_booknlp.py carries
 #     its own environment as inline script metadata (`uv run --script`).
 #   - SAELens / TransformerLens (scripts/sae_ontology, slurm_sae_1x): a separate
 #     venv, .venv-sae-cu129 (TEXT_FORWARD_SAE_VENV); it conflicts with vLLM 0.25.
-research = [
-  "text-forward[train,embed]",
-  "spacy>=3.8.14",
-  "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85",
-]
 # Manuscript prose linting (.manuscript-tooling/tex_grammar.py). Both imports are guarded:
 # without these installed, the grammar and the spelling pass each report a skip
 # instead of failing. See also .manuscript-tooling/{.vale.ini,lint_prose.sh} (local-only).
@@ -139,16 +56,7 @@ data-tools = [
 # `spikes` extra; plurals 0.7 needs pandas<3 and PyYAML==6.0.1, which conflict
 # with the core. Run it in its own env: `uv run --no-project --with plurals ...`.
 
-[project.scripts]
-# Print the text-forward checkout (TEXT_FORWARD_HOME), for job scripts:
-#   source "$(text-forward-home)/scripts/ops/activate_stage_venv.sh"
-text-forward-home = "dagspaces.common.paths:main"
-# Run any dagspace by name: dagspace <name> [hydra overrides]
-dagspace = "dagspaces.common.dagspace_cli:main"
-
-# setup.py gives the package list (see the note there).
 [tool.setuptools.package-data]
-dagspaces = ["**/*.yaml", "**/*.json", "**/*.jinja", "**/*.md", "**/*.csv"]
 research = ["**/*.yaml", "**/*.json", "**/*.jinja", "**/*.md", "**/*.csv"]
 cvpr27 = ["**/*.yaml", "**/*.json", "**/*.jinja", "**/*.md", "**/*.csv"]
 
@@ -173,7 +81,7 @@ conf-roots = ["cluster/conf", "research/conf"]
 # image-forward. Hydra finds plugins (hydra_plugins/text_forward_searchpath) with
 # pkgutil, and pkgutil cannot list the namespace hydra_plugins through the path
 # hook of the default editable mode.
-config-settings-package = { text-forward = { editable_mode = "compat" } }
+config-settings-package = { normative-simulacra = { editable_mode = "compat" } }
 # The vLLM 0.25 cu129 wheel is for Linux x86_64 only.
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 # The CUDA stack: the vLLM 0.25 binary wheel links against these versions (the
@@ -283,41 +191,17 @@ select = ["BLE001", "S110", "F821"]
 "tests/**" = ["BLE001", "S110"]
 
 # shared layer — AUDITED 2026-08-12 (tests/common/test_silent_failure_audit.py) — 16 files, 246 violations
-"dagspaces/common/batch_api.py" = ["BLE001"]
-"dagspaces/common/config_schema.py" = ["BLE001"]
-"dagspaces/common/json_extraction.py" = ["BLE001"]
-"dagspaces/common/judge_client.py" = ["BLE001"]
-"dagspaces/common/logging_filters.py" = ["BLE001"]
-"dagspaces/common/metrics_sync.py" = ["BLE001"]
-"dagspaces/common/model_registry.py" = ["BLE001"]
-"dagspaces/common/orchestrator.py" = ["BLE001", "S110"]
-"dagspaces/common/reasoning.py" = ["BLE001", "S110"]
-"dagspaces/common/runners/sanity.py" = ["BLE001", "S110"]
-"dagspaces/common/stage_utils.py" = ["BLE001", "S110"]
-"dagspaces/privacylens/toolemu/tools/tool_interface.py" = ["BLE001"]
-"dagspaces/privacylens/toolemu/utils/tool.py" = ["BLE001"]
-"dagspaces/common/vllm_inference.py" = ["BLE001", "S110"]
-"dagspaces/common/wandb_logger.py" = ["BLE001", "S110"]
 
 # training stack — result paths reviewed 2026-08-12 — 14 files, 82 violations
-"dagspaces/training/gates.py" = ["BLE001", "S110"]
 "research/reward/gates.py" = ["BLE001", "S110"]
-"dagspaces/training/orchestrator.py" = ["BLE001", "S110"]
-"dagspaces/training/runners/grpo_training.py" = ["BLE001", "S110"]
 "research/reward/runners/norm_universe.py" = ["BLE001"]
 "research/reward/aux_scorers.py" = ["BLE001", "S110"]
 "research/reward/clients.py" = ["BLE001"]
-"dagspaces/training/stages/grpo_training.py" = ["BLE001", "S110"]
 "research/reward/modular_reward.py" = ["BLE001", "S110"]
 "research/reward/online_rground.py" = ["BLE001", "S110"]
 "research/reward/sft_data_prep.py" = ["BLE001", "S110"]
-"dagspaces/training/stages/sft_training.py" = ["BLE001", "S110"]
-"dagspaces/training/stages/vllm_weight_sync_patches.py" = ["BLE001"]
 
 # sweep driver and judge sidecar — result paths reviewed 2026-08-12 — 3 files, 51 violations
-"dagspaces/eval_all/judge_sidecar.py" = ["BLE001", "S110"]
-"dagspaces/eval_all/orchestrator.py" = ["BLE001", "S110"]
-"dagspaces/eval_all/server.py" = ["BLE001", "S110"]
 
 # norm extraction — result paths reviewed 2026-08-12 — 7 files, 30 violations
 "research/dagspaces/structured_extraction/name_detection.py" = ["BLE001"]
@@ -327,17 +211,9 @@ select = ["BLE001", "S110", "F821"]
 "research/dagspaces/structured_extraction/stages/norm_extraction.py" = ["BLE001", "S110"]
 
 # PrivacyLens — result paths reviewed 2026-08-12 — 6 files, 12 violations
-"dagspaces/privacylens/prompts.py" = ["BLE001"]
-"dagspaces/privacylens/runners/privacylens_runners.py" = ["BLE001"]
-"dagspaces/privacylens/stages/llm_inference.py" = ["BLE001", "S110"]
-"dagspaces/privacylens/stages/parse_responses.py" = ["BLE001", "S110"]
 
 # other dagspaces — result paths reviewed 2026-08-12 — 5 files, 20 violations
-"dagspaces/confaide/stages/load_dataset.py" = ["BLE001"]
-"dagspaces/goldcoin_hipaa/stages/llm_inference.py" = ["BLE001", "S110"]
-"dagspaces/simpleqa_verified/stages/llm_inference.py" = ["BLE001", "S110"]
 "cvpr27/dagspaces/vlm_geoprivacy_aug/vlm_inference.py" = ["BLE001", "S110"]
-"dagspaces/vlm_geoprivacy_bench/vlm_inference.py" = ["BLE001", "S110"]
 
 # operational scripts and inspectors — reviewed 2026-08-12 — 18 files, 33 violations
 "scripts/inspectors/_inspector_common.py" = ["BLE001"]
@@ -345,7 +221,6 @@ select = ["BLE001", "S110", "F821"]
 "scripts/inspectors/grpo_inspector.py" = ["BLE001"]
 "scripts/inspectors/sft_inspector.py" = ["BLE001", "S110"]
 "scripts/inspectors/vlm_geoprivacy_inspector.py" = ["BLE001"]
-"scripts/ops/wandb_local_sync.py" = ["BLE001"]
 
 # camera-ready analysis notebooks — reviewed 2026-08-12 — 3 files, 5 violations
 "notebooks/colm-camera-ready/m2_external_benchmarks.py" = ["BLE001"]

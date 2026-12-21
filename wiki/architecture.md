@@ -2,7 +2,7 @@
 
 The framework architecture (the dagspace pattern, pipelines, stage runners, the
 config search order, inference, the eval kit) is
-[docs/architecture.md](../docs/architecture.md). This page keeps what this
+[docs/architecture.md](https://github.com/pendulating/text-forward/blob/main/docs/architecture.md). This page keeps what this
 repository adds on top of it during the text-forward split (the split plan,
 `wiki/text-forward-split-plan.md`, "Target layout"; not tracked in git).
 
@@ -23,7 +23,7 @@ puts the two config roots on every dagspace's search path.
 `tests/boundaries.py` assigns each dagspace to framework, project or CVPR-27;
 `tests/test_boundaries.py` enforces the boundary, and
 `tests/test_project_api.py` lists the framework names project code may import
-(see [docs/project-repos.md](../docs/project-repos.md)).
+(see [docs/project-repos.md](https://github.com/pendulating/text-forward/blob/main/docs/project-repos.md)).
 
 ## Project dagspaces
 

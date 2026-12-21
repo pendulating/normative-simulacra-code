@@ -1664,6 +1664,58 @@ wheels = [
 ]
 
 [[package]]
+name = "normative-simulacra"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "en-core-web-sm" },
+    { name = "spacy" },
+    { name = "text-forward", extra = ["embed", "judge", "train", "vision"] },
+    { name = "torch" },
+    { name = "torchaudio" },
+    { name = "torchcodec" },
+    { name = "torchvision" },
+    { name = "vllm" },
+]
+
+[package.optional-dependencies]
+data-tools = [
+    { name = "wikipedia-api" },
+]
+dev = [
+    { name = "text-forward", extra = ["dev"] },
+]
+kernels = [
+    { name = "text-forward", extra = ["kernels"] },
+]
+notebooks = [
+    { name = "text-forward", extra = ["notebooks"] },
+]
+prose = [
+    { name = "codespell" },
+    { name = "language-tool-python" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "codespell", marker = "extra == 'prose'" },
+    { name = "en-core-web-sm", url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" },
+    { name = "language-tool-python", marker = "extra == 'prose'" },
+    { name = "spacy", specifier = ">=3.8.14" },
+    { name = "text-forward", extras = ["dev"], marker = "extra == 'dev'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=82113e88c72c94f83f9e11089925953d2514cf71" },
+    { name = "text-forward", extras = ["kernels"], marker = "extra == 'kernels'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=82113e88c72c94f83f9e11089925953d2514cf71" },
+    { name = "text-forward", extras = ["notebooks"], marker = "extra == 'notebooks'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=82113e88c72c94f83f9e11089925953d2514cf71" },
+    { name = "text-forward", extras = ["train", "judge", "embed", "vision"], git = "ssh://git@github.com/pendulating/text-forward.git?rev=82113e88c72c94f83f9e11089925953d2514cf71" },
+    { name = "torch", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu129" },
+    { name = "torchaudio", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu129" },
+    { name = "torchcodec", specifier = ">=0.15", index = "https://download.pytorch.org/whl/cu129" },
+    { name = "torchvision", specifier = "==0.26.0", index = "https://download.pytorch.org/whl/cu129" },
+    { name = "vllm", url = "https://github.com/vllm-project/vllm/releases/download/v0.25.0/vllm-0.25.0%2Bcu129-cp38-abi3-manylinux_2_28_x86_64.whl" },
+    { name = "wikipedia-api", marker = "extra == 'data-tools'" },
+]
+provides-extras = ["kernels", "notebooks", "dev", "prose", "data-tools"]
+
+[[package]]
 name = "numba"
 version = "0.65.0"
 source = { registry = "https://pypi.org/simple" }
@@ -3034,7 +3086,7 @@ wheels = [
 [[package]]
 name = "text-forward"
 version = "0.1.0"
-source = { editable = "." }
+source = { git = "ssh://git@github.com/pendulating/text-forward.git?rev=82113e88c72c94f83f9e11089925953d2514cf71#82113e88c72c94f83f9e11089925953d2514cf71" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "huggingface-hub" },
@@ -3067,9 +3119,6 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
-data-tools = [
-    { name = "wikipedia-api" },
-]
 dev = [
     { name = "pytest" },
     { name = "ruff" },
@@ -3092,20 +3141,6 @@ notebooks = [
     { name = "scipy" },
     { name = "umap-learn" },
 ]
-prose = [
-    { name = "codespell" },
-    { name = "language-tool-python" },
-]
-research = [
-    { name = "accelerate" },
-    { name = "datasets" },
-    { name = "en-core-web-sm" },
-    { name = "packaging" },
-    { name = "peft" },
-    { name = "sentence-transformers" },
-    { name = "spacy" },
-    { name = "trl" },
-]
 train = [
     { name = "accelerate" },
     { name = "datasets" },
@@ -3116,67 +3151,6 @@ train = [
 vision = [
     { name = "pillow" },
 ]
-wandb = [
-    { name = "wandb" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "accelerate", marker = "extra == 'train'", specifier = ">=1.14.0" },
-    { name = "beautifulsoup4", specifier = ">=4.15.0" },
-    { name = "causal-conv1d", marker = "extra == 'kernels'", specifier = "==1.6.2.post1" },
-    { name = "codespell", marker = "extra == 'prose'" },
-    { name = "datasets", marker = "extra == 'train'", specifier = ">=5.0.0" },
-    { name = "en-core-web-sm", marker = "extra == 'research'", url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" },
-    { name = "flash-attn", marker = "extra == 'kernels'", specifier = "==2.8.3.post1" },
-    { name = "flash-linear-attention", marker = "extra == 'kernels'", specifier = "==0.5.1" },
-    { name = "huggingface-hub", specifier = ">=1.23.0" },
-    { name = "hydra-core", specifier = ">=1.3.4" },
-    { name = "hydra-submitit-launcher", specifier = ">=1.2.0" },
-    { name = "jinja2", specifier = ">=3.1.6" },
-    { name = "json-repair", specifier = ">=0.61.5" },
-    { name = "langchain", specifier = ">=1.2.15" },
-    { name = "language-tool-python", marker = "extra == 'prose'" },
-    { name = "marimo", marker = "extra == 'notebooks'", specifier = ">=0.23.14" },
-    { name = "matplotlib", marker = "extra == 'notebooks'", specifier = ">=3.11.1" },
-    { name = "numpy", specifier = ">=2.3.5" },
-    { name = "omegaconf", specifier = ">=2.3.1" },
-    { name = "openai", marker = "extra == 'judge'", specifier = ">=2.45.0,<3" },
-    { name = "packaging", marker = "extra == 'train'" },
-    { name = "pandas", specifier = ">=3.0.3" },
-    { name = "peft", marker = "extra == 'train'", specifier = ">=0.19.1" },
-    { name = "pillow", marker = "extra == 'vision'", specifier = ">=12.3.0" },
-    { name = "procoder", git = "https://github.com/dhh1995/PromptCoder.git?rev=87155427e93f6ab95dbd658d7f500c2cedc05af6" },
-    { name = "psutil", specifier = ">=7.2.2" },
-    { name = "pyarrow", specifier = ">=25.0.0" },
-    { name = "pydantic", specifier = ">=2.13.4" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.1.1" },
-    { name = "python-dotenv", specifier = ">=1.0.0" },
-    { name = "pyyaml", specifier = ">=6.0.3" },
-    { name = "requests", specifier = ">=2.34.2" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.16.2" },
-    { name = "safetensors", specifier = ">=0.8.0" },
-    { name = "scikit-learn", specifier = ">=1.9.0" },
-    { name = "scikit-learn", marker = "extra == 'notebooks'", specifier = ">=1.9.0" },
-    { name = "scipy", marker = "extra == 'notebooks'", specifier = ">=1.18.0" },
-    { name = "sentence-transformers", marker = "extra == 'embed'", specifier = ">=5.6.0,<6" },
-    { name = "spacy", marker = "extra == 'research'", specifier = ">=3.8.14" },
-    { name = "submitit", specifier = ">=1.5.3" },
-    { name = "text-forward", extras = ["train", "embed"], marker = "extra == 'research'" },
-    { name = "tiktoken", specifier = ">=0.13.0" },
-    { name = "torch", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu129" },
-    { name = "torchaudio", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu129" },
-    { name = "torchcodec", specifier = ">=0.15", index = "https://download.pytorch.org/whl/cu129" },
-    { name = "torchvision", specifier = "==0.26.0", index = "https://download.pytorch.org/whl/cu129" },
-    { name = "transformers", specifier = ">=5.13.1" },
-    { name = "trl", marker = "extra == 'train'", specifier = "==1.8.0" },
-    { name = "umap-learn", marker = "extra == 'notebooks'", specifier = ">=0.5.12" },
-    { name = "vllm", url = "https://github.com/vllm-project/vllm/releases/download/v0.25.0/vllm-0.25.0%2Bcu129-cp38-abi3-manylinux_2_28_x86_64.whl" },
-    { name = "wandb", specifier = ">=0.28.0" },
-    { name = "wandb", marker = "extra == 'wandb'", specifier = ">=0.28.0" },
-    { name = "wikipedia-api", marker = "extra == 'data-tools'" },
-]
-provides-extras = ["train", "kernels", "judge", "embed", "vision", "wandb", "notebooks", "dev", "research", "prose", "data-tools"]
 
 [[package]]
 name = "thinc"

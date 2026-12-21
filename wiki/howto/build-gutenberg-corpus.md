@@ -2,7 +2,7 @@
 
 How to build a corpus (the cache, `refresh-catalog`, `select top-k`,
 `select top-authors`, `materialize`, the fiction filter) is the framework page
-[docs/build-gutenberg-corpus.md](../../docs/build-gutenberg-corpus.md). This page
+[docs/build-gutenberg-corpus.md](https://github.com/pendulating/text-forward/blob/main/docs/build-gutenberg-corpus.md). This page
 keeps how this project uses it.
 
 The tool replaces the per-run HTTP fetch in

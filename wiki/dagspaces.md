@@ -108,9 +108,9 @@ co-exist with the vLLM stack. Never install it into `.venv-vllm025cu129`.
 pipelines), `confaide`, `cirl`, `vlm_geoprivacy_bench`, `mmlu`,
 `simpleqa_verified` and the `eval_all` sweep driver (async judging,
 shared-server mode, the benchmark entries) are framework dagspaces. Their
-reference is [docs/benchmarks/README.md](../docs/benchmarks/README.md) and
-[docs/benchmarks/eval_all.md](../docs/benchmarks/eval_all.md); what to quote
-from each is [docs/metric-trust.md](../docs/metric-trust.md). This project's
+reference is [docs/benchmarks/README.md](https://github.com/pendulating/text-forward/blob/main/docs/benchmarks/README.md) and
+[docs/benchmarks/eval_all.md](https://github.com/pendulating/text-forward/blob/main/docs/benchmarks/eval_all.md); what to quote
+from each is [docs/metric-trust.md](https://github.com/pendulating/text-forward/blob/main/docs/metric-trust.md). This project's
 paper sweeps are in `research/conf/eval_all/sweep/`; see
 [howto/run-experiments.md](howto/run-experiments.md).
 
