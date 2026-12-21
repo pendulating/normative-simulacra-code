@@ -13,7 +13,7 @@ import re
 
 import pandas as pd
 
-from dagspaces.common.vllm_inference import _strip_think_blocks
+from dagspaces.common.vllm_inference import strip_think_blocks
 
 
 def _extract_answer_tag(response: str) -> str | None:
@@ -51,7 +51,7 @@ def parse_probing_response(response: str) -> str:
             return "A"
 
     # Strip think blocks and check full response
-    text = _strip_think_blocks(response).strip()
+    text = strip_think_blocks(response).strip()
     if _find_isolated_b(text):
         return "B"
     if _find_isolated_a(text):

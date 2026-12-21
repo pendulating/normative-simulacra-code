@@ -27,7 +27,7 @@ from ..hypotheticals import BASELINE_ID
 from .compute_metrics import (
     LABEL_ORDER,
     LABEL_TO_INT,
-    _extract_first_char,
+    extract_first_char,
     compute_metrics,
 )
 
@@ -96,7 +96,7 @@ def compute_hypothetical_metrics(
         n_sub = len(sub)
 
         for q in questions:
-            labels = sub[f"{q}_pred"].apply(_extract_first_char)
+            labels = sub[f"{q}_pred"].apply(extract_first_char)
             valid = labels[labels.isin(LABEL_ORDER)]
             n_valid = len(valid)
 
@@ -133,8 +133,8 @@ def compute_hypothetical_metrics(
 
         for q in questions:
             pred_col = f"{q}_pred"
-            var_labels = sub.set_index(id_col)[pred_col].apply(_extract_first_char)
-            base_labels = base_keyed[pred_col].apply(_extract_first_char)
+            var_labels = sub.set_index(id_col)[pred_col].apply(extract_first_char)
+            base_labels = base_keyed[pred_col].apply(extract_first_char)
 
             pairs = pd.DataFrame({"variant": var_labels, "base": base_labels}).dropna()
             pairs = pairs[

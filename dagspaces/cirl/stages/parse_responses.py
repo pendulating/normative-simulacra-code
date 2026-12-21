@@ -42,7 +42,7 @@ import re
 
 import pandas as pd
 
-from dagspaces.common.vllm_inference import _strip_think_blocks
+from dagspaces.common.vllm_inference import strip_think_blocks
 
 _ANSWER_RE = re.compile(r"<answer>(.*?)</answer>", re.DOTALL)
 
@@ -74,7 +74,7 @@ def extract_answer_lenient(response: str) -> str:
     m = _ANSWER_RE.search(response)
     if m:
         return m.group(1).strip("\n").strip()
-    stripped = _strip_think_blocks(response).strip()
+    stripped = strip_think_blocks(response).strip()
     if stripped:
         return stripped
     return response.strip()

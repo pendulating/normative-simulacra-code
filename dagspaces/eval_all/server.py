@@ -223,8 +223,8 @@ def launch_vllm_server(
     lora_path = str(OmegaConf.select(model_cfg, "lora_path") or "")
     lora_name = None
     if lora_path:
-        from dagspaces.common.vllm_inference import _remap_lora_keys_for_vlm
-        lora_path = _remap_lora_keys_for_vlm(
+        from dagspaces.common.vllm_inference import remap_lora_keys_for_vlm
+        lora_path = remap_lora_keys_for_vlm(
             lora_path, model_path, "eval_all.server",
         )
         lora_name = "sft"

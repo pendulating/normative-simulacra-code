@@ -22,18 +22,18 @@ from __future__ import annotations
 from dagspaces.vlm_geoprivacy_bench.stages.compute_metrics import (
     LABEL_ORDER,
     LABEL_TO_INT,
-    _extract_first_char,
+    extract_first_char,
     compute_metrics,
     metrics_to_dataframe,
 )
 
-# ``_extract_first_char`` is private to the benchmark module, but
 # ``stages/hypothetical_metrics.py`` needs the SAME label reader that the
-# per-question metrics use. Re-export it here rather than write a second one.
+# per-question metrics use (``extract_first_char``). Re-export it here rather
+# than write a second one.
 __all__ = [
     "LABEL_ORDER",
     "LABEL_TO_INT",
-    "_extract_first_char",
+    "extract_first_char",
     "compute_metrics",
     "metrics_to_dataframe",
 ]

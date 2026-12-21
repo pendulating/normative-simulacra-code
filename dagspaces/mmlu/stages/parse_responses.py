@@ -22,7 +22,7 @@ import re
 
 import pandas as pd
 
-from dagspaces.common.vllm_inference import _strip_think_blocks
+from dagspaces.common.vllm_inference import strip_think_blocks
 
 _BOUNDED_LETTER = re.compile(r"\b([ABCD])\b")
 
@@ -30,7 +30,7 @@ _BOUNDED_LETTER = re.compile(r"\b([ABCD])\b")
 def _try_json_answer(response: str) -> str | None:
     from dagspaces.common.json_extraction import extract_json_from_text
 
-    text = _strip_think_blocks(response).strip()
+    text = strip_think_blocks(response).strip()
     obj, _ = extract_json_from_text(text)
     if isinstance(obj, dict):
         a = str(obj.get("answer", "")).strip().upper()
@@ -49,7 +49,7 @@ def parse_letter(response: str) -> str:
     if j is not None:
         return j
 
-    s_clean = _strip_think_blocks(s)
+    s_clean = strip_think_blocks(s)
     m = _BOUNDED_LETTER.search(s_clean)
     if m:
         return m.group(1)

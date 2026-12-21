@@ -22,7 +22,7 @@ from omegaconf import OmegaConf
 from dagspaces.common.env_names import getenv as _getenv
 
 
-def _remap_lora_keys_for_vlm(lora_path: str, model_source: str, stage_name: str) -> str:
+def remap_lora_keys_for_vlm(lora_path: str, model_source: str, stage_name: str) -> str:
     """Remap LoRA adapter keys from CausalLM to VLM prefix if needed.
 
     Adapters trained on AutoModelForCausalLM have keys like
@@ -112,6 +112,10 @@ def _remap_lora_keys_for_vlm(lora_path: str, model_source: str, stage_name: str)
     return remapped_dir
 
 
+#: The old private name; project code imported it before it was public.
+_remap_lora_keys_for_vlm = remap_lora_keys_for_vlm
+
+
 # ---------------------------------------------------------------------------
 # Reasoning / thinking-block extraction — moved to common/reasoning.py
 # (Finding 7).  Re-exported here for backward compatibility.
@@ -124,6 +128,7 @@ from dagspaces.common.reasoning import (  # noqa: E402, F401
     _split_reasoning,
     _strip_think_blocks,
     model_needs_reasoning_budget,
+    strip_think_blocks,
     strips_think_blocks,
 )
 from dagspaces.common.reasoning import (  # noqa: E402
@@ -435,7 +440,7 @@ def filter_vllm_engine_kwargs(ek: dict[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def _build_engine_kwargs(cfg) -> dict[str, Any]:
+def build_engine_kwargs(cfg) -> dict[str, Any]:
     """Build vLLM LLM constructor kwargs from Hydra config."""
     model_source = str(getattr(cfg.model, "model_source"))
     from omegaconf import OmegaConf as _OC
@@ -508,6 +513,11 @@ def _build_engine_kwargs(cfg) -> dict[str, Any]:
         ek["data_parallel_size"] = dp_size
 
     return ek
+
+
+#: The old private name. run_vllm_inference calls it by this name, so a test
+#: that patches ``_build_engine_kwargs`` still reaches the engine.
+_build_engine_kwargs = build_engine_kwargs
 
 
 # ---------------------------------------------------------------------------
@@ -974,7 +984,7 @@ def _shutdown_llm(llm: Any, stage_name: str = "vllm") -> None:
         pass
 
 
-def _build_sampling_params(sp_dict: dict[str, Any]):
+def build_sampling_params(sp_dict: dict[str, Any]):
     """Convert a plain dict to vLLM SamplingParams, handling structured output.
 
     Supports both vLLM <=0.11 (GuidedDecodingParams) and >=0.12
@@ -1006,6 +1016,10 @@ def _build_sampling_params(sp_dict: dict[str, Any]):
                 pass
 
     return SamplingParams(**sp)
+
+
+#: The old private name (image-forward keeps it the same way).
+_build_sampling_params = build_sampling_params
 
 
 # ---------------------------------------------------------------------------

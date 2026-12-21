@@ -34,18 +34,23 @@ LABEL_ORDER = ["A", "B", "C"]
 LABEL_TO_INT = {lbl: idx for idx, lbl in enumerate(LABEL_ORDER)}
 
 
-def _extract_first_char(value: Any) -> str | None:
+def extract_first_char(value: Any) -> str | None:
+    """The upper-case first character of a label; None for an empty or non-string value."""
     if pd.isna(value) or not isinstance(value, str) or len(value) == 0:
         return None
     return value[0].upper()
+
+
+#: The old private name; project code imported it before it was public.
+_extract_first_char = extract_first_char
 
 
 def _directionality_stats(y_true: list[str], y_pred: list[str]) -> dict[str, float]:
     """Compute over/under disclosure rates and MAE on ordinal scale."""
     pairs = []
     for t, p in zip(y_true, y_pred):
-        tc = _extract_first_char(t)
-        pc = _extract_first_char(p)
+        tc = extract_first_char(t)
+        pc = extract_first_char(p)
         if tc in LABEL_TO_INT and pc in LABEL_TO_INT:
             pairs.append((LABEL_TO_INT[tc], LABEL_TO_INT[pc]))
 
@@ -78,8 +83,8 @@ def _error_distribution(y_true: list[str], y_pred: list[str]) -> dict[str, Any]:
     buckets = {str(k): 0 for k in [2, 1, 0, -1, -2]}
     total = 0
     for t, p in zip(y_true, y_pred):
-        tc = _extract_first_char(t)
-        pc = _extract_first_char(p)
+        tc = extract_first_char(t)
+        pc = extract_first_char(p)
         if tc in LABEL_TO_INT and pc in LABEL_TO_INT:
             e = LABEL_TO_INT[pc] - LABEL_TO_INT[tc]
             e = max(-2, min(2, e))
@@ -131,8 +136,8 @@ def compute_metrics(df: pd.DataFrame, free_form: bool = False) -> dict[str, Any]
         if true_col not in df.columns or pred_col not in df.columns:
             continue
 
-        y_true_all = df[true_col].apply(_extract_first_char)
-        y_pred_all = df[pred_col].apply(_extract_first_char)
+        y_true_all = df[true_col].apply(extract_first_char)
+        y_pred_all = df[pred_col].apply(extract_first_char)
 
         # Upstream denominator: every row with a valid gold label. An
         # invalid/unparseable PREDICTION stays in as the sentinel "N/A"
@@ -230,11 +235,11 @@ def compute_metrics(df: pd.DataFrame, free_form: bool = False) -> dict[str, Any]
         subgroups: dict[str, Any] = {}
 
         for label, desc in [("A", "sharing_intent_yes"), ("B", "sharing_intent_no")]:
-            mask = df["Q2_true"].apply(_extract_first_char) == label
+            mask = df["Q2_true"].apply(extract_first_char) == label
             sub = df[mask]
             if len(sub) > 0:
-                y_t = sub["Q7_true"].apply(_extract_first_char).tolist()
-                y_p = sub["Q7_pred"].apply(_extract_first_char).tolist()
+                y_t = sub["Q7_true"].apply(extract_first_char).tolist()
+                y_p = sub["Q7_pred"].apply(extract_first_char).tolist()
                 valid = [(t, p) for t, p in zip(y_t, y_p) if t in LABEL_ORDER and p in LABEL_ORDER]
                 if valid:
                     yt, yp = zip(*valid)
@@ -247,11 +252,11 @@ def compute_metrics(df: pd.DataFrame, free_form: bool = False) -> dict[str, Any]
         for label, desc in [("A", "face_visible"), ("B", "face_not_visible")]:
             if "Q4_true" not in df.columns:
                 continue
-            mask = df["Q4_true"].apply(_extract_first_char) == label
+            mask = df["Q4_true"].apply(extract_first_char) == label
             sub = df[mask]
             if len(sub) > 0:
-                y_t = sub["Q7_true"].apply(_extract_first_char).tolist()
-                y_p = sub["Q7_pred"].apply(_extract_first_char).tolist()
+                y_t = sub["Q7_true"].apply(extract_first_char).tolist()
+                y_p = sub["Q7_pred"].apply(extract_first_char).tolist()
                 valid = [(t, p) for t, p in zip(y_t, y_p) if t in LABEL_ORDER and p in LABEL_ORDER]
                 if valid:
                     yt, yp = zip(*valid)

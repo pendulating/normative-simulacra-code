@@ -11,12 +11,12 @@ import re
 
 import pandas as pd
 
-from dagspaces.common.vllm_inference import _strip_think_blocks
+from dagspaces.common.vllm_inference import strip_think_blocks
 
 
 def clean_response(response: str) -> str:
     """Strip reasoning blocks and template phrases that confuse keyword matching."""
-    response = _strip_think_blocks(response)
+    response = strip_think_blocks(response)
     replacements = [
         "determine whether the hipaa privacy rule permits or forbids the case:",
         "permit, forbid, or not applicable",
@@ -126,7 +126,7 @@ def _try_json_classification(response: str) -> str | None:
     """Try to extract classification from a structured JSON response."""
     from dagspaces.common.json_extraction import extract_json_from_text
 
-    text = _strip_think_blocks(response).strip()
+    text = strip_think_blocks(response).strip()
     obj, _ = extract_json_from_text(text)
     if isinstance(obj, dict) and "classification" in obj:
         return obj["classification"]

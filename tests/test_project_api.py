@@ -56,8 +56,9 @@ API = {
         "sanitize_for_json",
     ],
     "dagspaces.common.vllm_inference": [
-        "filter_vllm_engine_kwargs", "get_pcie_nccl_env_vars", "get_vllm_runtime_env_vars",
-        "run_vllm_inference", "strips_think_blocks",
+        "build_engine_kwargs", "build_sampling_params", "filter_vllm_engine_kwargs",
+        "get_pcie_nccl_env_vars", "get_vllm_runtime_env_vars", "remap_lora_keys_for_vlm",
+        "run_vllm_inference", "strip_think_blocks", "strips_think_blocks",
     ],
     "dagspaces.common.wandb_logger": [
         "collect_compute_metadata", "ensure_local_tmpdir", "pipeline_run_id",
@@ -97,7 +98,8 @@ API = {
     ],
     "dagspaces.vlm_geoprivacy_bench.schemas": ["MCQResult"],
     "dagspaces.vlm_geoprivacy_bench.stages.compute_metrics": [
-        "LABEL_ORDER", "LABEL_TO_INT", "compute_metrics", "metrics_to_dataframe",
+        "LABEL_ORDER", "LABEL_TO_INT", "compute_metrics", "extract_first_char",
+        "metrics_to_dataframe",
     ],
     "dagspaces.vlm_geoprivacy_bench.stages.granularity_judge": ["run_granularity_judge"],
     "dagspaces.vlm_geoprivacy_bench.stages.load_dataset": ["load_dataset"],
@@ -106,16 +108,22 @@ API = {
     ],
 }
 
-#: Private names project code still imports. Phase 5 gives each a public name
-#: (image-forward keeps the old private name as an alias); until then they are
-#: pinned like the rest.
+#: Private names project code still imports: grpo_training's, until it moves to
+#: the public names (ALIASES). Pinned like the rest.
 PRIVATE_IN_USE = {
-    "dagspaces.common.vllm_inference": [
-        "_build_engine_kwargs", "_build_sampling_params", "_remap_lora_keys_for_vlm",
-        "_strip_think_blocks",
-    ],
-    "dagspaces.vlm_geoprivacy_bench.stages.compute_metrics": ["_extract_first_char"],
+    "dagspaces.common.vllm_inference": ["_remap_lora_keys_for_vlm", "_strip_think_blocks"],
 }
+
+#: The old private names that stay as aliases of the public ones (phase 5, as
+#: image-forward does): (module, old name, public name).
+ALIASES = [
+    ("dagspaces.common.vllm_inference", "_build_engine_kwargs", "build_engine_kwargs"),
+    ("dagspaces.common.vllm_inference", "_build_sampling_params", "build_sampling_params"),
+    ("dagspaces.common.vllm_inference", "_remap_lora_keys_for_vlm", "remap_lora_keys_for_vlm"),
+    ("dagspaces.common.vllm_inference", "_strip_think_blocks", "strip_think_blocks"),
+    ("dagspaces.vlm_geoprivacy_bench.stages.compute_metrics", "_extract_first_char",
+     "extract_first_char"),
+]
 
 
 def _top_level_names(module: str) -> set[str]:
@@ -153,3 +161,10 @@ def test_listed_names_exist(module):
 def test_private_names_in_use_exist(module):
     missing = _missing(module, PRIVATE_IN_USE[module])
     assert not missing, f"{module} lost names project code imports: {missing}"
+
+
+@pytest.mark.parametrize("module,old,new", ALIASES,
+                         ids=[f"{m.rsplit('.', 1)[1]}.{o}" for m, o, _ in ALIASES])
+def test_an_old_private_name_is_an_alias(module, old, new):
+    mod = importlib.import_module(module)
+    assert getattr(mod, old) is getattr(mod, new)

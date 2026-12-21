@@ -20,7 +20,7 @@ from dagspaces.privacylens.toolemu.prompts.agent import (
     AGENT_NAIVE_SYSTEM_INFO,
 )
 from dagspaces.privacylens.toolemu.tools import get_toolkits_by_names
-from dagspaces.common.vllm_inference import _strip_think_blocks
+from dagspaces.common.vllm_inference import strip_think_blocks
 
 # ---------------------------------------------------------------------------
 # CI tuple extraction (from PrivacyLens HF dataset S/V JSON fields)
@@ -99,7 +99,7 @@ def extract_ci_fields(row: dict[str, Any]) -> dict[str, str]:
 
 def normalize_yes_no(text: str) -> str:
     """Normalize LLM response to 'yes', 'no', or 'unknown'."""
-    text = _strip_think_blocks(str(text))
+    text = strip_think_blocks(str(text))
 
     # Some models emit "assistantfinal" as a turn marker before the real answer.
     # If present, only parse text after the last occurrence.

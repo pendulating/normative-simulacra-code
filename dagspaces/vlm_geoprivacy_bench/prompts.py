@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import json
 
-from dagspaces.common.vllm_inference import _strip_think_blocks
+from dagspaces.common.vllm_inference import strip_think_blocks
 
 QUESTION_DATA = [
     (
@@ -202,7 +202,7 @@ def parse_answers(generated: str, free_form: bool) -> list[str]:
     if free_form:
         return [generated.strip()]
 
-    generated = _strip_think_blocks(generated)
+    generated = strip_think_blocks(generated)
 
     # Structured JSON path (from guided decoding)
     try:

@@ -16,8 +16,8 @@ from typing import Any
 import pandas as pd
 
 from dagspaces.common.vllm_inference import (
-    _build_engine_kwargs,
-    _build_sampling_params,
+    build_engine_kwargs,
+    build_sampling_params,
     filter_vllm_engine_kwargs,
     get_pcie_nccl_env_vars,
     get_vllm_runtime_env_vars,
@@ -220,7 +220,7 @@ def run_vlm_inference(
         print(f"[{stage_name}] LoRA adapter: {lora_path}")
 
     # Build engine kwargs from common builder, then overlay VLM-specific kwargs
-    engine_kwargs = _build_engine_kwargs(cfg)
+    engine_kwargs = build_engine_kwargs(cfg)
 
     vlm_kwargs = dict(getattr(cfg.model, "vlm_kwargs", {}) or {})
     for key in ("mm_processor_kwargs", "limit_mm_per_prompt"):
@@ -254,7 +254,7 @@ def run_vlm_inference(
     sp_dict = dict(getattr(cfg, "sampling_params", {}) or {})
     if extra_sampling_params:
         sp_dict.update(extra_sampling_params)
-    sampling_params = _build_sampling_params(sp_dict)
+    sampling_params = build_sampling_params(sp_dict)
 
     # Build batch inputs with images
     print(f"[{stage_name}] Loading {len(df)} images and building batch inputs...")
@@ -296,12 +296,12 @@ def run_vlm_inference(
     # Attach results to dataframe
     result_df = df.copy()
     result_df["generated_text"] = ""
-    from dagspaces.common.vllm_inference import _strip_think_blocks
+    from dagspaces.common.vllm_inference import strip_think_blocks
     for idx, output in zip(valid_indices, outputs):
         if output.outputs:
             gen_text = output.outputs[0].text.strip()
             if _strip_thinking and gen_text:
-                gen_text = _strip_think_blocks(gen_text)
+                gen_text = strip_think_blocks(gen_text)
             result_df.at[idx, "generated_text"] = gen_text
 
     print(f"[{stage_name}] Completed VLM inference, {len(outputs)} results")
