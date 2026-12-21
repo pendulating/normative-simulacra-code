@@ -36,10 +36,27 @@ G3_DRY_RUN=1 cluster/submit_on_g3.sh ...     # print the job script
 ```
 
 It submits the driver as a CPU job (`sbatch -M g3`, logs in `outputs/drivers/`).
-Inside g3 the stage jobs go to g3. Every cluster launcher puts the node's own
-slurm client (`TEXT_FORWARD_SLURM_BIN`, default `/usr/local/slurm/current/bin`)
-first on PATH after `~/.bashrc`: `~/.bashrc` puts `~/.local/bin` first, whose
-`sbatch`/`sacct`/`squeue`/`scancel` shims ssh to unicorn-login-04.
+Inside g3 the stage jobs go to g3. A job's environment is the submitting
+shell's (sbatch passes it on; `~/.bashrc` itself returns at once in a batch job),
+so two of the login node's settings would follow the driver and its stages
+onto g3, and every cluster launcher resets them:
+
+- PATH: the node's own slurm client (`TEXT_FORWARD_SLURM_BIN`, default
+  `/usr/local/slurm/current/bin`) goes first, ahead of `~/.local/bin`, whose
+  `sbatch`/`sacct`/`squeue`/`scancel` shims ssh to unicorn-login-04.
+- `CUDA_HOME` (GPU and training launchers): the node's toolkit
+  (`TEXT_FORWARD_CUDA_HOME`, default `/usr/local/cuda`, which is cuda-13.3 on
+  g3). FlashInfer JIT-builds its sampling and all-reduce kernels per GPU
+  architecture (`~/.cache/flashinfer/<ver>/{100a,103a}`) with
+  `$CUDA_HOME/bin/nvcc`; the login node's `CUDA_HOME=/usr/local/cuda-12.8` does
+  not exist on g3, and a vLLM engine then fails at start-up (2026-12-21).
+
+Startup on g3 is slow: `/share` is a network mount there, so importing vllm
+takes over a minute per process and reading weights straight from the zoo
+ran at about 25 MB/s (Qwen3.5-27B: 36 min). A stage reads a model from the
+node-local mirror (`TEXT_FORWARD_MODEL_REGISTRY`, `/scratch`) only where
+`scripts/ops/sync_model_registry_to_scratch.sh` has already synced it
+(`dagspaces/common/model_registry.py`); otherwise from the zoo.
 
 The PCIe NCCL notes below are for klara-style nodes (unicorn).
 

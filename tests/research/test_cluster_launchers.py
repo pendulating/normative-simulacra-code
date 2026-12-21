@@ -47,3 +47,15 @@ def test_a_compose_takes_the_cluster_launcher(name):
     finally:
         GlobalHydra.instance().clear()
     assert "source ~/.bashrc" in list(cfg.hydra.launcher.setup)
+
+
+GPU_LAUNCHERS = [n for n in NAMES if n.startswith(("slurm_gpu_", "slurm_train_", "slurm_sae_"))]
+
+
+@pytest.mark.parametrize("name", GPU_LAUNCHERS)
+def test_a_gpu_launcher_sets_the_nodes_cuda_home(name):
+    # sbatch passes on the submitting shell's CUDA_HOME (the login node's
+    # cuda-12.8, absent on g3), and FlashInfer JIT-builds kernels with
+    # $CUDA_HOME/bin/nvcc: a GPU stage must set its own.
+    setup = (CLUSTER / f"{name}.yaml").read_text()
+    assert "- export CUDA_HOME=${oc.env:TEXT_FORWARD_CUDA_HOME,/usr/local/cuda}" in setup

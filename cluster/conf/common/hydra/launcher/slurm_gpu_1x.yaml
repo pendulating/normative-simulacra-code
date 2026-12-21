@@ -20,6 +20,10 @@ setup:
   # first): ~/.local/bin's sbatch/sacct/squeue/scancel shims ssh to
   # unicorn-login-04, so on g3 they would submit to, and look up jobs on, unicorn.
   - export PATH=${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+  # The node's CUDA toolkit for FlashInfer's JIT kernel builds (sampling,
+  # all-reduce), not the CUDA_HOME of the shell that submitted the driver,
+  # which sbatch passes on: g3 nodes have only /usr/local/cuda (-> cuda-13.3).
+  - export CUDA_HOME=${oc.env:TEXT_FORWARD_CUDA_HOME,/usr/local/cuda}
   - source ${oc.env:TEXT_FORWARD_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
   # Prefer a node-local /scratch mirror of the driver venv when one exists
   # (exports TEXT_FORWARD_STAGE_PYTHON; see scripts/ops/sync_venv_to_scratch.sh)
