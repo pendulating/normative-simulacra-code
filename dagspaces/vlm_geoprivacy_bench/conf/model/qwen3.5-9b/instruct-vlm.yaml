@@ -4,7 +4,7 @@
 # dagspaces/common/conf/model/qwen3.5-9b/base.yaml of the same name.
 # Loads post-trained Qwen3.5-9B (not -Base); was misnamed qwen3.5-9b/base until 2026-11-09.
 model:
-  model_source: /share/ju/matt/zoo/models/Qwen3.5-9B
+  model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/Qwen3.5-9B
   model_family: qwen3.5
   engine_kwargs:
     max_model_len: 4096

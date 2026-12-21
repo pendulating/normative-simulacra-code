@@ -7,7 +7,7 @@
 # max_num_seqs=1 required: Phi-4's dynamic image tiling produces variable-shape
 # image_attention_mask tensors that cannot be batched in vLLM V1.
 model:
-  model_source: /share/ju/matt/zoo/models/Phi-4-multimodal-instruct
+  model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/Phi-4-multimodal-instruct
   model_family: phi-4
   engine_kwargs:
     max_model_len: 8192

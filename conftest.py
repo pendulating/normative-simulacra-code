@@ -14,6 +14,7 @@ the variables.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,15 @@ import pytest
 from tests.site_paths import env_path
 
 REPO = Path(__file__).resolve().parent
+
+# A model config's model_source is ${oc.env:TEXT_FORWARD_MODEL_ZOO}/<name>, resolved
+# when a test reads it. Take the zoo from the environment or server.env (read, not
+# loaded: loading would also set the judge and server URLs); with neither, a
+# folder that does not exist, so a clean clone still composes every model.
+os.environ.setdefault(
+    "TEXT_FORWARD_MODEL_ZOO",
+    str(env_path("TEXT_FORWARD_MODEL_ZOO") or REPO / "no-model-zoo"),
+)
 
 
 @pytest.fixture(scope="session")

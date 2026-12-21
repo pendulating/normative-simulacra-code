@@ -1,6 +1,6 @@
 # @package _global_
 model:
-  model_source: /share/ju/matt/zoo/models/OpenThinker3-7B
+  model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/OpenThinker3-7B
   model_family: qwen3
   chat_template_kwargs:
     # OpenThinker3 is a Qwen3 reasoning model. Suppressing its think phase

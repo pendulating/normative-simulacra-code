@@ -43,7 +43,7 @@ defaults:
 
 # Surfaces in W&B as judge_mode:async on every child run.
 # JUDGE_SERVER_URL is the codebase-wide convention (privacylens / cirl /
-# grpo / launch scripts all use it, and conf/sweep/*.yaml export it to
+# grpo / launch scripts all use it, and project sweeps export it to
 # pin sidecar-port assignments per sweep half). JUDGE_BASE_URL is the
 # legacy alias for direct sidecar invocation — accepted as a fallback so
 # anyone still exporting it keeps working. No site default: set

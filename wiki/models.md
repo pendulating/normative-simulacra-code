@@ -9,13 +9,15 @@
 
 Shared across all dagspaces: `dagspaces/common/conf/model/<family>/<variant>.yaml`. Resolved via Hydra searchpath (`pkg://dagspaces.common.conf`). Override with `model=<family>/<variant>` on the command line.
 
+This project's fine-tuned checkpoints (sft-canonical*, sft-ci, sft-contentless-v6, m2-*, k3-*; 63 configs) are in `research/conf/common/model/<family>/` since split phase 3d, with the same names, so `model=qwen3.5-9b/m2-full-ckpt450` still works: the search-path plugin adds `research/conf/common` (listed in `pyproject.toml` `[tool.text-forward] conf-roots`). The VLM checkpoint `qwen3.5-9b/sft-ci-vlm` is in `research/conf/vlm_geoprivacy_bench/model/`. `scripts/models/build_canonical_sft_model_yamls.py` writes there.
+
 SLURM launchers: see `wiki/slurm-and-env.md` (cluster set in `cluster/conf/common/hydra/launcher/`, generic set in `dagspaces/common/conf/hydra/launcher/`). (The root `models/` and `launchers/` symlinks to these two folders were removed 2026-12-20.)
 
 Dagspace-local overrides (e.g. `dagspaces/vlm_geoprivacy_bench/conf/model/`) take precedence over shared when present. The two VLM dagspaces name their local configs with a `-vlm` suffix (`qwen3.5-9b/instruct-vlm`, `qwen3.5-9b/sft-ci-vlm`, `phi-4/multimodal-instruct-vlm`, …) so they do not shadow the shared config of the same name (renamed in 6a0c71a).
 
 ## Model zoo
 
-Weights live at `/share/ju/matt/zoo/models/<ModelName>/`. Existing entries:
+Weights live at `$TEXT_FORWARD_MODEL_ZOO/<ModelName>/` (`server.env`; on this cluster `/share/ju/matt/zoo/models`). Framework configs write `model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/<ModelName>`. Existing entries:
 
 ```
 Qwen3.5-{0.8,2,4,9,27}B, Qwen3.5-9B-SFT-CI, Qwen3.5-9B-SFT-from-2026-03-21
@@ -40,7 +42,7 @@ Minimal base model:
 ```yaml
 # @package _global_
 model:
-  model_source: /share/ju/matt/zoo/models/Qwen3.5-9B
+  model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/Qwen3.5-9B
   model_family: qwen3.5
   chat_template_kwargs:
     enable_thinking: false
@@ -53,14 +55,14 @@ model:
   concurrency: 1
 ```
 
-SFT/GRPO checkpoint variant (vLLM native LoRA):
+SFT/GRPO checkpoint variant (vLLM native LoRA; a project config, in `research/conf/common/model/`):
 
 ```yaml
 # @package _global_
 model:
-  model_source: /share/ju/matt/zoo/models/Qwen3.5-9B
+  model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/Qwen3.5-9B
   model_family: qwen3.5
-  lora_path: /share/ju/matt/normative-simulacra/multirun/.../sft_only/outputs/sft/checkpoint
+  lora_path: ${project_root:}/multirun/.../sft_only/outputs/sft/checkpoint
   chat_template_kwargs:
     enable_thinking: false
   engine_kwargs:

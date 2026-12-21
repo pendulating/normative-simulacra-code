@@ -36,6 +36,7 @@ API = {
         "MIRROR_SEGMENT", "SIDECAR_FILENAME", "derive_group_from_output_dir", "flatten_numeric",
     ],
     "dagspaces.common.model_registry": ["resolve_model_source"],
+    "dagspaces.common.paths": ["conf_roots"],
     "dagspaces.common.orchestrator": [
         "ArtifactRegistry", "NoOpLogger", "OrchestratorHooks", "StageExecutionContext",
         "StageResult", "build_run_config", "collect_outputs", "common_parent",

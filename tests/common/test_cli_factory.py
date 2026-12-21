@@ -108,3 +108,41 @@ def test_every_dagspace_cli_uses_the_factory():
             f"{dagspace}/cli.py declares its own @hydra.main again. Use "
             f"make_cli so the ensure_dotenv rationale stays in one place."
         )
+
+
+def test_the_entry_point_loads_server_env_before_hydra_composes(monkeypatch, capsys):
+    """Hydra resolves some ${oc.env:...} before main() runs (--cfg job --resolve,
+    a multirun's launcher, model configs' TEXT_FORWARD_MODEL_ZOO), so the entry
+    point loads server.env first. Importing a cli module must not load it."""
+    import sys
+
+    from hydra.core.global_hydra import GlobalHydra
+    from hydra.core.hydra_config import HydraConfig
+
+    from dagspaces.common import cli
+
+    calls = []
+
+    def fake_dotenv():
+        calls.append("dotenv")
+        os.environ["TEXT_FORWARD_MODEL_ZOO"] = "/zoo-from-server-env"
+
+    monkeypatch.delenv("TEXT_FORWARD_MODEL_ZOO", raising=False)
+    monkeypatch.setattr(cli, "ensure_dotenv", fake_dotenv)
+    main = cli.make_cli(lambda cfg: None, config_path=os.path.join(
+        REPO_ROOT, "dagspaces", "mmlu", "conf"))
+    assert calls == [], "building the entry point loaded server.env"
+
+    monkeypatch.setattr(sys, "argv", ["mmlu", "model=qwen3.5-9b/instruct",
+                                      "--cfg", "job", "--resolve"])
+    GlobalHydra.instance().clear()
+    try:
+        main()
+    finally:
+        # A Hydra run leaves its config set globally (with no output_dir after
+        # --cfg); later tests that ask HydraConfig would read it.
+        GlobalHydra.instance().clear()
+        HydraConfig.instance().cfg = None
+        os.environ.pop("TEXT_FORWARD_MODEL_ZOO", None)
+    assert calls == ["dotenv"]
+    assert "model_source: /zoo-from-server-env/Qwen3.5-9B" in capsys.readouterr().out

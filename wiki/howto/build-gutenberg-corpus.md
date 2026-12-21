@@ -11,7 +11,7 @@ work. The legacy stage still works for the curated 10-book COLM list.
 
 ## Cache layout
 
-Rooted at `$GUTENBERG_CACHE_ROOT` (default `/share/ju/matt/zoo/datasets/gutenberg_cache`):
+Rooted at `$GUTENBERG_CACHE_ROOT` (unset: `<project root>/data/gutenberg_cache`, since split phase 3d; this cluster's `server.env` sets `/share/ju/matt/zoo/datasets/gutenberg_cache`):
 
 ```
 catalog/catalog_latest.parquet    # Gutendex snapshot, sorted by download_count

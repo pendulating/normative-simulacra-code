@@ -63,6 +63,7 @@ re-uses the search path the parent computed and never re-runs the detection.
 
 from __future__ import annotations
 
+import functools
 import inspect
 import os
 from collections.abc import Callable
@@ -73,7 +74,7 @@ from omegaconf import DictConfig, OmegaConf
 
 from dagspaces.common.stage_utils import ensure_dotenv
 
-__all__ = ["make_cli"]
+__all__ = ["check_sweep_found", "make_cli"]
 
 
 def _caller_config_dir(caller_globals: dict[str, Any], config_path: str) -> str:
@@ -99,6 +100,29 @@ def _caller_config_dir(caller_globals: dict[str, Any], config_path: str) -> str:
             f"which is not a directory."
         )
     return config_dir
+
+
+def check_sweep_found(cfg: DictConfig) -> None:
+    """Refuse a ``+sweep=<name>`` that Hydra did not find as a config.
+
+    When no search-path folder has a ``sweep/`` group, Hydra reads
+    ``+sweep=<name>`` as a new key ``sweep: <name>`` and composes the defaults,
+    so a multirun would quietly evaluate the default model. Project sweeps live
+    in a project conf root (``research/conf/<dagspace>/sweep``), which the
+    search-path plugin adds; this happens when that root is not on.
+
+    Raises:
+        RuntimeError: if the config has a top-level string ``sweep``.
+    """
+    sweep = cfg.get("sweep") if isinstance(cfg, DictConfig) else None
+    if isinstance(sweep, str):
+        raise RuntimeError(
+            f"+sweep={sweep}: no sweep config of that name was found, so Hydra "
+            "added it as a plain key. Project sweeps are in a project conf root "
+            "([tool.text-forward] conf-roots, e.g. research/conf/<dagspace>/sweep): "
+            "run from the project, or check TEXT_FORWARD_PROJECT_ROOT, "
+            "TEXT_FORWARD_CONF_ROOTS and TEXT_FORWARD_NO_PROJECT_ROOTS."
+        )
 
 
 def make_cli(
@@ -134,6 +158,7 @@ def make_cli(
         # would skip it, and the downstream ${oc.env:...} interpolations
         # would then fail.
         ensure_dotenv()
+        check_sweep_found(cfg)
         print(OmegaConf.to_yaml(cfg))
         run(cfg)
 
@@ -143,8 +168,20 @@ def make_cli(
     decorated = hydra.main(
         version_base=None, config_path=config_dir, config_name=config_name
     )(main)
+
+    @functools.wraps(decorated)
+    def entry(*args: Any, **kwargs: Any) -> Any:
+        # Load server.env before Hydra composes, as image-forward's CLI does.
+        # Hydra resolves some ${oc.env:...} before main() runs: --cfg job
+        # --resolve, and in a multirun the launcher (the generic launchers
+        # read TEXT_FORWARD_HOME and TEXT_FORWARD_SLURM_*), and model configs
+        # read TEXT_FORWARD_MODEL_ZOO. Here and not at import, so importing a
+        # cli module (the tests do) does not load server.env.
+        ensure_dotenv()
+        return decorated(*args, **kwargs)
+
     # Record the resolved directory on the entry point. It makes the wrong-conf
     # failure mode visible without a Hydra run, and it is what
     # tests/common/test_cli_factory.py asserts on.
-    decorated.trawler_config_dir = config_dir
-    return decorated
+    entry.trawler_config_dir = config_dir
+    return entry

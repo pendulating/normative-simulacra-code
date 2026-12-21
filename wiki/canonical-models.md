@@ -14,7 +14,9 @@ says **which** models and **why**. If you are adding one, read
 ## The set
 
 Thirteen models. Every entry has a config under
-`dagspaces/common/conf/model/` and weights in `/share/ju/matt/zoo/models/`.
+`dagspaces/common/conf/model/` and weights in `$TEXT_FORWARD_MODEL_ZOO`
+(`/share/ju/matt/zoo/models/` on this cluster). Their fine-tuned checkpoints are
+in `research/conf/common/model/` since split phase 3d.
 Verified present 2026-07-13.
 
 ### Scale ladders — for scaling curves within a fixed family

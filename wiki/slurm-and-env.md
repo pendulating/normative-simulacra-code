@@ -58,7 +58,9 @@ JUDGE_SERVER_URL=http://...
 ```
 
 `GUTENBERG_CACHE_ROOT` is the durable on-disk cache for the Gutenberg corpus
-tool (catalog snapshots, raw texts, per-book chunks). See
+tool (catalog snapshots, raw texts, per-book chunks); unset, it is
+`<project root>/data/gutenberg_cache`. `TEXT_FORWARD_MODEL_ZOO` is the model zoo: every framework model config reads its
+weights from `${oc.env:TEXT_FORWARD_MODEL_ZOO}/<ModelName>`. See
 [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md).
 
 `JUDGE_SERVER_URL` is the standardized env var across all dagspaces (see commit 474b694).

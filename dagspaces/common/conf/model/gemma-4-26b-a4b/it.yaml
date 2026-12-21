@@ -33,7 +33,7 @@
 # it doubles collective cost for no per-replica gain (TP=4: 175.4 tok/s vs TP=2:
 # 178.5), so two TP=2 replicas beat one TP=4 replica 2:1 on the same 4 GPUs.
 model:
-  model_source: /share/ju/matt/zoo/models/Gemma-4-26B-A4B-it
+  model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/Gemma-4-26B-A4B-it
   model_family: gemma-4
   thinking_mode: off
   engine_kwargs:

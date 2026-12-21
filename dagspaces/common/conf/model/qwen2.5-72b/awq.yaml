@@ -1,6 +1,6 @@
 # @package _global_
 model:
-  model_source: /share/ju/matt/zoo/models/Qwen2.5-72B-Instruct-AWQ
+  model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/Qwen2.5-72B-Instruct-AWQ
   model_family: qwen2.5
   engine_kwargs:
     enable_chunked_prefill: true

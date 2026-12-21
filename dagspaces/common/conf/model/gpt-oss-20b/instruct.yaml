@@ -1,6 +1,6 @@
 # @package _global_
 model:
-  model_source: /share/ju/matt/zoo/models/GPT-OSS-20B
+  model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/GPT-OSS-20B
   model_family: gpt-oss
   chat_template_kwargs: {}
   engine_kwargs:

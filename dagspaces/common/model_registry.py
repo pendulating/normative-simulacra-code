@@ -1,6 +1,6 @@
 """Node-local model registry: redirect zoo model loads to a /scratch mirror.
 
-The model zoo lives on NFS (``/share/ju/matt/zoo/models``). Weight
+The model zoo (``$TEXT_FORWARD_MODEL_ZOO``) lives on NFS. Weight
 loading is bandwidth-bound sequential reads paid on every vLLM engine
 spin-up and every training start, so the canonical models are mirrored to
 node-local /scratch by ``scripts/ops/sync_model_registry_to_scratch.sh`` (one
@@ -12,7 +12,7 @@ Contract:
 
 - Resolution happens at the LOAD BOUNDARY only (``from_pretrained`` /
   vLLM engine kwargs). Hydra configs, wandb records, and run metadata keep
-  the canonical /share path.
+  the canonical zoo path.
 - The mirror preserves the zoo basename, so every path-substring heuristic
   (harmony detection, reasoning-parser detection, AWQ detection, checkpoint
   naming) behaves identically on the resolved path.

@@ -5,7 +5,7 @@
 ```bash
 # Standard HF download
 huggingface-cli download <org>/<ModelName> \
-  --local-dir /share/ju/matt/zoo/models/<ModelName> \
+  --local-dir $TEXT_FORWARD_MODEL_ZOO/<ModelName> \
   --local-dir-use-symlinks False
 
 # For gated models, login first:  huggingface-cli login
@@ -15,7 +15,7 @@ By convention, `<ModelName>` matches the HF repo leaf (e.g. `Qwen3.5-9B`, `Phi-4
 
 ## 2. Create the model yaml
 
-Path: `dagspaces/common/conf/model/<family>/<variant>.yaml`.
+Path: `dagspaces/common/conf/model/<family>/<variant>.yaml` for a model from the zoo. A checkpoint this project trained (`sft-*`, `grpo-*`, `m2-*`, `k3-*`) is a project config: `research/conf/common/model/<family>/<variant>.yaml` (split phase 3d), with its paths under `${project_root:}`.
 
 Directory naming: `<family>` = model family (e.g. `qwen3.5-9b`, `gemma-3-12b`). Variants: `base`, `instruct`, `it`, `sft-ci`, `grpo-*`, `awq`, etc.
 
@@ -24,7 +24,7 @@ Template:
 ```yaml
 # @package _global_
 model:
-  model_source: /share/ju/matt/zoo/models/<ModelName>
+  model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/<ModelName>
   model_family: <family_tag>           # used for W&B tagging
   chat_template_kwargs:
     enable_thinking: false             # true only if model natively has <think> and you want to keep it

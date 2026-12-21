@@ -9,6 +9,9 @@ same config directory each ``dagspaces/<name>/cli.py`` hands Hydra:
 * every model config against two reference dagspaces (an eval and training),
   plus each dagspace's own ``conf/model`` against that dagspace.
 
+Sweeps and models are also listed from the project conf roots
+(``[tool.text-forward] conf-roots``), where the search-path plugin finds them.
+
 Each config is written three ways, keys sorted:
 
 * ``*.job.yaml``: unresolved, as ``--cfg job`` prints it;
@@ -42,6 +45,7 @@ from omegaconf import DictConfig, OmegaConf, open_dict
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
+from dagspaces.common.paths import conf_roots  # noqa: E402
 from dagspaces.common.stage_utils import (  # noqa: E402
     ensure_dotenv,
     register_project_root_resolver,
@@ -79,6 +83,17 @@ def dagspaces() -> dict[str, Path]:
 
 def _yaml_names(root: Path) -> list[str]:
     return sorted(str(p.relative_to(root).with_suffix("")) for p in root.rglob("*.yaml"))
+
+
+def _group_names(framework_dir: Path, project_sub: str, group: str) -> list[str]:
+    """The configs of ``group`` in a framework conf folder and in each project
+    conf root's ``<project_sub>/<group>`` (the search-path plugin's folders),
+    so a config that moved to ``research/conf`` (split phase 3d) is still listed."""
+    names: list[str] = []
+    for d in [framework_dir / group, *(r / project_sub / group for r in conf_roots())]:
+        if d.is_dir():
+            names += [n for n in _yaml_names(d) if n not in names]
+    return sorted(names)
 
 
 def _sweep_jobs(conf_dir: Path, sweep: str) -> list[list[str]]:
@@ -145,7 +160,7 @@ def main() -> int:
     _install_resolvers()
     record = {"composed": 0, "compose_errors": {}, "resolve_errors": {}, "cases": {}}
     t0 = time.time()
-    common_models = _yaml_names(REPO / "dagspaces/common/conf/model")
+    common_models = _group_names(REPO / "dagspaces/common/conf", "common", "model")
 
     for ds, ds_dir in sorted(dagspaces().items()):
         conf = ds_dir / "conf"
@@ -153,7 +168,7 @@ def main() -> int:
         cases: list[tuple[list[str], Path]] = [([], base / "default")]
         for p in _yaml_names(conf / "pipeline") if (conf / "pipeline").is_dir() else []:
             cases.append(([f"pipeline={p}"], base / "pipeline" / p))
-        for s in _yaml_names(conf / "sweep") if (conf / "sweep").is_dir() else []:
+        for s in _group_names(conf, ds, "sweep"):
             try:
                 jobs = _sweep_jobs(conf, s)
             except Exception as exc:  # noqa: BLE001
@@ -163,8 +178,7 @@ def main() -> int:
                 label = ",".join(o.split("=", 1)[1].replace("/", "__") for o in job[1:]) or "single"
                 cases.append((job, base / "sweep" / s / label))
         models = list(common_models) if ds in MODEL_REFERENCE_DAGSPACES else []
-        if (conf / "model").is_dir():
-            models += [m for m in _yaml_names(conf / "model") if m not in models]
+        models += [m for m in _group_names(conf, ds, "model") if m not in models]
         for m in models:
             cases.append(([f"model={m}"], base / "model" / m))
         record["cases"][ds] = len(cases)

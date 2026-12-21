@@ -102,7 +102,7 @@ Naming trap: the core's weight key is `"outcome"`, but `core_mode` defaults to `
 
 ### Shared Configuration
 
-Model configs live in `dagspaces/common/conf/` and are resolved by all dagspaces via Hydra searchpath (`pkg://dagspaces.common.conf`). Dagspace-local `conf/model/` or `conf/hydra/launcher/` overrides take precedence when present. This cluster's SLURM launchers are in `cluster/conf/common/hydra/launcher/` (split phase 3c); they take the place, by name, of the generic set in `dagspaces/common/conf/hydra/launcher/` (`local`, `slurm_cpu`, `slurm_gpu_{1,2,4}x`, `slurm_train_{1..4}x`, `slurm_monitor`; site settings from `server.env`, `TEXT_FORWARD_SLURM_{PARTITION,ACCOUNT,QOS,CONSTRAINT,EXCLUDE}`). `pyproject.toml` `[tool.text-forward] conf-roots` puts `cluster/conf` on every dagspace's search path through `hydra_plugins/text_forward_searchpath`. Stage job names are `<TEXT_FORWARD_JOB_PREFIX, default $USER>-<job>`.
+Model configs live in `dagspaces/common/conf/` and are resolved by all dagspaces via Hydra searchpath (`pkg://dagspaces.common.conf`). Dagspace-local `conf/model/` or `conf/hydra/launcher/` overrides take precedence when present. This cluster's SLURM launchers are in `cluster/conf/common/hydra/launcher/` (split phase 3c); they take the place, by name, of the generic set in `dagspaces/common/conf/hydra/launcher/` (`local`, `slurm_cpu`, `slurm_gpu_{1,2,4}x`, `slurm_train_{1..4}x`, `slurm_monitor`; site settings from `server.env`, `TEXT_FORWARD_SLURM_{PARTITION,ACCOUNT,QOS,CONSTRAINT,EXCLUDE}`). `pyproject.toml` `[tool.text-forward] conf-roots` puts `cluster/conf` and `research/conf` on every dagspace's search path through `hydra_plugins/text_forward_searchpath`. Since phase 3d the project's checkpoint model configs are in `research/conf/common/model/` and the eval_all paper sweeps in `research/conf/eval_all/sweep/`, under the same names; framework model configs read weights from `${oc.env:TEXT_FORWARD_MODEL_ZOO}`. Stage job names are `<TEXT_FORWARD_JOB_PREFIX, default $USER>-<job>`.
 
 Site-specific settings (SLURM partition, project paths, NCCL) are in `server.env`, loaded automatically by `ensure_dotenv()`. Copy `server.env.example` to `server.env` for a new cluster.
 
@@ -143,9 +143,9 @@ Site-specific settings (SLURM partition, project paths, NCCL) are in `server.env
 5. Optionally add prompt config in `conf/prompt/`
 
 ## Adding a New Model
-1. Download to `/share/ju/matt/zoo/models/<ModelName>/`
-2. Create `dagspaces/common/conf/model/<model-family>/<variant>.yaml` with `@package _global_` format (e.g., `qwen3.5-9b/base.yaml`, `qwen3.5-9b/sft-ci.yaml`)
-3. Use with any dagspace: `model=<model-family>/<variant>` (e.g., `model=qwen3.5-9b/base`)
+1. Download to `$TEXT_FORWARD_MODEL_ZOO/<ModelName>/` (the zoo folder from `server.env`)
+2. Create `dagspaces/common/conf/model/<model-family>/<variant>.yaml` with `@package _global_` format and `model_source: ${oc.env:TEXT_FORWARD_MODEL_ZOO}/<ModelName>` (e.g., `qwen3.5-9b/base.yaml`). A fine-tuned checkpoint of this project (sft-*, m2-*, k3-*) goes in `research/conf/common/model/<model-family>/` instead (split phase 3d), with paths under `${project_root:}`; `tests/common/test_model_configs.py` keeps framework model configs free of them.
+3. Use with any dagspace: `model=<model-family>/<variant>` (e.g., `model=qwen3.5-9b/base`, `model=qwen3.5-9b/m2-full-ckpt450`)
 
 ## Key Dependencies
 hydra-core, hydra-submitit-launcher, omegaconf, vllm (>=0.17.0), pandas, pyarrow, wandb, torch, transformers, sentence-transformers, trl, peft

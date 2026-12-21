@@ -106,7 +106,7 @@ Each dagspace is a self-contained pipeline with `cli.py` (Hydra entry), `orchest
 
 ### Model Configs
 
-Models live under `dagspaces/common/conf/model/{family}/{variant}.yaml` and this cluster's SLURM launchers under `cluster/conf/common/hydra/launcher/`, which take the place of the generic ones in `dagspaces/common/conf/hydra/launcher/`. A dagspace's own `conf/model/` or `conf/hydra/launcher/` takes precedence. (The root `models/` and `launchers/` symlinks to these folders were removed 2026-12-20.)
+Models live under `dagspaces/common/conf/model/{family}/{variant}.yaml` (weights from `${oc.env:TEXT_FORWARD_MODEL_ZOO}`), the project's fine-tuned checkpoints (sft-*, m2-*, k3-*) under `research/conf/common/model/{family}/`, and this cluster's SLURM launchers under `cluster/conf/common/hydra/launcher/`, which take the place of the generic ones in `dagspaces/common/conf/hydra/launcher/`. A dagspace's own `conf/model/` or `conf/hydra/launcher/` takes precedence. (The root `models/` and `launchers/` symlinks to these folders were removed 2026-12-20.)
 
 Organized as `{family}/{variant}.yaml`:
 
@@ -180,7 +180,7 @@ python -m dagspaces.goldcoin_hipaa.cli pipeline=full_eval model=qwen3.5-9b/base 
 Hydra sweeps with `submitit_slurm` submit one SLURM job per model, with `array_parallelism` capping concurrency:
 
 ```bash
-# Pre-configured sweeps (see dagspaces/eval_all/conf/sweep/)
+# Pre-configured sweeps (see research/conf/eval_all/sweep/)
 python -m dagspaces.eval_all.cli --multirun +sweep=eval_canonical_instruct     # 11 canonical models, un-fine-tuned
 python -m dagspaces.eval_all.cli --multirun +sweep=eval_canonical_sft_gemma4   # the same 11 after SFT
 
@@ -192,7 +192,7 @@ python -m dagspaces.eval_all.cli --multirun \
 
 ## Configuration
 
-- **Model configs** in `dagspaces/common/conf/model/{family}/{variant}.yaml` — shared via Hydra searchpath
+- **Model configs** in `dagspaces/common/conf/model/{family}/{variant}.yaml` — shared via Hydra searchpath; checkpoint configs and paper sweeps in `research/conf/` (a project conf root)
 - **SLURM launchers**: a generic set in `dagspaces/common/conf/hydra/launcher/` (site settings from `server.env`), and this cluster's in `cluster/conf/common/hydra/launcher/`, which take their place by name
 - **Pipeline DAGs** in each dagspace's `conf/pipeline/` — define stage graph + per-node overrides
 - **Judge servers** configured via `JUDGE_URL` / `JUDGE_SERVER_URL` env vars or sweep setup blocks

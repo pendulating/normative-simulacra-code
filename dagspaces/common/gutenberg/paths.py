@@ -7,12 +7,21 @@ from pathlib import Path
 
 from ..stage_utils import ensure_dotenv
 
-DEFAULT_CACHE_ROOT = "/share/ju/matt/zoo/datasets/gutenberg_cache"
+#: The cache folder under the project root when ``GUTENBERG_CACHE_ROOT`` is
+#: unset (the benchmark data also defaults to ``<project root>/data/``).
+DEFAULT_CACHE_SUBDIR = Path("data") / "gutenberg_cache"
 
 
 def cache_root() -> Path:
+    """``$GUTENBERG_CACHE_ROOT``, else ``<project root>/data/gutenberg_cache``."""
     ensure_dotenv()
-    root = Path(os.environ.get("GUTENBERG_CACHE_ROOT", DEFAULT_CACHE_ROOT))
+    env = os.environ.get("GUTENBERG_CACHE_ROOT")
+    if env:
+        root = Path(env)
+    else:
+        from ..paths import project_root
+
+        root = project_root() / DEFAULT_CACHE_SUBDIR
     root.mkdir(parents=True, exist_ok=True)
     return root
 
