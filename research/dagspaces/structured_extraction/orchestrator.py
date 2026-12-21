@@ -423,6 +423,15 @@ def run_experiment(cfg: DictConfig) -> None:
                         if outcome == "error":
                             raise RuntimeError(f"SLURM job {job.job_id} failed:\n{payload}")
                         job_result = payload
+                    # A failed stage returns its traceback as text; say so, rather
+                    # than failing on job_result["outputs"] with a TypeError that
+                    # hides it (the same check as the framework's run loop).
+                    if not isinstance(job_result, dict):
+                        raise RuntimeError(
+                            f"SLURM job {job.job_id} for node '{node.key}' returned "
+                            f"unexpected result type {type(job_result).__name__}: "
+                            f"{str(job_result)[-2000:]}"
+                        )
 
                     result = StageResult(
                         outputs=job_result["outputs"],

@@ -90,3 +90,22 @@ def clean_for_parquet(
             print(f"[{stage_name}] Dropped problematic column: {col}")
 
     return df
+
+
+def as_list(value: Any) -> list:
+    """A list column's value, whether it holds a list or its JSON text.
+
+    A stage's output goes through the framework's writer, which stores every
+    list and dict column as JSON text, so a column a reasoning stage wrote as a
+    list reaches the next stage as a string. ``list()`` of that string is a
+    list of characters: a 3-entry ``[true, true, true]`` became 18 entries in
+    the first g3 smoke run (2026-12-21).
+    """
+    if value is None:
+        return []
+    if isinstance(value, str):
+        decoded = json.loads(value)
+        if not isinstance(decoded, list):
+            raise ValueError(f"expected a JSON list, got {type(decoded).__name__}: {value[:80]!r}")
+        return decoded
+    return list(value)

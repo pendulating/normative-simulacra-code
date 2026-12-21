@@ -442,3 +442,43 @@ def test_shipped_extraction_prompts_pass_the_guards(monkeypatch, stage_mod, key,
     run = getattr(stage_mod, "run_ci_extraction_stage", None) or stage_mod.run_norm_extraction_stage
     run(reasoning, cfg)
     assert len(seen) == 1 and "{{" not in seen[0]
+
+
+# The reasoning table reaches the extraction stage through the framework's
+# writer, which stores list columns as JSON text. The first g3 smoke run
+# (2026-12-21) stopped at "3 norms but 18 norm_snippet_in_chunk entries":
+# list() of the string '[true, true, true]'.
+def _through_the_writer(df: pd.DataFrame, tmp_path) -> pd.DataFrame:
+    from dagspaces.common.orchestrator import save_stage_outputs
+
+    path = tmp_path / "reasoning.parquet"
+    save_stage_outputs(df, {"dataset": str(path)})
+    return pd.read_parquet(path)
+
+
+def test_norm_extraction_reads_the_written_reasoning_table(monkeypatch, tmp_path):
+    reasoning = _norm_reasoning_table(monkeypatch, {
+        0: (_norm_reasoning_json([_norm_entry(QUOTE), _norm_entry("Not in chunk.")]), "stop"),
+    })
+    written = _through_the_writer(reasoning, tmp_path)
+    assert isinstance(written.iloc[0]["norm_snippet_in_chunk"], str)  # what the stage receives
+    one_norm = json.dumps({"norms": [_norm("a sister", "A sister must keep a sister's confidence.")]})
+    engine = ScriptedEngine(lambda u, m: (one_norm, "stop"))
+    monkeypatch.setattr(norm_ext_mod, "run_vllm_inference", engine)
+    out = norm_ext_mod.run_norm_extraction_stage(
+        written, _cfg("prompt_norm_extraction", TestNormExtraction.TEMPLATE))
+    assert len(engine.calls) == 1
+    assert list(out["norm_index"].dropna()) == [0]
+
+
+def test_ci_extraction_reads_the_written_reasoning_table(monkeypatch, tmp_path):
+    reasoning = _ci_reasoning_table(monkeypatch, {
+        0: (_ci_reasoning_json([_ci_entry(QUOTE, novel=True), _ci_entry("Not in the chunk at all.")]), "stop"),
+    })
+    written = _through_the_writer(reasoning, tmp_path)
+    assert isinstance(written.iloc[0]["ci_snippet_in_chunk"], str)
+    engine = ScriptedEngine(lambda u, m: (_ci_flow_json(novel=True), "stop"))
+    monkeypatch.setattr(ci_ext_mod, "run_vllm_inference", engine)
+    out = ci_ext_mod.run_ci_extraction_stage(written, _cfg("prompt_ci_extraction", TestCIExtraction.TEMPLATE))
+    assert len(engine.calls) == 1
+    assert list(out["ci_flow_index"].dropna()) == [0]

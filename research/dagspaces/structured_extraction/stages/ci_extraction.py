@@ -33,7 +33,7 @@ from pydantic import ValidationError
 from dagspaces.common.vllm_inference import run_vllm_inference
 
 from ..ci_schema import CIExtractionResult, CIReasoningList
-from ._utils import announce_prompt, clean_for_parquet
+from ._utils import announce_prompt, as_list, clean_for_parquet
 
 # Reasoning-stage columns that this stage or run_vllm_inference would overwrite.
 _REASONING_OUTPUT_RENAMES = {
@@ -106,7 +106,7 @@ def expand_flows(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     n_skipped = 0
     for _, row in exchange.iterrows():
         flows = CIReasoningList.model_validate_json(row["ci_reasoning_json"]).flows
-        in_chunk = list(row["ci_snippet_in_chunk"])
+        in_chunk = as_list(row["ci_snippet_in_chunk"])
         if len(in_chunk) != len(flows):
             raise RuntimeError(
                 f"[ci_extraction] gutenberg_id={row['gutenberg_id']} chunk_id={row['chunk_id']}: "

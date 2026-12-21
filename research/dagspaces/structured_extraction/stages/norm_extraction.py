@@ -53,7 +53,7 @@ from ..norm_schema import (
     RazNormReasoningList,
     norm_extraction_decoding_schema,
 )
-from ._utils import announce_prompt, clean_for_parquet
+from ._utils import announce_prompt, as_list, clean_for_parquet
 
 # Reasoning-stage columns that this stage or run_vllm_inference would overwrite.
 _REASONING_OUTPUT_RENAMES = {
@@ -134,7 +134,7 @@ def expand_norms(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     n_skipped = 0
     for _, row in content.iterrows():
         norms = RazNormReasoningList.model_validate_json(row["norm_reasoning_json"]).norms
-        in_chunk = list(row["norm_snippet_in_chunk"])
+        in_chunk = as_list(row["norm_snippet_in_chunk"])
         if len(in_chunk) != len(norms):
             raise RuntimeError(
                 f"[norm_extraction] gutenberg_id={row['gutenberg_id']} chunk_id={row['chunk_id']}: "
