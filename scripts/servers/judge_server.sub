@@ -15,9 +15,9 @@
 #SBATCH --output=.slurm_jobs/judge-server/%j.out
 #SBATCH --error=.slurm_jobs/judge-server/%j.err
 
-# Standalone vLLM judge server for online R_ground.
+# Standalone vLLM judge server: an OpenAI-compatible endpoint for the LLM judges.
 #
-# Default model: Qwen3-32B-AWQ (fits on 1 GPU, no TP needed).
+# Default model: <zoo>/Gemma-4-31B-it, bf16 at TP=2 (see the memory note above).
 # Override with JUDGE_MODEL= and JUDGE_TP= env vars.
 #
 # For TP>1 the script prints the GPU topology and notes when the GPUs sit on

@@ -20,9 +20,8 @@ evaluation harness.
 Underlying OpenAI API docs are mirrored at
 [`integrations/openai-batch-api.md`](openai-batch-api.md).
 
-<!-- TODO(split): the `scripts/batch_judging/` tools named below are not yet
-assigned to text-forward's `scripts/` in the split plan. Until they are, they
-stay with the project that ran the evals. -->
+The tools named below are in text-forward's `scripts/batch_judging/`; they
+import only framework code.
 
 ## Architecture
 
