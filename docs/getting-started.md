@@ -41,6 +41,8 @@ Check the install with the tests that need no GPU, SLURM or local data:
 pytest -m "not gpu and not slurm and not data"
 ```
 
+CI (`.github/workflows/ci.yml`) runs the same selection and `ruff check .`.
+
 ## 2. Write server.env
 
 ```bash

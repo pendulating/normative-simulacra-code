@@ -1,0 +1,50 @@
+# CI of the framework: the tests with no GPU, no SLURM and no local data, and
+# the lint gate. Modeled on image-forward's .github/workflows/ci.yml.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      # As in image-forward, CI installs the locked CUDA wheels (torch, vLLM,
+      # FlashInfer) from uv.lock, not a CPU-only stand-in: they install and
+      # import on a CPU runner, and a test that needs a GPU is marked `gpu`.
+      # The wheels need about 12 GB.
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      # ASSUMPTION (split phase 4/5): the extras names come from the core +
+      # extras rewrite of pyproject.toml (train, judge, embed, vision, wandb,
+      # notebooks, dev), with pytest in `dev`. `notebooks` is left out: no
+      # test imports marimo. `--frozen` needs uv.lock regenerated for that
+      # pyproject; with a stale lock the install step fails. Update this list
+      # if the extras change.
+      - name: Install
+        run: >
+          uv sync --frozen
+          --extra train --extra judge --extra embed --extra vision --extra wandb --extra dev
+      # The selection of a clean clone (conftest.py describes the markers).
+      - name: Tests
+        run: uv run --frozen pytest -q -m "not gpu and not slurm and not data"
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      # pyproject.toml [tool.ruff.lint] sets the rules: BLE001 and S110 (no new
+      # silent exception swallowing) and F821 (undefined names). Its
+      # per-file-ignores block is a debt ledger, so the rules act as a ratchet:
+      # a new violation, in a new file or in a file that leaves the list,
+      # fails this step. Do not add a line there to make CI pass.
+      - name: Ruff
+        run: uvx ruff check .
