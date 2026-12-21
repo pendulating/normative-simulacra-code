@@ -32,7 +32,7 @@ CONF_DIR = Path(research.dagspaces.structured_extraction.__file__).parent / "con
 
 PIPELINE = "fiction_flows_prefetched"
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 M2_TRACES = ROOT / (
     "multirun/2026-07-28_grpo_m2_full/21-31-11/cell=full/"
     "grpo_only_online_external/outputs/grpo/checkpoint/reward_traces.jsonl"

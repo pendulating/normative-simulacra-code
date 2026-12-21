@@ -56,18 +56,11 @@ echo "[sync_venv] $SRC -> $DST (jobs=$JOBS)"
 start=$SECONDS
 
 # A mirror without a marker is partial/stale garbage from an interrupted sync;
-# a marker for a different src venv means the name collided. Start clean.
-# A marker written before the 2026-10 move off /share/pierson names this same
-# venv under its old path. Re-sync in place; the rsync --delete pass below
-# brings the mirror to parity with the venv on /share/ju.
+# a marker for a different src venv means the name collided (or the venv
+# moved): refuse, and let the operator remove the mirror.
 if [ -e "$DST/.sync_complete" ] && ! grep -q "src=$SRC\$" "$DST/.sync_complete"; then
-  _moved_src=$(sed -n 's/.*src=//p' "$DST/.sync_complete" | sed 's#^/share/pierson/matt/UAIR/#/share/ju/matt/normative-simulacra/#; s#^/share/pierson/matt/#/share/ju/matt/#')
-  if [ "$_moved_src" = "$SRC" ]; then
-    echo "[sync_venv] marker predates the /share/pierson -> /share/ju move ($(cat "$DST/.sync_complete")); re-syncing in place"
-  else
-    echo "sync_venv_to_scratch: $DST mirrors a different venv ($(cat "$DST/.sync_complete")) — refusing" >&2
-    exit 1
-  fi
+  echo "sync_venv_to_scratch: $DST mirrors a different venv ($(cat "$DST/.sync_complete")) — refusing; remove $DST to re-sync" >&2
+  exit 1
 fi
 rm -f "$DST/.sync_complete"
 

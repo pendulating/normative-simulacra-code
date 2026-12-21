@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 import time
 from datetime import datetime, timezone
@@ -34,7 +35,11 @@ GUTENBERG_HTML_URL_TEMPLATES = (
     "https://www.gutenberg.org/cache/epub/{gid}/pg{gid}.html",
     "https://www.gutenberg.org/files/{gid}/{gid}-h/{gid}-h.htm",
 )
-USER_AGENT = "TrawlerPipeline/1.0 (COLM 2026 research; mwf62@cornell.edu)"
+# gutenberg.org asks bulk clients to identify themselves. A site adds a contact
+# (an email or URL) with TEXT_FORWARD_HTTP_CONTACT in server.env; the framework
+# sends none by default.
+_CONTACT = os.environ.get("TEXT_FORWARD_HTTP_CONTACT", "").strip()
+USER_AGENT = "text-forward/0.1 (research corpus builder" + (f"; {_CONTACT})" if _CONTACT else ")")
 REQUEST_TIMEOUT = 60
 INTER_REQUEST_DELAY_S = 1.0  # be polite to gutenberg.org
 # HTML-derived books that come back smaller than this are almost certainly

@@ -10,7 +10,7 @@ import pytest
 from omegaconf import OmegaConf
 
 from research.dagspaces.structured_extraction.stages import abstraction as ab
-from tests.structured_extraction._engine import ScriptedEngine
+from tests.research.structured_extraction._engine import ScriptedEngine
 
 
 def _linking_table() -> pd.DataFrame:

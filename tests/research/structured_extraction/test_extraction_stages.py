@@ -26,7 +26,7 @@ import pandas as pd
 import pytest
 from omegaconf import OmegaConf
 
-from tests.structured_extraction._engine import ScriptedEngine
+from tests.research.structured_extraction._engine import ScriptedEngine
 from research.dagspaces.structured_extraction.stages import (
     ci_extraction as ci_ext_mod,
     ci_reasoning as ci_rsn_mod,

@@ -40,7 +40,7 @@ defaults:
 # (defaults-list order), silently clobbering every pipeline's prompt
 # selection — that exact bug shipped ALL fiction extraction runs from
 # 2026-03-09 (fb7256e) to 2026-07-12 with the prescriptive prompts.
-# Guarded by tests/structured_extraction/test_prompt_wiring.py. To force a
+# Guarded by tests/research/structured_extraction/test_prompt_wiring.py. To force a
 # variant from the CLI, append a group default (merges last, wins over the
 # pipeline): `+prompt@prompt_ci_reasoning=ci_reasoning_fiction`.
 prompt_norm_reasoning: ${prompt_norm_reasoning_prescriptive}

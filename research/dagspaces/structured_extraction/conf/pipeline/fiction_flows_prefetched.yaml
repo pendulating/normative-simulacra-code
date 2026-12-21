@@ -15,7 +15,7 @@
 defaults:
   - override /hydra/launcher: slurm_monitor
 
-# Guarded by tests/structured_extraction/test_prompt_wiring.py.
+# Guarded by tests/research/structured_extraction/test_prompt_wiring.py.
 prompt_ci_reasoning: ${prompt_ci_reasoning_fiction}
 prompt_ci_extraction: ${prompt_ci_extraction_fiction}
 

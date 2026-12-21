@@ -1,6 +1,5 @@
 #!/bin/bash
 #SBATCH --job-name=judge-sidecar
-#SBATCH --partition=pierson
 #SBATCH --gres=none
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=4G

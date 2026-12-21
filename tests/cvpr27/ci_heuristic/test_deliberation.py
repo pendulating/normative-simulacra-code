@@ -21,7 +21,7 @@ from cvpr27.dagspaces.ci_heuristic.deliberation import (
     stakeholder_set,
 )
 from cvpr27.dagspaces.ci_heuristic.stages.traverse import run_traversal
-from tests.ci_heuristic.test_traverse import MINIMAL_ARTIFACTS, _cases_df
+from tests.cvpr27.ci_heuristic.test_traverse import MINIMAL_ARTIFACTS, _cases_df
 
 
 class TestAggregation:

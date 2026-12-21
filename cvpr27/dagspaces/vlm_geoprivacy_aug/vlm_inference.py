@@ -17,7 +17,7 @@ benchmark corrections that never reached this dagspace, in
 ``model_prompts.py``, ``stages/granularity_judge.py``, and
 ``stages/compute_metrics.py``. Those three files are now shared, not copied.
 If you correct a defect in the benchmark module, apply it here as well.
-``tests/vlm_geoprivacy_aug/test_bench_sharing.py`` guards the shared files;
+``tests/cvpr27/vlm_geoprivacy_aug/test_bench_sharing.py`` guards the shared files;
 it cannot guard this one.
 """
 

@@ -82,14 +82,15 @@ def main() -> int:
                     help="eval_all cell dir (the one holding privacylens/). Repeatable.")
     ap.add_argument("--execute", action="store_true",
                     help="Actually judge and write. Default is a dry run.")
-    ap.add_argument("--judge-url",
-                    default=os.environ.get("JUDGE_SERVER_URL",
-                                           "http://klara.tech.cornell.edu:8002"))
+    ap.add_argument("--judge-url", default=os.environ.get("JUDGE_SERVER_URL"),
+                    help="Judge server base URL (default: $JUDGE_SERVER_URL).")
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--items-only", action="store_true",
                     help="Only (re)write recovered_items.parquet for cells that "
                          "were already judged. No judge calls, no metrics.")
     args = ap.parse_args()
+    if not args.judge_url and args.execute:
+        ap.error("--judge-url or JUDGE_SERVER_URL is required with --execute")
 
     mode = "ITEMS-ONLY" if args.items_only else ("EXECUTE" if args.execute else "DRY RUN")
     print(f"{mode} — judge: {args.judge_url}\n")

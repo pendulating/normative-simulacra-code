@@ -1031,7 +1031,7 @@ research/dagspaces/sae_ontology/
 ├── runners/           # merge_checkpoint, ontology_build, ontology_cluster,
 └── stages/            #   activation_cache
 cluster/conf/common/hydra/launcher/slurm_sae_1x.yaml     # the SAE venv launcher
-tests/sae_ontology/    # 5 files, 112 tests
+tests/research/sae_ontology/    # 5 files, 112 tests
 ```
 
 Run it:

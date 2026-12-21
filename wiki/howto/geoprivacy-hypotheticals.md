@@ -101,7 +101,7 @@ write variants for the cross product by hand if needed before then.
 
 ## Invariants the tests enforce
 
-`pytest tests/vlm_geoprivacy_aug/` (no GPU needed):
+`pytest tests/cvpr27/vlm_geoprivacy_aug/` (no GPU needed):
 
 - A `None`/baseline hypothetical leaves the prompt **byte-identical** to
   the un-augmented benchmark, so `hypotheticals=none` runs are directly

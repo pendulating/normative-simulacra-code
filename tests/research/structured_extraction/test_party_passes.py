@@ -22,7 +22,7 @@ from research.dagspaces.structured_extraction import party_linking_schema as pls
 from research.dagspaces.structured_extraction.stages import party_candidates as pc
 from research.dagspaces.structured_extraction.stages import party_passes as pp
 from tests.site_paths import env_path
-from tests.structured_extraction._engine import ScriptedEngine
+from tests.research.structured_extraction._engine import ScriptedEngine
 
 PARA_0 = "Elizabeth told Jane the news. The narrator watched Lizzy closely."
 PARA_1 = "Mr. Darcy heard of it later."
