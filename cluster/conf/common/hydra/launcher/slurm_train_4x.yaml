@@ -2,12 +2,13 @@
 # Derived from the since-removed slurm_gpu_4x_16cpu, with training-specific settings.
 _target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
 submitit_folder: ${hydra.sweep.dir}/.submitit/%j
-timeout_min: 4320
+timeout_min: 1440  # 1 day: the g3 QOS limit (MaxWall 1-00:00:00)
 nodes: 1
 tasks_per_node: 1
 cpus_per_task: 8
 mem_gb: ${runtime.job_memory_gb}
-partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,pierson}
+partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,null}
+qos: ${oc.env:TEXT_FORWARD_SLURM_QOS_MULTI_GPU,null}
 array_parallelism: 1
 gpus_per_node: 4
 name: ${experiment.name}
