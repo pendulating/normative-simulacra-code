@@ -10,7 +10,7 @@ The engineering wiki at `wiki/` (`/share/ju/matt/normative-simulacra/wiki/`) is 
 
 ## Project Overview
 
-This repo (`normative-simulacra`, formerly `trawler`) is the project for a COLM 2026 paper: *"Reinforcing privacy reasoning in LLMs via normative simulacra."* The paper proposes a method to teach LLMs contextual integrity (CI) reasoning by: (1) extracting structured normative representations from fiction novels, (2) fine-tuning via SFT then GRPO (with a KTO arm) against a modular reward grounded in each text's normative universe, and (3) evaluating on five CI-aligned benchmarks. It runs on text-forward, a DAG framework using vLLM for multi-GPU inference, Hydra for configuration, and SLURM for cluster execution. Python 3.12 only.
+This repo (GitHub `pendulating/normative-simulacra-code`, formerly `trawler`; distribution `normative-simulacra`) is the project for a COLM 2026 paper (`pendulating/normative-simulacra` is the separate public results explorer the papers cite): *"Reinforcing privacy reasoning in LLMs via normative simulacra."* The paper proposes a method to teach LLMs contextual integrity (CI) reasoning by: (1) extracting structured normative representations from fiction novels, (2) fine-tuning via SFT then GRPO (with a KTO arm) against a modular reward grounded in each text's normative universe, and (3) evaluating on five CI-aligned benchmarks. It runs on text-forward, a DAG framework using vLLM for multi-GPU inference, Hydra for configuration, and SLURM for cluster execution. Python 3.12 only.
 
 ## Common Commands
 

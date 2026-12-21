@@ -102,7 +102,7 @@ the checkpoint config here. Project pages are in [`wiki/`](wiki/README.md).
 
 ```bash
 git clone git@github.com:pendulating/text-forward.git
-git clone git@github.com:pendulating/normative-simulacra.git && cd normative-simulacra
+git clone git@github.com:pendulating/normative-simulacra-code.git normative-simulacra && cd normative-simulacra
 # Canonical venv name — all launchers/scripts expect .venv-vllm025cu129
 # (see server.env TEXT_FORWARD_VENV_ACTIVATE). NB: use `uv pip install`, never
 # `uv add`/`uv sync`, which prune this non-lock-managed venv.
