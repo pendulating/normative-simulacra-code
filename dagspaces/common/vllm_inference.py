@@ -236,22 +236,23 @@ def _split_row(
 
 
 def get_pcie_nccl_env_vars() -> dict[str, str]:
-    """Return NCCL environment variables required for PCIe-only GPUs (no NVLink).
+    """Return the NCCL/vLLM process defaults that hold on any GPU interconnect.
 
-    P2P must stay disabled: with it on, a 4-rank all-reduce hangs silently on
-    klara's A6000s (benchmarked 2026-07-12 -- TP=2 survives, TP=4 never returns).
+    Callers apply them with ``os.environ.setdefault``, so a value from
+    server.env (or the shell) always wins. The name is historical: until split
+    phase 5 this also returned the PCIe transport settings (P2P and IB off),
+    which forced them on NVLink nodes whose server.env left them unset. The
+    transport keys (``NCCL_P2P_DISABLE``, ``NCCL_IB_DISABLE``,
+    ``NCCL_SHM_DISABLE``, ``NCCL_CUMEM_HOST_ENABLE``) now come from server.env
+    only; unset, NCCL picks its own transports.
 
-    SHM must stay ENABLED. Disabling P2P *and* SHM leaves NCCL no intra-node
-    transport but TCP sockets, which made every collective 2-3.5x slower
-    (decode-shaped all-reduce 0.245ms -> 0.069ms once SHM is restored; peak
-    bandwidth 2.5 -> 5.2 GB/s). That cost ~21-29% of end-to-end vLLM throughput.
-    SHM did not hang at TP=2 or TP=4 in the same benchmark.
+    For a PCIe-only node (no NVLink), set in server.env: ``NCCL_P2P_DISABLE=1``
+    (with P2P on, a 4-rank all-reduce hung on 8xA6000, 2026-07-12),
+    ``NCCL_IB_DISABLE=1``, and keep SHM on (``NCCL_SHM_DISABLE=0``): with P2P
+    *and* SHM off, NCCL falls back to TCP sockets, 2-3.5x slower per
+    collective (~21-29% of end-to-end vLLM throughput). See server.env.example.
     """
     return {
-        "NCCL_P2P_DISABLE": "1",
-        "NCCL_IB_DISABLE": "1",
-        "NCCL_SHM_DISABLE": "0",
-        "NCCL_CUMEM_HOST_ENABLE": "0",
         "NCCL_DEBUG": "WARN",
         "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
     }

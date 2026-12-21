@@ -45,10 +45,9 @@ echo "Embedding: model=${EMB_MODEL}, gpu=${EMB_GPU}, port=${EMB_PORT}"
 echo "Judge:     model=${JUDGE_MODEL}, gpus=${JUDGE_GPUS}, tp=${JUDGE_TP}, port=${JUDGE_PORT}"
 echo ""
 
-# NCCL env vars for PCIe-only machines (no NVLink)
-export NCCL_P2P_DISABLE=1
-export NCCL_IB_DISABLE=1
-export NCCL_SHM_DISABLE=0  # SHM is the fallback transport when P2P is off; disabling both forces TCP sockets
+# NCCL transport settings (NCCL_P2P_DISABLE, NCCL_IB_DISABLE, NCCL_SHM_DISABLE)
+# come from server.env, loaded above. A PCIe-only node sets P2P/IB off there.
+echo "NCCL: P2P_DISABLE=${NCCL_P2P_DISABLE:-<unset>} IB_DISABLE=${NCCL_IB_DISABLE:-<unset>} SHM_DISABLE=${NCCL_SHM_DISABLE:-<unset>}"
 
 # Launch embedding server
 echo "[$(date)] Launching embedding server on GPU ${EMB_GPU}..."

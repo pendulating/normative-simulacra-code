@@ -20,12 +20,9 @@
 # Default model: Qwen3-32B-AWQ (fits on 1 GPU, no TP needed).
 # Override with JUDGE_MODEL= and JUDGE_TP= env vars.
 #
-# For TP=2 (e.g. 72B model), note that on klara GPUs are split across
-# two PLX 9797 PCIe switches:
-#   Switch 1 (root 0x17): GPUs 0,1,2  (bus 0x1a, 0x1c, 0x1e)
-#   Switch 2 (root 0x3a): GPUs 3,4,5,6,7  (bus 0x3d-0x41)
-# GPUs on the SAME switch are PIX-connected; cross-switch is NODE.
-# The script warns if TP>1 GPUs land on different switches.
+# For TP>1 the script prints the GPU topology and notes when the GPUs sit on
+# different PCIe switches (NODE/PHB/SYS), which decodes slower than a
+# same-switch pair. NCCL settings come from server.env (NCCL_* below).
 #
 # Usage (from the project root; partition, account, QOS and node are sbatch's
 # own options, e.g. -p/-A/-q/-w, or SBATCH_PARTITION etc. in the environment):
@@ -157,36 +154,25 @@ fi
 
 echo "SLURM-allocated CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-<unset>}"
 
-# ---- NCCL config for TP>1 on RTX A6000 ---- #
-# A6000 (sm_86) does NOT support reliable PCIe P2P with this driver stack, even
-# on same-switch PIX topology: NCCL hangs silently inside ncclCommInitRank when
-# P2P is attempted. Mirror the working config from smoke_qwen3.5_122b_awq.sub,
-# which runs TP=4 successfully on klara. Topology info is still logged for
-# diagnostics but no longer gates P2P.
+# ---- NCCL config for TP>1 ---- #
+# The transport settings come from server.env (loaded above), not from here:
+# NVLink nodes leave P2P/IB on; a PCIe-only node sets NCCL_P2P_DISABLE=1 and
+# NCCL_IB_DISABLE=1 there (on 8xA6000, P2P hung ncclCommInitRank), and keeps
+# NCCL_SHM_DISABLE=0 (SHM off as well forces every TP collective onto TCP
+# sockets, 2-3.5x slower). See server.env.example.
 if [ "$JUDGE_TP" -gt 1 ]; then
     echo "--- Allocated GPU topology ---"
     nvidia-smi topo -m
     echo ""
 
     if nvidia-smi topo -m 2>/dev/null | grep -qE "NODE|PHB|SYS"; then
-        echo "NOTE: cross-switch GPUs detected (NODE/PHB). Decode will be"
-        echo "      slower than a same-switch pair. On klara same-switch groups:"
-        echo "        Switch 1: GPUs 0,1,2  (bus 0x1a,0x1c,0x1e)"
-        echo "        Switch 2: GPUs 3,4,5,6,7  (bus 0x3d-0x41)"
-    else
-        echo "OK: GPUs are PIX/PXB-connected (same PCIe switch)"
+        echo "NOTE: GPUs on different PCIe switches or sockets (NODE/PHB/SYS)."
+        echo "      Decode can be slower than on a same-switch or NVLink pair."
     fi
 
-    # Keep P2P off — that is the one that hangs ncclCommInitRank on this stack.
-    # SHM must stay ENABLED (=0): disabling it forces every TP collective onto
-    # TCP sockets and cost 2-3.5x throughput. server.env has said
-    # NCCL_SHM_DISABLE=0 since that was diagnosed; this script still hardcoded
-    # =1 and, being a .sub rather than a launcher, never read server.env.
-    export NCCL_P2P_DISABLE=1
-    export NCCL_SHM_DISABLE=0
-    export NCCL_CUMEM_HOST_ENABLE=0
-    export NCCL_IB_DISABLE=1
-    export NCCL_DEBUG=WARN
+    export NCCL_DEBUG="${NCCL_DEBUG:-WARN}"
+    echo "NCCL: P2P_DISABLE=${NCCL_P2P_DISABLE:-<unset>} IB_DISABLE=${NCCL_IB_DISABLE:-<unset>}" \
+         "SHM_DISABLE=${NCCL_SHM_DISABLE:-<unset>} CUMEM_HOST_ENABLE=${NCCL_CUMEM_HOST_ENABLE:-<unset>}"
 else
     echo "TP=1: single-GPU mode, no inter-GPU communication needed"
 fi
@@ -227,7 +213,8 @@ SERVE_ARGS=(
     --max-model-len "$JUDGE_MAX_MODEL_LEN"
     --structured-outputs-config "$JUDGE_STRUCTURED_OUTPUTS"
 )
-# Only needed for TP>1 on PCIe (no NVLink)
+# TP>1: no custom all-reduce, the same default as the stage engines
+# (vllm_inference.build_engine_kwargs). It is needed on PCIe (no NVLink).
 if [ "$JUDGE_TP" -gt 1 ]; then
     SERVE_ARGS+=(--disable-custom-all-reduce)
 fi

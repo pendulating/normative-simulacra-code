@@ -10,8 +10,9 @@ TEXT_FORWARD_SLURM_QOS_MULTI_GPU=g3          # multi-GPU jobs (nissenbaum is cap
 TEXT_FORWARD_PROJECT_ROOT=/share/ju/matt/normative-simulacra
 TEXT_FORWARD_VENV_ACTIVATE=/share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/activate
 
-# NCCL: g3's B300/B200 nodes have NVLink, so P2P/IB on. Set them explicitly:
-# unset, the vLLM helpers fill in the PCIe values (P2P/IB off; SHM on, see below).
+# NCCL: g3's B300/B200 nodes have NVLink, so P2P/IB on. The transport keys come
+# from server.env only (since split phase 5, nothing else sets them; unset, NCCL
+# picks its own). A PCIe-only node sets P2P/IB to 1 here (SHM on, see below).
 NCCL_P2P_DISABLE=0
 NCCL_IB_DISABLE=0
 NCCL_SHM_DISABLE=0
@@ -58,7 +59,9 @@ node-local mirror (`TEXT_FORWARD_MODEL_REGISTRY`, `/scratch`) only where
 `scripts/ops/sync_model_registry_to_scratch.sh` has already synced it
 (`dagspaces/common/model_registry.py`); otherwise from the zoo.
 
-The PCIe NCCL notes below are for klara-style nodes (unicorn).
+The PCIe NCCL notes below are for klara-style nodes (unicorn). They are
+server.env values for such a site: no launcher, `scripts/servers/*` script or
+vLLM helper sets an NCCL transport key.
 
 ### NCCL: disable P2P, but **not** SHM
 
