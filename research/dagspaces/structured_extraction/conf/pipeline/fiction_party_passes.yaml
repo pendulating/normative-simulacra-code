@@ -53,7 +53,7 @@ pipeline:
           # lfpw d-0090.8: three booleans or three short ID lists; 512 bounds a
           # runaway list, whose row then fails the JSON parse.
           sampling_params.max_tokens: 512
-        launcher: slurm_gpu_2x
+        launcher: slurm_gpu_1x
         wandb_suffix: party_multiparty
 
       linking:
@@ -68,5 +68,5 @@ pipeline:
           runtime.debug: ${runtime.debug}
           runtime.job_memory_gb: 128
           sampling_params.max_tokens: 512
-        launcher: slurm_gpu_2x
+        launcher: slurm_gpu_1x
         wandb_suffix: party_linking

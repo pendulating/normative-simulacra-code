@@ -43,19 +43,17 @@ pipeline:
           runtime.job_memory_gb: 256
           sampling_params.max_tokens: 4096
           length_rerun.max_tokens: 16384  # lfpw d-0058
-          # TP=2 x DP=2, measured for gemma-4-31b on klara/A6000 (2026-07-12):
-          # 20.3 prompts/min vs 12.3 at TP=4; the PCIe all-reduce, not KV, is the
-          # bottleneck. Requires NCCL_SHM_DISABLE=0. Drop these four for another
-          # model or cluster.
-          model.engine_kwargs.data_parallel_size: 2
-          model.engine_kwargs.tensor_parallel_size: 2
-          model.engine_kwargs.max_num_seqs: 24
+          # One GPU of 141 GB or more holds gemma-4-31b unsharded (TP=1, the
+          # model config's default). On 48 GB cards this ran as TP=2 x DP=2 on
+          # slurm_gpu_4x (klara/A6000, 2026-07-12: 20.3 prompts/min vs 12.3 at
+          # TP=4; NCCL_SHM_DISABLE=0).
+          model.engine_kwargs.max_num_seqs: 64
           model.engine_kwargs.gpu_memory_utilization: 0.92
           # Holds a 16384-token length rerun after the ~6k-token system prompt
           # and a 6000-char chunk. Rows that still do not fit are failed
           # (runtime.on_context_overflow=fail_row), never clamped.
           model.engine_kwargs.max_model_len: 24576
-        launcher: slurm_gpu_4x
+        launcher: slurm_gpu_1x
         wandb_suffix: ci_reasoning
 
       ci_extraction:
@@ -70,17 +68,15 @@ pipeline:
           runtime.sample_n: ${runtime.sample_n}
           runtime.job_memory_gb: 256
           sampling_params.max_tokens: 2048
-          # TP=2 x DP=2, measured for gemma-4-31b on klara/A6000 (2026-07-12):
-          # 20.3 prompts/min vs 12.3 at TP=4; the PCIe all-reduce, not KV, is the
-          # bottleneck. Requires NCCL_SHM_DISABLE=0. Drop these four for another
-          # model or cluster.
-          model.engine_kwargs.data_parallel_size: 2
-          model.engine_kwargs.tensor_parallel_size: 2
-          model.engine_kwargs.max_num_seqs: 24
+          # One GPU of 141 GB or more holds gemma-4-31b unsharded (TP=1, the
+          # model config's default). On 48 GB cards this ran as TP=2 x DP=2 on
+          # slurm_gpu_4x (klara/A6000, 2026-07-12: 20.3 prompts/min vs 12.3 at
+          # TP=4; NCCL_SHM_DISABLE=0).
+          model.engine_kwargs.max_num_seqs: 64
           model.engine_kwargs.gpu_memory_utilization: 0.92
           # Holds a 16384-token length rerun after the ~6k-token system prompt
           # and a 6000-char chunk. Rows that still do not fit are failed
           # (runtime.on_context_overflow=fail_row), never clamped.
           model.engine_kwargs.max_model_len: 24576
-        launcher: slurm_gpu_4x
+        launcher: slurm_gpu_1x
         wandb_suffix: ci_extraction

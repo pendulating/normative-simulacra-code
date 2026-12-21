@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copy the phase-B outputs off node-local /scratch onto /share, so the rollout
-# stages can run on a node with a 48 GB card.
+# stages can run on any GPU node.
 #
 # ⚠️ Run this ON the node that holds /scratch/$USER/sae_ontology (the node the
 # phase-B DAG ran on). It is a no-op anywhere else and will fail loudly.

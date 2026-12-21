@@ -1,21 +1,20 @@
 #!/bin/bash
 #SBATCH --job-name=sae-rollouts
-#SBATCH --partition=pierson
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=96G
 #SBATCH --time=8:00:00
 #SBATCH --output=.slurm_jobs/sae-rollouts/%j.out
 #SBATCH --error=.slurm_jobs/sae-rollouts/%j.err
-#SBATCH --constraint=a6000
 
-# Stage R1 on a node with a big enough card.
+# Stage R1. Submit with the cluster's account and QOS (on g3:
+#   sbatch -M g3 -A nissenbaum -q nissenbaum scripts/sae_ontology/rollout_generate.sub).
 #
-# ⚠️ Generation CANNOT run on the node that holds /scratch/$USER/sae_ladder:
-# gemma-4-12b is 23 GB of bf16 weights and that node has a 24 GB A5000, which
-# leaves nothing for a KV cache (hence --constraint=a6000, 48 GB). It does not need to — R1's output is text, so
-# it goes to /share and the later stages read it from anywhere. Only R2 (the
-# activation cache) is pinned to the node-local scratch.
+# R1 reads its inputs from /share, not from node-local /scratch: on the old
+# unicorn nodes the phase-B scratch sat on a 24 GB A5000 node, too small for
+# gemma-4-12b (23 GB bf16) plus a KV cache, so R1 ran elsewhere. R1's output is
+# text, so it goes to /share and the later stages read it from anywhere. Only R2
+# (the activation cache) is pinned to the node-local scratch.
 set -uo pipefail
 REPO="${TEXT_FORWARD_PROJECT_ROOT:?export TEXT_FORWARD_PROJECT_ROOT (see server.env) before sbatch}"
 # text-forward's scripts/ops helpers: TEXT_FORWARD_HOME, else the active venv's

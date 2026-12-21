@@ -1702,10 +1702,10 @@ requires-dist = [
     { name = "en-core-web-sm", url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" },
     { name = "language-tool-python", marker = "extra == 'prose'" },
     { name = "spacy", specifier = ">=3.8.14" },
-    { name = "text-forward", extras = ["dev"], marker = "extra == 'dev'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=41d9ab811b45826d25425b1ec80c056f859dd95a" },
-    { name = "text-forward", extras = ["kernels"], marker = "extra == 'kernels'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=41d9ab811b45826d25425b1ec80c056f859dd95a" },
-    { name = "text-forward", extras = ["notebooks"], marker = "extra == 'notebooks'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=41d9ab811b45826d25425b1ec80c056f859dd95a" },
-    { name = "text-forward", extras = ["train", "judge", "embed", "vision"], git = "ssh://git@github.com/pendulating/text-forward.git?rev=41d9ab811b45826d25425b1ec80c056f859dd95a" },
+    { name = "text-forward", extras = ["dev"], marker = "extra == 'dev'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=f20eda68740a191a09096f7cb75b417b9df38d98" },
+    { name = "text-forward", extras = ["kernels"], marker = "extra == 'kernels'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=f20eda68740a191a09096f7cb75b417b9df38d98" },
+    { name = "text-forward", extras = ["notebooks"], marker = "extra == 'notebooks'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=f20eda68740a191a09096f7cb75b417b9df38d98" },
+    { name = "text-forward", extras = ["train", "judge", "embed", "vision"], git = "ssh://git@github.com/pendulating/text-forward.git?rev=f20eda68740a191a09096f7cb75b417b9df38d98" },
     { name = "torch", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu129" },
     { name = "torchaudio", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu129" },
     { name = "torchcodec", specifier = ">=0.15", index = "https://download.pytorch.org/whl/cu129" },
@@ -3086,7 +3086,7 @@ wheels = [
 [[package]]
 name = "text-forward"
 version = "0.1.0"
-source = { git = "ssh://git@github.com/pendulating/text-forward.git?rev=41d9ab811b45826d25425b1ec80c056f859dd95a#41d9ab811b45826d25425b1ec80c056f859dd95a" }
+source = { git = "ssh://git@github.com/pendulating/text-forward.git?rev=f20eda68740a191a09096f7cb75b417b9df38d98#f20eda68740a191a09096f7cb75b417b9df38d98" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "huggingface-hub" },

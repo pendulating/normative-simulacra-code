@@ -65,7 +65,7 @@ pipeline:
           # under runtime.on_context_overflow=fail_row the row would be failed.
           length_rerun.max_tokens: 16384
           model.engine_kwargs.max_model_len: 24576
-        launcher: slurm_gpu_2x
+        launcher: slurm_gpu_1x
         wandb_suffix: reasoning
 
       # ============================================================
@@ -84,5 +84,5 @@ pipeline:
           runtime.job_memory_gb: 256
           # lfpw d-0072: rows cut here are rerun once at twice this (in the stage).
           sampling_params.max_tokens: 2048
-        launcher: slurm_gpu_2x
+        launcher: slurm_gpu_1x
         wandb_suffix: extraction

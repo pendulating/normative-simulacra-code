@@ -4,7 +4,7 @@
 # Extracts Nissenbaum CI information flow tuples from Project Gutenberg texts.
 # Pipeline: Gutenberg Fetch -> CI Reasoning -> CI Structured Extraction
 #
-# Uses direct vLLM tensor parallelism across 2 GPUs.
+# Runs vLLM on one GPU (the model config sets the tensor parallelism).
 #
 # Usage:
 #   python -m research.dagspaces.structured_extraction.cli -m \
@@ -65,7 +65,7 @@ pipeline:
           # norm_extraction.yaml for the max_model_len.
           length_rerun.max_tokens: 16384
           model.engine_kwargs.max_model_len: 24576
-        launcher: slurm_gpu_2x
+        launcher: slurm_gpu_1x
         wandb_suffix: ci_reasoning
 
       # ============================================================
@@ -85,5 +85,5 @@ pipeline:
           runtime.sample_n: ${runtime.sample_n}
           runtime.job_memory_gb: 256
           sampling_params.max_tokens: 2048
-        launcher: slurm_gpu_2x
+        launcher: slurm_gpu_1x
         wandb_suffix: ci_extraction

@@ -63,7 +63,7 @@ pipeline:
           abstraction.level: 1
           # lfpw d-0102.7: one short string; 256 bounds a runaway answer.
           sampling_params.max_tokens: 256
-        launcher: slurm_gpu_2x
+        launcher: slurm_gpu_1x
         wandb_suffix: abstraction_level_1
 
       level_2:
@@ -77,7 +77,7 @@ pipeline:
         overrides:
           <<: *level_overrides
           abstraction.level: 2
-        launcher: slurm_gpu_2x
+        launcher: slurm_gpu_1x
         wandb_suffix: abstraction_level_2
 
       level_3:
@@ -92,5 +92,5 @@ pipeline:
         overrides:
           <<: *level_overrides
           abstraction.level: 3
-        launcher: slurm_gpu_2x
+        launcher: slurm_gpu_1x
         wandb_suffix: abstraction_level_3

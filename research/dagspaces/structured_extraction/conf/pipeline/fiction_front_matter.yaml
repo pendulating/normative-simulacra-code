@@ -45,10 +45,10 @@ pipeline:
           sampling_params.max_tokens: 8
           # A section over the window fails its book, so the window is the
           # model's own (Gemma-4-31B-it max_position_embeddings 262144), not
-          # the extraction stages' 24576. Unverified on A6000s: if the KV cache
-          # cannot hold one 262144-token sequence, vLLM refuses at startup.
-          model.engine_kwargs.tensor_parallel_size: 4
+          # the extraction stages' 24576. Unverified: if one GPU's KV cache
+          # cannot hold one 262144-token sequence, vLLM refuses at startup; then
+          # run this node on slurm_gpu_2x with tensor_parallel_size 2.
           model.engine_kwargs.max_model_len: 262144
           model.engine_kwargs.max_num_seqs: 16
-        launcher: slurm_gpu_4x
+        launcher: slurm_gpu_1x
         wandb_suffix: front_matter
