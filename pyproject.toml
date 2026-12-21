@@ -1,271 +1,126 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "trawler"
+name = "text-forward"
 version = "0.1.0"
-description = "A configurable pipeline framework for large-scale text dataset processing with LLM integration"
+description = "Run LLMs over large text sets on a SLURM cluster: Hydra pipelines of vLLM stages, benchmark harnesses, and SFT/GRPO training."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Matt Franchi" }]
 keywords = ["nlp", "llm", "pipeline", "text-processing", "vllm"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Science/Research",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 requires-python = ">=3.12,<3.13"
+# The core: the framework in dagspaces/ (DAG engine, vLLM inference, the
+# benchmark dagspaces, eval_all). Each entry is imported by framework code; the
+# floors are the versions of the live venv (.venv-vllm025cu129, 2026-12-21).
+# The default environment is vLLM 0.25 with CUDA 12.9: [tool.uv.sources] gives
+# the cu129 builds of torch and vLLM, and [tool.uv] constraint-dependencies
+# pins the CUDA stack the vLLM wheel links against.
 dependencies = [
-  "aiohappyeyeballs",
-  "aiohttp",
-  "aiohttp-cors",
-  "aiosignal",
-  "annotated-types",
-  "antlr4-python3-runtime",
-  "anyio",
-  "astor",
-  "asttokens",
-  "attrs",
-  "beautifulsoup4",
-  "babel",
-  "blake3",
-  "cachetools",
-  "cbor2",
-  "certifi",
-  "cffi",
-  "charset-normalizer",
-  "choreographer",
-  "click",
-  "cloudpickle",
-  "colorful",
-  "comm",
-  "compressed-tensors",
-  "contourpy",
-  "cuda-bindings",
-  "cuda-pathfinder",
-  "cuda-python",
-  "cycler",
-  "debugpy",
-  "decorator",
-  "depyf",
-  "dill",
-  "diskcache",
-  "distlib",
-  "distro",
-  "dnspython",
-  "einops",
-  "email-validator",
-  "executing",
-  "fastapi",
-  "fastapi-cli",
-  "fastapi-cloud-cli",
-  "fastjsonschema",
-  "filelock",
-  "flashinfer-python",
-  "fonttools",
-  "frozendict",
-  "frozenlist",
-  "fsspec",
-  "gguf",
-  "gitdb",
-  "gitpython",
-  "googleapis-common-protos",
-  "grpcio",
-  "h11",
-  "hdbscan",
-  "hf-transfer",
-  "hf-xet",
-  "httpcore",
-  "httptools",
-  "httpx",
-  "huggingface-hub>=0.34.0",
-  "hydra-core",
-  "hydra-submitit-launcher",
-  "idna",
-  "importlib-metadata",
-  "iniconfig",
-  "interegular",
-  "ipykernel",
-  "ipython",
-  "ipython-pygments-lexers",
-  "ipywidgets",
-  "jedi",
-  "jinja2",
-  "jiter",
-  "jmespath",
-  "joblib",
-  "json-repair",
-  "jsonschema",
-  "jsonschema-specifications",
-  "jupyter-client",
-  "jupyter-core",
-  "jupyterlab-widgets",
-  "kaleido",
-  "kiwisolver",
-  "langchain",
-  "lark",
-  "llguidance",
-  "llvmlite",
-  "lm-format-enforcer",
-  "locket",
-  "logistro",
-  "lxml",
-  "markdown-it-py",
-  "markupsafe",
-  "matplotlib",
-  "matplotlib-inline",
-  "mdurl",
-  "mistral-common",
-  "mpmath",
-  "msgpack",
-  "msgspec",
-  "multidict",
-  "narwhals",
-  "nbformat",
-  "nest-asyncio",
-  "networkx",
-  "ninja",
-  "nltk",
-  "numba",
-  "numba-cuda",
-  "numpy",
-  "nvidia-ml-py",
-  "nvtx",
-  "omegaconf",
-  "openai",
-  "openai-harmony",
-  "opencensus",
-  "opencensus-context",
-  "opencv-python-headless",
-  "opentelemetry-api",
-  "opentelemetry-exporter-prometheus",
-  "opentelemetry-proto",
-  "opentelemetry-sdk",
-  "opentelemetry-semantic-conventions",
-  "orjson",
-  "outlines-core",
-  "packaging",
-  "pandas",
-  "parso",
-  "partd",
-  "partial-json-parser",
-  "pexpect",
-  "pillow",
-  "platformdirs",
-  "plotly",
-  "pluggy",
-  "prometheus-client",
-  "prometheus-fastapi-instrumentator",
-  "prompt-toolkit",
-  "procoder @ git+https://github.com/dhh1995/PromptCoder.git",
-  "propcache",
-  "protobuf",
-  "psutil",
-  "ptyprocess",
-  "pure-eval",
-  "py-cpuinfo",
-  "py-spy",
-  "pyarrow",
-  "pybase64",
-  "pycountry",
-  "pycparser",
-  "pydantic",
-  "pydantic-core",
-  "pydantic-extra-types",
-  "pygments",
-  "pynndescent",
-  "pynvml",
-  "pypdf",
-  "pyparsing",
-  "pytest",
-  "pytest-timeout",
-  "python-dateutil",
-  "python-dotenv",
-  "python-json-logger",
-  "python-multipart",
-  "pytz",
-  "pyyaml",
-  "pyzmq",
-  "referencing",
-  "regex",
-  "requests",
-  "rich",
-  "rich-toolkit",
-  "rignore",
-  "rpds-py",
-  "safetensors",
-  "scikit-learn",
-  "scipy",
-  "sentence-transformers",
-  "sentencepiece",
-  "sentry-sdk",
-  "setproctitle",
-  "setuptools",
-  "shellingham",
-  "simplejson",
-  "six",
-  "smart-open",
-  "smmap",
-  "sniffio",
-  "sortedcontainers",
-  "soundfile",
-  "spacy",
-  # name_detection.py requires it (lfpw d-0075); norm_extraction will not start without it.
-  "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85",
-  "soxr",
-  "stack-data",
-  "starlette",
-  "submitit",
-  "sympy",
-  "tabulate",
-  "tblib",
-  "termcolor",
-  "threadpoolctl",
-  "tiktoken",
-  "tokenizers",
-  "toolz",
-  "torchcodec",
-  "torch",
-  "torchaudio",
-  "torchvision",
-  "tornado",
-  "tqdm",
-  "traitlets",
-  "transformers>=5.5.0",
-  "triton",
-  "typer",
-  "typing-extensions",
-  "typing-inspection",
-  "tzdata",
-  "tzlocal",
-  "umap-learn",
-  "urllib3",
-  "uvicorn",
-  "virtualenv",
-  "vllm>=0.19.0",
-  "wandb",
-  "watchfiles",
-  "wcwidth",
-  "websockets",
-  "widgetsnbextension",
-  "wrapt",
-  "xformers",
-  "xgrammar",
-  "yarl",
-  "zict",
-  "zipp",
-  "accelerate>=1.0.0",
-  "datasets>=4.5.0",
-  "trl>=0.29.1",
-  "peft>=0.18.1",
-  "rapidfuzz>=3.14.3",
-  "flash-attn",
-  "causal-conv1d",
-  "flash-linear-attention",
-  "marimo>=0.23.3",
-  "rouge-score>=0.1.2",
+  "vllm==0.25.0",
+  # vLLM pins torch, torchvision and torchaudio; they are listed here so that
+  # [tool.uv.sources] (direct dependencies only) takes them from the cu129 index.
+  "torch==2.11.0",
+  "torchvision==0.26.0",
+  "torchaudio==2.11.0",
+  "torchcodec>=0.15",
+  "transformers>=5.13.1",
+  "huggingface-hub>=1.23.0",
+  "safetensors>=0.8.0",
+  "hydra-core>=1.3.4",
+  "hydra-submitit-launcher>=1.2.0",
+  "submitit>=1.5.3",
+  "omegaconf>=2.3.1",
+  "jinja2>=3.1.6",
+  "pandas>=3.0.3",
+  "pyarrow>=25.0.0",
+  "numpy>=2.3.5",
+  "pydantic>=2.13.4",
+  "pyyaml>=6.0.3",
+  # procoder pins python-dotenv==1.0.0.
+  "python-dotenv>=1.0.0",
+  "json-repair>=0.61.5",
+  "psutil>=7.2.2",
+  "requests>=2.34.2",
+  # dagspaces/common/wandb_logger.py imports wandb at module level, and every
+  # orchestrator builds its W&B logger (a no-op when disabled) through it, so
+  # wandb is core until that import is made optional. The `wandb` extra below
+  # names it already, so install commands need not change then.
+  "wandb>=0.28.0",
+  # goldcoin_hipaa metrics (sklearn.metrics).
+  "scikit-learn>=1.9.0",
+  # Gutenberg source (dagspaces/common/gutenberg).
+  "beautifulsoup4>=4.15.0",
+  # PrivacyLens prompts and its ToolEmu port (dagspaces/privacylens).
+  "procoder @ git+https://github.com/dhh1995/PromptCoder.git@87155427e93f6ab95dbd658d7f500c2cedc05af6",
+  "langchain>=1.2.15",
+  "tiktoken>=0.13.0",
 ]
 
 [project.optional-dependencies]
+# SFT, GRPO and KTO (dagspaces/grpo_training). TRL is pinned exactly:
+# stages/vllm_weight_sync_patches.py wraps TRL's colocate-vLLM internals.
+train = [
+  "trl==1.8.0",
+  "peft>=0.19.1",
+  "accelerate>=1.14.0",
+  "datasets>=5.0.0",
+  "packaging",
+]
+# Fast attention and Qwen3.5 GDN kernels for training (flash_attn is optional in
+# sft_training/kto_training; transformers uses causal-conv1d and fla when
+# present). flash-attn and causal-conv1d have no wheel for torch 2.11 + cu129:
+# uv builds them from source (about 1 hour), against the torch of the env.
+kernels = [
+  "flash-attn==2.8.3.post1",
+  "causal-conv1d==1.6.2.post1",
+  "flash-linear-attention==0.5.1",
+]
+# OpenAI-compatible clients: the LLM judge (common/judge_client.py), the batch
+# API (common/batch_api.py) and vllm_inference's server mode. vLLM already
+# requires openai; this names it for the judge-only paths.
+# Capped below the next major: openai 3 is out and untested here.
+judge = ["openai>=2.45.0,<3"]
+# Sentence embeddings (grpo_training norm universe and reward; sae_ontology).
+# Capped below the next major: sentence-transformers 6 is out and untested here.
+embed = ["sentence-transformers>=5.6.0,<6"]
+# The VLM benchmarks (vlm_geoprivacy_bench; cvpr27 vlm_geoprivacy_aug).
+vision = ["pillow>=12.3.0"]
+# W&B logging. Core for now (see the note in dependencies).
+wandb = ["wandb>=0.28.0"]
+# The marimo analysis notebooks (notebooks/).
+notebooks = [
+  "marimo>=0.23.14",
+  "matplotlib>=3.11.1",
+  "scipy>=1.18.0",
+  "scikit-learn>=1.9.0",
+  "umap-learn>=0.5.12",
+]
+# Tests and lint ([tool.ruff.lint] below).
+dev = [
+  "pytest>=9.1.1",
+  "ruff>=0.16.2",
+]
+# Project-only (normative-simulacra; leaves text-forward at the split):
+# structured_extraction's name detection (spaCy) and sae_ontology. Two research
+# environments are NOT installable here:
+#   - BookNLP: research/dagspaces/structured_extraction/run_booknlp.py carries
+#     its own environment as inline script metadata (`uv run --script`).
+#   - SAELens / TransformerLens (scripts/sae_ontology, slurm_sae_1x): a separate
+#     venv, .venv-sae-cu129 (TEXT_FORWARD_SAE_VENV); it conflicts with vLLM 0.25.
+research = [
+  "text-forward[train,embed]",
+  "spacy>=3.8.14",
+  "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85",
+]
 # Manuscript prose linting (.manuscript-tooling/tex_grammar.py). Both imports are guarded:
 # without these installed, the grammar and the spelling pass each report a skip
 # instead of failing. See also .manuscript-tooling/{.vale.ini,lint_prose.sh} (local-only).
@@ -279,17 +134,20 @@ prose = [
 data-tools = [
   "wikipedia-api",
 ]
-# Prompt-development spikes (the PLURALS spike, now in the gitignored .gepa/
-# folder). Not part of any reported result.
-spikes = [
-  "plurals",
-]
-# Linting. [tool.ruff.lint] below configures ruff, so declare it: the config
-# was present from 2026-07 but the tool never was, which is one reason the
-# BLE001/S110 baseline drifted to 488 violations unnoticed.
-dev = [
-  "ruff",
-]
+# The PLURALS prompt spike (gitignored .gepa/ folder, no reported result) had a
+# `spikes` extra; plurals 0.7 needs pandas<3 and PyYAML==6.0.1, which conflict
+# with the core. Run it in its own env: `uv run --no-project --with plurals ...`.
+
+[project.scripts]
+# Print the text-forward checkout (TEXT_FORWARD_HOME), for job scripts:
+#   source "$(text-forward-home)/scripts/ops/activate_stage_venv.sh"
+text-forward-home = "dagspaces.common.paths:main"
+
+# setup.py gives the package list (see the note there).
+[tool.setuptools.package-data]
+dagspaces = ["**/*.yaml", "**/*.json", "**/*.jinja", "**/*.md", "**/*.csv"]
+research = ["**/*.yaml", "**/*.json", "**/*.jinja", "**/*.md", "**/*.csv"]
+cvpr27 = ["**/*.yaml", "**/*.json", "**/*.jinja", "**/*.md", "**/*.csv"]
 
 [tool.pytest.ini_options]
 # conftest.py describes them. A clean clone runs:
@@ -300,10 +158,6 @@ markers = [
     "data: the test reads data that is not in git (the model zoo, outputs/, another project's corpus)",
 ]
 
-[tool.setuptools.packages.find]
-# hydra_plugins: the text-forward search-path plugin (project config folders).
-include = ["dagspaces*", "hydra_plugins*", "research*", "cvpr27*"]
-
 [tool.text-forward]
 # Project config folders (dagspaces/common/paths.py, searched through
 # hydra_plugins/text_forward_searchpath): this cluster's launchers, then the
@@ -312,14 +166,55 @@ include = ["dagspaces*", "hydra_plugins*", "research*", "cvpr27*"]
 conf-roots = ["cluster/conf", "research/conf"]
 
 [tool.uv]
-environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
-index-url = "https://pypi.org/simple"
-extra-index-url = ["https://pypi.nvidia.com"]
 # The editable install puts the repo root on sys.path (a .pth file), as in
 # image-forward. Hydra finds plugins (hydra_plugins/text_forward_searchpath) with
 # pkgutil, and pkgutil cannot list the namespace hydra_plugins through the path
 # hook of the default editable mode.
-config-settings-package = { trawler = { editable_mode = "compat" } }
+config-settings-package = { text-forward = { editable_mode = "compat" } }
+# The vLLM 0.25 cu129 wheel is for Linux x86_64 only.
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+# The CUDA stack: the vLLM 0.25 binary wheel links against these versions (the
+# versions of the live venv; the same set as image-forward).
+constraint-dependencies = [
+  "triton==3.6.0",
+  "flashinfer-python==0.6.13",
+  "flashinfer-cubin==0.6.13",
+  "transformers==5.13.1",
+  "tokenizers==0.22.2",
+  "huggingface-hub==1.23.0",
+  "safetensors==0.8.0",
+  "compressed-tensors==0.17.0",
+  "xgrammar==0.2.3",
+  "numpy==2.3.5",
+]
+
+# flash-attn and causal-conv1d: give the metadata here, so that `uv lock` does
+# not build them. The build gets the torch of the environment.
+[[tool.uv.dependency-metadata]]
+name = "flash-attn"
+version = "2.8.3.post1"
+requires-dist = ["torch", "einops"]
+
+[[tool.uv.dependency-metadata]]
+name = "causal-conv1d"
+version = "1.6.2.post1"
+requires-dist = ["torch", "packaging", "ninja"]
+
+[tool.uv.extra-build-dependencies]
+flash-attn = [{ requirement = "torch", match-runtime = true }, "ninja", "packaging", "psutil"]
+causal-conv1d = [{ requirement = "torch", match-runtime = true }, "ninja", "packaging"]
+
+[tool.uv.sources]
+vllm = { url = "https://github.com/vllm-project/vllm/releases/download/v0.25.0/vllm-0.25.0%2Bcu129-cp38-abi3-manylinux_2_28_x86_64.whl" }
+torch = { index = "pytorch-cu129" }
+torchvision = { index = "pytorch-cu129" }
+torchaudio = { index = "pytorch-cu129" }
+torchcodec = { index = "pytorch-cu129" }
+
+[[tool.uv.index]]
+name = "pytorch-cu129"
+url = "https://download.pytorch.org/whl/cu129"
+explicit = true
 
 [tool.ruff.lint]
 # Finding 5 (wiki/jul19_refactoring.md): stop NEW silent exception swallowing.

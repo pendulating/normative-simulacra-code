@@ -133,7 +133,11 @@ git clone <repo-url> && cd trawler
 # (see server.env TEXT_FORWARD_VENV_ACTIVATE). NB: use `uv pip install`, never
 # `uv add`/`uv sync`, which prune this non-lock-managed venv.
 uv venv --python 3.12 .venv-vllm025cu129 && source .venv-vllm025cu129/bin/activate
-uv pip install -e .
+# The distribution is `text-forward` (formerly `trawler`). The core is the DAG
+# engine + vLLM 0.25 (cu129) + the benchmarks; extras: train, kernels, judge,
+# embed, vision, wandb, notebooks, dev, research (project-only: spaCy).
+# `uv export --frozen --no-hashes --extra ...` gives uv.lock's pins for `-c`.
+uv pip install -e ".[train,judge,embed,vision,wandb,dev,research]"
 
 # Site-specific configuration
 cp server.env.example server.env
