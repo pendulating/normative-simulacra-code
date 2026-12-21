@@ -10,8 +10,8 @@ Manuscript: `papers/colm26_normative-simulacra/`. Experiment runbook: [howto/run
 
 **Understanding the system**
 - [overview.md](overview.md) — paper goals, end-to-end pipeline, three phases
-- [architecture.md](architecture.md) — where this project's code and configs live on top of the framework (`research/`, `cluster/conf/`, `cvpr27/`); the framework architecture is [docs/architecture.md](https://github.com/pendulating/text-forward/blob/main/docs/architecture.md)
-- [dagspaces.md](dagspaces.md) — per-dagspace reference for the project dagspaces: extraction (`structured_extraction`), training (`grpo_training`), `sae_ontology`, `ci_heuristic` and `vlm_geoprivacy_aug`; the CI benchmarks, the capability controls and `eval_all` are in [docs/benchmarks/](https://github.com/pendulating/text-forward/blob/main/docs/benchmarks/README.md)
+- [architecture.md](architecture.md) — where this project's code and configs live on top of the framework (`research/`, `cluster/conf/`); the framework architecture is [docs/architecture.md](https://github.com/pendulating/text-forward/blob/main/docs/architecture.md)
+- [dagspaces.md](dagspaces.md) — per-dagspace reference for the project dagspaces: extraction (`structured_extraction`), training (the project side of `training`) and `sae_ontology` (the CVPR-2027 dagspaces are in `pendulating/ci-geoprivacy`); the CI benchmarks, the capability controls and `eval_all` are in [docs/benchmarks/](https://github.com/pendulating/text-forward/blob/main/docs/benchmarks/README.md)
 - [docs/metric-trust.md](https://github.com/pendulating/text-forward/blob/main/docs/metric-trust.md) — what to quote per benchmark, format-adherence FAIL gate, `metric_provenance` schema (framework page)
 
 **Method deep-dives**
@@ -68,8 +68,6 @@ Manuscript: `papers/colm26_normative-simulacra/`. Experiment runbook: [howto/run
 - [howto/add-eval-benchmark.md](howto/add-eval-benchmark.md) — the project steps for a new CI eval (prompt, guided decoding, paper artifacts); building the dagspace is [docs/add-a-benchmark.md](https://github.com/pendulating/text-forward/blob/main/docs/add-a-benchmark.md)
 - [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md) — wiring a corpus into `structured_extraction`; the corpus tool (top-K / top-author selection + durable disk cache) is [docs/build-gutenberg-corpus.md](https://github.com/pendulating/text-forward/blob/main/docs/build-gutenberg-corpus.md)
 - [howto/colm-100-novel-run.md](howto/colm-100-novel-run.md) — scale COLM norm + flow extraction from 10 to 100 novels (3-pipeline plan, ~78h wall)
-- [howto/geoprivacy-hypotheticals.md](howto/geoprivacy-hypotheticals.md) — run/extend the augmented geoprivacy benchmark (capture-context shifts, CVPR 2027)
-- [howto/ci-heuristic-traversals.md](howto/ci-heuristic-traversals.md) — run the CI decision-heuristic praxis experiments E1–E7 (scaffolding ladder, deliberative structures, probes; CVPR 2027)
 - [howto/run-experiments.md](howto/run-experiments.md) — running training, eval, ablations
 
 **Reviews**

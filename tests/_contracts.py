@@ -1,4 +1,4 @@
-"""Per-dagspace contract checks, shared by tests/research and tests/cvpr27.
+"""Per-dagspace contract checks, used by tests/research.
 
 The same assertions tests/common makes for framework dagspaces (CLI search path,
 W&B shim, orchestrator hooks), written once for the dagspaces that leave the

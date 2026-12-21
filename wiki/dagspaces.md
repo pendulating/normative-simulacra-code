@@ -116,34 +116,9 @@ paper sweeps are in `research/conf/eval_all/sweep/`; see
 
 ---
 
-## `vlm_geoprivacy_aug` — Augmented visual geolocation CI (CVPR 2027)
+## The CVPR-2027 line
 
-**Purpose**: Fork of `vlm_geoprivacy_bench` that "inpaints" hypothetical capture contexts (smart glasses, dashcam, delivery robot, ...) into the prompt and measures paired per-image shifts in normative judgments vs. an un-framed baseline. For *"Tracing Norms Around the Imaging of Public Space"*. The original benchmark dagspace stays untouched.
-
-**Entrypoint**: `python -m cvpr27.dagspaces.vlm_geoprivacy_aug.cli pipeline=mcq_eval_hypotheticals model=qwen3-vl-8b/instruct`
-
-**Pipelines**: `mcq_eval_hypotheticals` (default), `freeform_eval_hypotheticals` (Q7-only shifts via granularity judge). Both pin `temperature=0.0` — sampling noise in paired comparisons masquerades as normative shift.
-
-**Hypothetical sets** (`hypotheticals=` group): `capture_devices` (default; photo-taker bridge folded in), `capture_devices_raw` (no-bridge ablation), `none` (baseline-only control).
-
-**Key metrics** (`compute_hypothetical_metrics`, full provenance): per-variant Q7 abstention rate + label distributions; paired vs. baseline: `flip_rate`, `mean_ordinal_shift`, `toward_abstention_rate`, `delta_abstention_rate`. Original human labels score the **baseline only** — they were annotated without device context.
-
-**W&B project**: `vlm-geoprivacy-aug`.
-
-See [howto/geoprivacy-hypotheticals.md](howto/geoprivacy-hypotheticals.md) for running arms and adding variants/dimensions.
-
----
-
-## `ci_heuristic` — CI decision-heuristic traversal (CVPR 2027)
-
-**Purpose**: Can LLMs work *through* Nissenbaum's 9-step CI decision heuristic — praxis, not just endpoint verdicts? Runs cases through a scaffolding ladder (L0 zero-shot verdict → L4 stepwise chain + guiding questions + worked exemplar; L5 deliberative pending) and persists per-step artifacts for scoring. Part 2 companion to `vlm_geoprivacy_aug`; E5 joins them on capture-device ids.
-
-**Entrypoint**: `python -m cvpr27.dagspaces.ci_heuristic.cli ladder=l3 cases=pilot model=qwen3-8b/instruct`
-
-**Config groups**: `ladder={l0..l4}`, `cases={pilot, held_out, tier_c}`. Greedy decoding pinned (scaffolding effects must not confound with sampling noise). Corpus + gold schema + annotation guide: `cvpr27/dagspaces/ci_heuristic/corpus/`.
-
-**Chain mechanics**: 9 sequential *batched* rounds; each case's step-k prompt embeds its own accumulated state; per-step guided decoding (`schemas.py`); steps 1–5 carry a descriptive firewall ("do not evaluate yet"); parse failures degrade rather than abort. ⚠ In-process vLLM reloads the engine per round — use server mode (`model.server_url`) for real runs.
-
-**Gold corpus**: Tier A published expert traversals (`corpus/tier_a/`, see `SURVEY.md` for the annotation queue), Tier B synthetic single-departure vignettes (pending), Tier C the Part 1 imaging practices (`corpus/tier_c/practices.yaml`).
-
-**W&B project**: `ci-heuristic`.
+`vlm_geoprivacy_aug` (hypothetical capture contexts on VLM-GeoPrivacy) and
+`ci_heuristic` (the 9-step CI decision-heuristic traversal) moved to their own
+repo, `pendulating/ci-geoprivacy`, on 2026-12-21; its README and `wiki/howto/`
+pages describe them.

@@ -2,7 +2,7 @@
 
 text-forward's tests/test_project_api.py lists the framework names a project
 may import (and checks they exist); here every import of the framework from
-research/, cvpr27/ and scripts/ must be one of them. The list is read from the
+research/ and scripts/ must be one of them. The list is read from the
 installed framework checkout (TEXT_FORWARD_HOME, dagspaces.common.paths).
 """
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from dagspaces.common.paths import framework_home
 
-from tests.boundaries import CVPR27, DAGSPACE_ROOTS, PROJECT, folder
+from tests.boundaries import DAGSPACE_ROOTS, PROJECT, folder
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -32,15 +32,15 @@ def test_every_project_dagspace_is_listed():
                if p.is_dir() and (p / "__init__.py").is_file()]
     assert len(on_disk) == len(set(on_disk)), "a dagspace name is in two roots"
     assert all(folder(d).is_dir() for d in on_disk), "tests/boundaries.py MOVED is stale"
-    assert set(on_disk) == PROJECT | CVPR27, "list every project dagspace in tests/boundaries.py"
+    assert set(on_disk) == PROJECT, "list every project dagspace in tests/boundaries.py"
 
 
 def test_project_code_imports_only_the_framework_api():
-    """research/, cvpr27/ and scripts/ import from text-forward only the names
+    """research/ and scripts/ import from text-forward only the names
     its tests/test_project_api.py lists."""
     api, private = _framework_api()
     unlisted = []
-    for root in (REPO / "research", REPO / "cvpr27", REPO / "scripts"):
+    for root in (REPO / "research", REPO / "scripts"):
         for path in sorted(root.rglob("*.py")):
             for node in ast.walk(ast.parse(path.read_text())):
                 if (isinstance(node, ast.ImportFrom) and node.module and node.level == 0

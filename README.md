@@ -89,7 +89,6 @@ research/
 ├── kto/                         # The k-series KTO arms
 └── conf/                        # Checkpoint model configs, training pipelines/sweeps, eval_all paper sweeps
 cluster/conf/                    # This cluster's SLURM launchers (shadow the generic ones by name)
-cvpr27/                          # CVPR-2027 line (ci_heuristic, vlm_geoprivacy_aug), moving to its own repo
 scripts/                         # Analysis, inspectors, SAE and model scripts
 wiki/                            # The project wiki
 ```

@@ -1,8 +1,7 @@
 """Where this project's dagspaces live, next to the text-forward framework.
 
 The framework (dagspaces/) is the installed text-forward; its own boundary
-tests are in that repo. Here: the project dagspaces (research/dagspaces/), the
-CVPR-27 holding folder (cvpr27/dagspaces/, until it moves to its own repo) and
+tests are in that repo. Here: the project dagspaces (research/dagspaces/) and
 the project packages that are not dagspaces.
 """
 
@@ -13,19 +12,16 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 
 PROJECT = frozenset({"structured_extraction", "sae_ontology"})
-CVPR27 = frozenset({"ci_heuristic", "vlm_geoprivacy_aug"})
 
 #: Package of each project dagspace.
 MOVED = {
     "structured_extraction": "research.dagspaces",
     "sae_ontology": "research.dagspaces",
-    "ci_heuristic": "cvpr27.dagspaces",
-    "vlm_geoprivacy_aug": "cvpr27.dagspaces",
 }
 #: Project packages that are not dagspaces (split phase 2a).
 PROJECT_PACKAGES = ("research.reward", "research.kto")
 #: Folders of this repo that hold dagspace packages.
-DAGSPACE_ROOTS = ("research/dagspaces", "cvpr27/dagspaces")
+DAGSPACE_ROOTS = ("research/dagspaces",)
 
 
 def package(dagspace: str) -> str:

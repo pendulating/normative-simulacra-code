@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The engineering wiki at `wiki/` (`/share/ju/matt/normative-simulacra/wiki/`) is the canonical reference for this project. Consult it **before** planning architectural changes, new stages, new dagspaces, or modifications to training/eval flow. Index: `wiki/README.md`. Most-likely-relevant pages: `wiki/architecture.md`, `wiki/dagspaces.md`, `wiki/grpo_redesign/README.md`, `wiki/normative-simulacra.md`, `wiki/thinking-modes.md`, `wiki/howto/run-experiments.md`. The wiki is shorter and more navigable than the source code — start there.
 
-**The framework is text-forward**, a separate repo (`pendulating/text-forward`, private; checkout `/share/ju/matt/text-forward`, printed by `text-forward-home`). Since split phase 6 (2026-12-21) this repo holds only the project: `research/` (project dagspaces, the m-series reward, the KTO arms, `research/conf/`), `cluster/conf/` (this cluster's launchers), `cvpr27/` (until it moves to `ci-geoprivacy`), `scripts/` (project scripts), `wiki/`, `notebooks/`, `papers/`. Paths below under `dagspaces/`, `hydra_plugins/`, `docs/`, `examples/`, `scripts/ops/` (except `config_baseline.py`), `scripts/servers/`, `scripts/batch_judging/`, `scripts/new_dagspace.py` and `scripts/models/merge_lora.py` are in the text-forward checkout. Its docs (index `docs/README.md`) cover the framework; a wiki page with the same name holds only this project's part. Keep text-forward project-neutral: no paper, cluster or user specifics, no `/share` paths. `pyproject.toml` here pins a text-forward commit; the live venv `.venv-vllm025cu129` has both repos installed editable (compat mode), so `python -m dagspaces.<name>.cli` runs the text-forward checkout as it is on disk. A framework change is made, tested (`python -m pytest tests/ -q` in that checkout) and pushed there; bump the pin here when the project needs it.
+**The framework is text-forward**, a separate repo (`pendulating/text-forward`, private; checkout `/share/ju/matt/text-forward`, printed by `text-forward-home`). Since split phase 6 (2026-12-21) this repo holds only the project: `research/` (project dagspaces, the m-series reward, the KTO arms, `research/conf/`), `cluster/conf/` (this cluster's launchers), `scripts/` (project scripts), `wiki/`, `notebooks/`, `papers/`. Paths below under `dagspaces/`, `hydra_plugins/`, `docs/`, `examples/`, `scripts/ops/` (except `config_baseline.py`), `scripts/servers/`, `scripts/batch_judging/`, `scripts/new_dagspace.py` and `scripts/models/merge_lora.py` are in the text-forward checkout. Its docs (index `docs/README.md`) cover the framework; a wiki page with the same name holds only this project's part. Keep text-forward project-neutral: no paper, cluster or user specifics, no `/share` paths. `pyproject.toml` here pins a text-forward commit; the live venv `.venv-vllm025cu129` has both repos installed editable (compat mode), so `python -m dagspaces.<name>.cli` runs the text-forward checkout as it is on disk. A framework change is made, tested (`python -m pytest tests/ -q` in that checkout) and pushed there; bump the pin here when the project needs it.
 
 ## Project Overview
 
@@ -53,7 +53,7 @@ See `wiki/howto/run-experiments.md` for the full COLM execution guide.
 
 ## Testing workflow (required)
 
-Pytest suite at `tests/` is the regression bar. **Run `python -m pytest tests/ -q` before reporting any source change as complete** — covers edits anywhere under `research/`, `cvpr27/`, `cluster/`, `scripts/`, `tests/`, or any module the suite imports. A change in the text-forward checkout also needs its own suite there (`cd /share/ju/matt/text-forward && python -m pytest tests/ -q`). Doc-only edits (`*.md`, `wiki/`, comment-only changes) skip the re-run. For multi-step changes, run at the natural end of each logical unit (not after every single edit).
+Pytest suite at `tests/` is the regression bar. **Run `python -m pytest tests/ -q` before reporting any source change as complete** — covers edits anywhere under `research/`, `cluster/`, `scripts/`, `tests/`, or any module the suite imports. A change in the text-forward checkout also needs its own suite there (`cd /share/ju/matt/text-forward && python -m pytest tests/ -q`). Doc-only edits (`*.md`, `wiki/`, comment-only changes) skip the re-run. For multi-step changes, run at the natural end of each logical unit (not after every single edit).
 
 When ANY test fails, STOP and follow this protocol:
 
@@ -63,14 +63,14 @@ When ANY test fails, STOP and follow this protocol:
 
 Markers (`conftest.py`): `data` marks tests that read data outside git (model zoo, `outputs/`, other projects' corpora; paths from server.env via `tests/site_paths.py`, never a literal `/share` path); `gpu` and `slurm` are registered for tests that need them. A clean clone runs `pytest -m "not gpu and not slurm and not data"`. text-forward's CI (`.github/workflows/ci.yml` there) runs that selection and `ruff check .`; this repo has no CI (it would need access to the private text-forward repo). The ruff per-file-ignores in `pyproject.toml` are a BLE001/S110 ratchet, so never add a line there to make CI pass.
 
-Layout: `tests/research/` (project dagspaces, `reward/`, `kto/`, configs, launchers), `tests/cvpr27/` (the CVPR line), `tests/scripts/` (project scripts). The framework's tests (`tests/common`, the benchmark folders, ...) are in text-forward.
+Layout: `tests/research/` (project dagspaces, `reward/`, `kto/`, configs, launchers), `tests/scripts/` (project scripts). The framework's tests (`tests/common`, the benchmark folders, ...) are in text-forward.
 
-Split boundary: `tests/boundaries.py` maps each project dagspace to its package (`folder()` gives a framework dagspace's folder in the text-forward checkout). `tests/test_boundaries.py` checks that `research/`, `cvpr27/` and `scripts/` import only the framework names text-forward's `tests/test_project_api.py` lists; to use another, add it there (in text-forward) deliberately. Contract checks for project dagspaces are in `tests/research/`, for the CVPR line in `tests/cvpr27/` (shared helpers: `tests/_contracts.py`).
+Split boundary: `tests/boundaries.py` maps each project dagspace to its package (`folder()` gives a framework dagspace's folder in the text-forward checkout). `tests/test_boundaries.py` checks that `research/` and `scripts/` import only the framework names text-forward's `tests/test_project_api.py` lists; to use another, add it there (in text-forward) deliberately. Contract checks for project dagspaces are in `tests/research/` (shared helpers: `tests/_contracts.py`).
 
 ## Architecture
 
 ### Dagspace Pattern
-Each domain pipeline is a self-contained "dagspace" under `dagspaces/{name}/` with the layout below. Since split phase 2f, project dagspaces (structured_extraction, sae_ontology) live in `research/dagspaces/` and run as `python -m research.dagspaces.<name>.cli`; the CVPR-2027 line (ci_heuristic, vlm_geoprivacy_aug) waits in `cvpr27/dagspaces/` for its own repo. Since phase 2a the trainer is the framework dagspace `training` (`dagspaces/training/`, generic SFT/GRPO with reward plugins); the m-series reward, its data prep and gates are in `research/reward/`, the KTO arms in `research/kto/`, and their pipelines, sweeps and `training/grpo/m_series.yaml` in `research/conf/training/`. `tests/boundaries.py` (`package()`, `folder()`) maps a dagspace name to its place. Each has:
+Each domain pipeline is a self-contained "dagspace" under `dagspaces/{name}/` with the layout below. Since split phase 2f, project dagspaces (structured_extraction, sae_ontology) live in `research/dagspaces/` and run as `python -m research.dagspaces.<name>.cli`; the CVPR-2027 line (ci_heuristic, vlm_geoprivacy_aug) is in `pendulating/ci-geoprivacy`. Since phase 2a the trainer is the framework dagspace `training` (`dagspaces/training/`, generic SFT/GRPO with reward plugins); the m-series reward, its data prep and gates are in `research/reward/`, the KTO arms in `research/kto/`, and their pipelines, sweeps and `training/grpo/m_series.yaml` in `research/conf/training/`. `tests/boundaries.py` (`package()`, `folder()`) maps a dagspace name to its place. Each has:
 - `cli.py` - Hydra entry point (`python -m dagspaces.{name}.cli`)
 - `orchestrator.py` - DAG execution (imports shared utilities from `common/orchestrator.py`): loads pipeline graph, topologically sorts nodes, resolves inputs via ArtifactRegistry, submits jobs to SLURM or runs locally
 - `conf/` - Hydra configs: `config.yaml` (base), `pipeline/` (DAG definitions), `prompt/` (LLM templates)
@@ -86,11 +86,11 @@ Benchmark dagspaces (the five CI-aligned benchmarks the paper reports, plus cont
 - **privacylens** — PrivacyLens (QA probing + leakage/helpfulness judgment)
 - **confaide** — ConfAIde tiers
 - **cirl** — CIRL-729 action set (judge-free leakage/utility). PrivacyLens-under-CIRL-protocol lives in `privacylens` as `pipeline=privacylens_cirl_protocol`, not here.
-- **vlm_geoprivacy_bench** — VLM-GeoPrivacy (visual geolocation CI); **vlm_geoprivacy_aug** holds the hypothetical-augmented variant
+- **vlm_geoprivacy_bench** — VLM-GeoPrivacy (visual geolocation CI)
 - **mmlu**, **simpleqa_verified** — capability controls. simpleqa_verified is not reported in the paper and is disabled in `eval_all`'s `all_benchmarks.yaml`.
 - **eval_all** — the sweep driver that runs a model set across every benchmark above
 
-Also present: **ci_heuristic** (separate CVPR-2027 harness that walks LLMs through the 9-step CI decision heuristic; not used by the COLM evals) and **sae_ontology** (SAE feature-ontology analysis).
+Also present: **sae_ontology** (SAE feature-ontology analysis). The CVPR-2027 line (ci_heuristic, vlm_geoprivacy_aug) moved to its own repo, `pendulating/ci-geoprivacy` (checkout `/share/ju/matt/ci-geoprivacy`), on 2026-12-21.
 
 ### The GRPO reward (m-series)
 

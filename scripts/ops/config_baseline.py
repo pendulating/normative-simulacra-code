@@ -69,8 +69,9 @@ def _install_resolvers() -> None:
     OmegaConf.register_new_resolver("now", lambda fmt="": f"<now:{fmt}>", replace=True)
 
 
-#: Folders that hold dagspaces (research/ and cvpr27/ since split phase 2f).
-DAGSPACE_ROOTS = ("research/dagspaces", "cvpr27/dagspaces")
+#: Folders of this repo that hold dagspaces (the CVPR line moved to
+#: ci-geoprivacy on 2026-12-21).
+DAGSPACE_ROOTS = ("research/dagspaces",)
 
 
 def dagspaces() -> dict[str, Path]:

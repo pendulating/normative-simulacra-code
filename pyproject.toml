@@ -58,7 +58,6 @@ data-tools = [
 
 [tool.setuptools.package-data]
 research = ["**/*.yaml", "**/*.json", "**/*.jinja", "**/*.md", "**/*.csv"]
-cvpr27 = ["**/*.yaml", "**/*.json", "**/*.jinja", "**/*.md", "**/*.csv"]
 
 [tool.pytest.ini_options]
 # conftest.py describes them. A clean clone runs:
@@ -213,7 +212,6 @@ select = ["BLE001", "S110", "F821"]
 # PrivacyLens — result paths reviewed 2026-08-12 — 6 files, 12 violations
 
 # other dagspaces — result paths reviewed 2026-08-12 — 5 files, 20 violations
-"cvpr27/dagspaces/vlm_geoprivacy_aug/vlm_inference.py" = ["BLE001", "S110"]
 
 # operational scripts and inspectors — reviewed 2026-08-12 — 18 files, 33 violations
 "scripts/inspectors/_inspector_common.py" = ["BLE001"]

@@ -10,7 +10,7 @@ import os
 
 from setuptools import setup
 
-ROOTS = ("research", "cvpr27")
+ROOTS = ("research",)
 
 
 def _packages(root: str) -> list[str]:
