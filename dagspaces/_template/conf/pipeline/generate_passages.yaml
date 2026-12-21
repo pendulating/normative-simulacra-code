@@ -1,0 +1,21 @@
+# @package _global_
+# One node: the generate stage on the example passages (examples/passages/).
+#
+#   dagspace _template pipeline=generate_passages                                  # stage in this process
+#   dagspace _template pipeline=generate_passages runtime.stage_launcher=slurm_gpu_1x
+pipeline:
+  output_root: ${runtime.output_root}
+  allow_partial: false
+  sources:
+    passages: ${data.parquet_path}
+  graph:
+    nodes:
+      generate:
+        stage: generate
+        depends_on: []
+        inputs:
+          dataset: passages
+        outputs:
+          results: outputs/generate/results.parquet
+        launcher: ${runtime.stage_launcher}
+        wandb_suffix: generate

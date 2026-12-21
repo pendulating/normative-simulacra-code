@@ -15,6 +15,8 @@ root, either by path (`python scripts/models/merge_lora.py ...`) or as a module
 | `data/` | Novel-summary fetch, the `act_polarity` merge into a norm universe |
 | `sae_ontology/` | SAE feature-ontology experiments (see `wiki/sae_ontology/`) |
 
+`new_dagspace.py` (top level) copies `dagspaces/_template` to a new dagspace (`python scripts/new_dagspace.py NAME`).
+
 Local-only, gitignored folders at the repo root hold the rest: one-shot COLM
 launchers in `.colm-working-scripts/`, k-series and m-series one-offs in
 `.colm-scratch-scripts/`, manuscript tooling in `.manuscript-tooling/`.

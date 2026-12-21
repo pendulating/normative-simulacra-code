@@ -17,7 +17,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 
 FRAMEWORK = frozenset({
-    "common", "eval_all", "training",
+    "common", "eval_all", "training", "_template",
     "goldcoin_hipaa", "privacylens", "confaide", "cirl",
     "vlm_geoprivacy_bench", "mmlu", "simpleqa_verified",
 })
