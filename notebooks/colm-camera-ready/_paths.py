@@ -7,9 +7,9 @@ hardcoding a path; the repo moved on 2026-09-29 (/share/ju/matt/normative-simula
 Resolution order, matching `dagspaces.common.stage_utils.ensure_dotenv`
 (process env wins; then `.env`; then `server.env`):
 
-1. `TRAWLER_PROJECT_ROOT` in the process environment
-2. `TRAWLER_PROJECT_ROOT` in the repo's `.env`
-3. `TRAWLER_PROJECT_ROOT` in the repo's `server.env`
+1. `TEXT_FORWARD_PROJECT_ROOT` in the process environment
+2. `TEXT_FORWARD_PROJECT_ROOT` in the repo's `.env`
+3. `TEXT_FORWARD_PROJECT_ROOT` in the repo's `server.env`
 4. this file's location (two levels up)
 
 Only that one key is read; the rest of `.env` is not exported into
@@ -25,7 +25,7 @@ import os
 import warnings
 from pathlib import Path
 
-_KEY = "TRAWLER_PROJECT_ROOT"
+_KEY = "TEXT_FORWARD_PROJECT_ROOT"
 _CHECKOUT = Path(__file__).resolve().parents[2]
 
 

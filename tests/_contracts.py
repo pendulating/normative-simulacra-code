@@ -25,7 +25,7 @@ HAND_ROLLED_THINKING_CHECK = re.compile(r"=\s*not\s+bool\(\s*ctk[\.\[]", re.MULT
 def check_cli(dagspace: str) -> None:
     """tests/common/test_cli_factory.py: own conf/, not common's; has help text."""
     mod = importlib.import_module(f"{package(dagspace)}.cli")
-    config_path = mod.main.trawler_config_dir
+    config_path = mod.main.config_dir
     assert config_path == str(folder(dagspace) / "conf")
     assert os.path.isfile(os.path.join(config_path, "config.yaml"))
     assert config_path != os.path.join(REPO_ROOT, "dagspaces", "common", "conf")
@@ -37,7 +37,7 @@ def check_wandb_shim(dagspace, project, experiment, prefix, full_column_stages,
                      extra_internal_columns=None) -> None:
     """tests/common/test_wandb_shim.py, every per-dagspace check."""
     mod = importlib.import_module(f"{package(dagspace)}.wandb_logger")
-    d = mod.WandbConfig.trawler_shim_defaults
+    d = mod.WandbConfig.shim_defaults
     assert d["default_project"] == project
     assert d["default_experiment_name"] == experiment
     assert d["env_var_prefix"] == prefix

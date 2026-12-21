@@ -137,7 +137,7 @@ Site-specific settings (SLURM partition, project paths, NCCL) are in `server.env
 - Outputs go to `outputs/YYYY-MM-DD_experiment_name/HH-MM-SS/` with `.hydra/` metadata
 
 ### W&B Integration
-`common/wandb_logger.py` is the canonical implementation; each dagspace has a thin shim with dagspace-specific defaults (project name, column exclusions). Runs are auto-tagged with `bench:<dagspace>`, `family:<model>`, `finetuned`/`base`, `task:<eval_task>`. Supports single-run or per-stage runs, table sampling.
+`common/wandb_logger.py` is the canonical implementation; each dagspace has a thin shim with dagspace-specific defaults (project name, column exclusions). Runs are auto-tagged with `bench:<dagspace>`, `family:<model>`, `finetuned`/`base`, `task:<eval_task>`. Supports single-run or per-stage runs, table sampling. This project's own W&B keys, tags and columns (the SFT flow toggles, the contrastive keys, GRPO lineage tags, `sft_data_prep` full tables, the `norm_universe_json` exclusion) are in `research/wandb_metadata.py`, which `pyproject.toml` names as `[tool.text-forward] wandb-metadata`; the project's SFT data-prep toggles are set in `research/conf/training/project/normative_simulacra.yaml`. Settings use `TEXT_FORWARD_*` names only: the `TRAWLER_`/`UAIR_` aliases were dropped 2026-12-21.
 
 ## Adding a New Stage
 Details: `docs/add-a-stage.md` (a new dagspace: `docs/add-a-dagspace.md`).

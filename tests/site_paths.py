@@ -31,8 +31,8 @@ def _site_files() -> dict[str, str]:
 
 def env_path(var: str, *parts: str) -> Path | None:
     """``$var/parts...`` from the environment, else server.env / .env; None when
-    unset. The old name of ``var`` (dagspaces/common/env_names.py) also counts."""
-    from dagspaces.common.env_names import getenv
+    unset."""
+    import os
 
-    root = getenv(var) or getenv(var, environ=_site_files())
+    root = os.environ.get(var) or _site_files().get(var)
     return Path(root, *parts) if root else None

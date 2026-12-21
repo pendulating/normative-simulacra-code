@@ -31,7 +31,6 @@ import pandas as pd
 import pytest
 
 import scripts.inspectors.completion_inspector as ci
-from dagspaces.common.env_names import getenv as _getenv
 
 
 # ── badge specs ───────────────────────────────────────────────────────────
@@ -290,7 +289,7 @@ def test_e2e_annotate_mode_suppresses_chips_in_the_live_view(judge_run_root, tmp
 # ── parity with the production parsers (opt-in) ───────────────────────────
 
 @pytest.mark.skipif(
-    _getenv("TEXT_FORWARD_SLOW_PARITY_TESTS") != "1",
+    os.environ.get("TEXT_FORWARD_SLOW_PARITY_TESTS") != "1",
     reason="imports PrivacyLens stages (prompts → toolemu → langchain → "
            "transformers, ~150s); set TEXT_FORWARD_SLOW_PARITY_TESTS=1 to run",
 )

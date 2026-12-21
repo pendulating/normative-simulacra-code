@@ -17,7 +17,7 @@ requires-python = ">=3.12,<3.13"
 # vLLM and the torch stack are listed again so that [tool.uv.sources]
 # (direct dependencies only) takes them from the cu129 builds.
 dependencies = [
-  "text-forward[train,judge,embed,vision] @ git+ssh://git@github.com/pendulating/text-forward.git@82113e88c72c94f83f9e11089925953d2514cf71",
+  "text-forward[train,judge,embed,vision] @ git+ssh://git@github.com/pendulating/text-forward.git@41d9ab811b45826d25425b1ec80c056f859dd95a",
   "vllm==0.25.0",
   "torch==2.11.0",
   "torchvision==0.26.0",
@@ -30,10 +30,10 @@ dependencies = [
 
 [project.optional-dependencies]
 # Fast attention and Qwen3.5 GDN kernels for training (built from source, ~1 h).
-kernels = ["text-forward[kernels] @ git+ssh://git@github.com/pendulating/text-forward.git@82113e88c72c94f83f9e11089925953d2514cf71"]
+kernels = ["text-forward[kernels] @ git+ssh://git@github.com/pendulating/text-forward.git@41d9ab811b45826d25425b1ec80c056f859dd95a"]
 # The marimo analysis notebooks (notebooks/).
-notebooks = ["text-forward[notebooks] @ git+ssh://git@github.com/pendulating/text-forward.git@82113e88c72c94f83f9e11089925953d2514cf71"]
-dev = ["text-forward[dev] @ git+ssh://git@github.com/pendulating/text-forward.git@82113e88c72c94f83f9e11089925953d2514cf71"]
+notebooks = ["text-forward[notebooks] @ git+ssh://git@github.com/pendulating/text-forward.git@41d9ab811b45826d25425b1ec80c056f859dd95a"]
+dev = ["text-forward[dev] @ git+ssh://git@github.com/pendulating/text-forward.git@41d9ab811b45826d25425b1ec80c056f859dd95a"]
 # Two research environments are NOT installable here:
 #   - BookNLP: research/dagspaces/structured_extraction/run_booknlp.py carries
 #     its own environment as inline script metadata (`uv run --script`).
@@ -74,6 +74,9 @@ markers = [
 # project configs. Both come before dagspaces/common/conf/, so a launcher here
 # takes the place of the generic one with the same name.
 conf-roots = ["cluster/conf", "research/conf"]
+# This project's W&B config keys, tags and columns, added to every run
+# (text-forward dagspaces/common/project_hooks.py).
+wandb-metadata = "research.wandb_metadata"
 
 [tool.uv]
 # The editable install puts the repo root on sys.path (a .pth file), as in
