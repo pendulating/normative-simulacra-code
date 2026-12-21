@@ -26,6 +26,7 @@ API = {
         "OutputSpec", "PipelineGraphSpec", "PipelineNodeSpec", "load_pipeline_graph",
         "resolve_output_root",
     ],
+    "dagspaces.common.dagspace_factory": ["make_dagspace"],
     "dagspaces.common.gutenberg.chunking": ["chunk_text", "clean_gutenberg_boilerplate"],
     "dagspaces.common.gutenberg.fetch": ["ensure_text"],
     "dagspaces.common.gutenberg.paths": ["raw_dir"],
@@ -43,7 +44,7 @@ API = {
         "create_submitit_executor", "inject_prompt_from_file", "load_launcher_config",
         "node_inputs", "node_output_paths", "prepare_node_config", "prepare_stage_input",
         "print_status", "run_experiment", "safe_log_table", "sanitize_cuda_visible_devices",
-        "save_stage_outputs", "submit_slurm_job",
+        "save_stage_outputs", "stage_registry_for", "submit_slurm_job",
     ],
     "dagspaces.common.runners.base": ["DataFrameStageRunner", "StageRunner"],
     "dagspaces.common.runners.eval_base": [

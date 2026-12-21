@@ -85,6 +85,10 @@ class DataFrameStageRunner(StageRunner):
             def transform(self, df, cfg):
                 from ..stages.norm_reasoning import run_norm_reasoning_stage
                 return run_norm_reasoning_stage(df, cfg)
+
+    Or, without a subclass, as image-forward writes it (``make_dagspace``)::
+
+        DataFrameStageRunner("generate", run_generate_stage)
     """
 
     stage_name: str = ""
@@ -92,8 +96,26 @@ class DataFrameStageRunner(StageRunner):
     #: The input must have at least one of these columns; empty means no check.
     required_input_columns: tuple[str, ...] = ()
 
+    def __init__(
+        self,
+        stage_name: str | None = None,
+        stage_fn: Any = None,
+        *,
+        input_key: str | None = None,
+    ) -> None:
+        """Optional: name the stage and its ``(df, cfg) -> df`` function here
+        instead of in a subclass. Unset arguments keep the class attributes."""
+        if stage_name is not None:
+            self.stage_name = stage_name
+        if input_key is not None:
+            self.input_key = input_key
+        self._stage_fn = stage_fn
+
     def transform(self, df: Any, cfg: Any) -> Any:
         """The actual stage logic.  Override in subclasses."""
+        stage_fn = getattr(self, "_stage_fn", None)
+        if stage_fn is not None:
+            return stage_fn(df, cfg)
         raise NotImplementedError(
             f"{self.__class__.__name__} must implement transform()"
         )

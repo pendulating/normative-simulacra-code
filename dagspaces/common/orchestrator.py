@@ -65,6 +65,9 @@ __all__ = [
     "StageResult",
     # Entry points
     "run_experiment",
+    "execute_stage_job",
+    "execute_stage",
+    "stage_registry_for",
     "build_run_config",
     "prepare_node_config",
     # Stage I/O
@@ -1364,6 +1367,60 @@ def _load_registry(dagspace_module: str) -> dict[str, Any]:
     return dict(_import_module(dagspace_module).get_stage_registry())
 
 
+def stage_registry_for(registry: Mapping[str, Any], cfg: DictConfig) -> dict[str, Any]:
+    """Return a dagspace's stage registry plus the runners its pipeline names.
+
+    A project adds a stage without a change to the framework: the pipeline
+    config names the runner by import path (image-forward's
+    ``pipeline.stage_runners``)::
+
+        pipeline:
+          stage_runners:
+            my_stage: my_project.stages:MyStageRunner
+          graph:
+            nodes:
+              my_node:
+                stage: my_stage
+
+    The value is a ``StageRunner`` subclass (instantiated with no arguments)
+    or instance. A pipeline runner replaces a dagspace runner with the same
+    stage name. The shared run loop (``run_experiment``) and its SLURM stage
+    job (``execute_stage_job``) both call this; a dagspace with its own run
+    loop calls it on its registry and the composed config.
+
+    Same rule as image-forward's ``stage_submission.stage_registry_for``, which
+    takes the dagspace settings in place of the registry.
+
+    Args:
+        registry: The dagspace's stage name -> runner mapping. Not modified.
+        cfg: The composed (or node) config.
+
+    Raises:
+        ValueError: a value is not ``package.module:Name``.
+        TypeError: the named object is not a ``StageRunner``.
+    """
+    from dagspaces.common.runners.base import StageRunner
+
+    out = dict(registry)
+    extra = OmegaConf.select(cfg, "pipeline.stage_runners", default=None) or {}
+    if isinstance(extra, DictConfig):
+        extra = OmegaConf.to_container(extra, resolve=True)
+    for stage, path in dict(extra).items():
+        module_name, sep, attr = str(path).partition(":")
+        if not sep or not module_name or not attr:
+            raise ValueError(
+                f"pipeline.stage_runners.{stage}: write 'package.module:ClassName', not {path!r}"
+            )
+        obj = importlib.import_module(module_name)
+        for part in attr.split("."):
+            obj = getattr(obj, part)
+        runner = obj() if isinstance(obj, type) else obj
+        if not isinstance(runner, StageRunner):
+            raise TypeError(f"pipeline.stage_runners.{stage}: {path} is not a StageRunner")
+        out[str(stage)] = runner
+    return out
+
+
 def _resolve_hydra_output_dir() -> str | None:
     """Hydra runtime output dir (correct for both run and multirun)."""
     try:
@@ -1392,9 +1449,7 @@ def make_wandb_logger(
     project name / defaults.  ``hooks.wandb_dagspace(cfg)`` yields the key
     passed to ``pipeline_run_id`` (every dagspace returns a literal).
     """
-    wl = importlib.import_module(
-        f"{hooks.dagspace_module.rsplit('.orchestrator', 1)[0]}.wandb_logger"
-    )
+    wl = _wandb_module(hooks)
     wb_config = wl.WandbConfig.from_hydra_config(cfg)
     dagspace_key = hooks.wandb_dagspace(cfg)
     pipeline_id = (
@@ -1410,6 +1465,46 @@ def make_wandb_logger(
             resume="allow" if pipeline_id else None,
         )
     return NoOpLogger(cfg, stage=stage, run_id=run_id, run_config=run_config)
+
+
+def _wandb_module(hooks: OrchestratorHooks) -> Any:
+    """The dagspace's ``wandb_logger`` shim, or a generic one when it has none.
+
+    A dagspace made by ``dagspace_factory.make_dagspace`` need not write a
+    shim: it then gets ``make_wandb_shim(<name>)`` (W&B project ``<name>``
+    unless ``wandb.project`` says otherwise).
+    """
+    name = f"{hooks.dagspace_module.rsplit('.orchestrator', 1)[0]}.wandb_logger"
+    try:
+        return importlib.import_module(name)
+    except ModuleNotFoundError as exc:
+        # Only a missing shim (or package) falls back; an import error inside
+        # an existing shim is raised.
+        if not exc.name or not (name == exc.name or name.startswith(exc.name + ".")):
+            raise
+    return _generic_wandb_module(hooks.dagspace_name)
+
+
+_GENERIC_WANDB: dict[str, Any] = {}
+
+
+def _generic_wandb_module(dagspace_name: str) -> Any:
+    if dagspace_name not in _GENERIC_WANDB:
+        from types import SimpleNamespace
+
+        from dagspaces.common.wandb_logger import ensure_local_tmpdir, pipeline_run_id
+        from dagspaces.common.wandb_shim import make_wandb_shim
+
+        ensure_local_tmpdir(dagspace_name)
+        config_cls, logger_cls = make_wandb_shim(
+            dagspace_name,
+            default_project=dagspace_name,
+            default_experiment_name=dagspace_name.upper(),
+        )
+        _GENERIC_WANDB[dagspace_name] = SimpleNamespace(
+            WandbConfig=config_cls, WandbLogger=logger_cls, pipeline_run_id=pipeline_run_id
+        )
+    return _GENERIC_WANDB[dagspace_name]
 
 
 def serialize_context_data(
@@ -1601,13 +1696,31 @@ def execute_stage_job(context_data: dict[str, Any]) -> dict[str, Any]:
     """
     from dagspaces.common.stage_utils import ensure_dotenv
 
-    ensure_dotenv()
+    ensure_dotenv()  # before the dagspace import, as always
 
     hooks = _load_hooks(context_data["dagspace_module"])
     stage_registry = _load_registry(context_data["dagspace_module"])
+    return execute_stage(context_data, hooks, stage_registry)
+
+
+def execute_stage(
+    context_data: dict[str, Any],
+    hooks: OrchestratorHooks,
+    stage_registry: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Run one stage in a SLURM job, with the dagspace's hooks and registry.
+
+    ``execute_stage_job`` (an ``ORCHESTRATOR_HOOKS`` dagspace) and the
+    ``execute_stage_job`` of ``dagspace_factory.make_dagspace`` both end here.
+    ``pipeline.stage_runners`` of the node config is added to the registry.
+    """
+    from dagspaces.common.stage_utils import ensure_dotenv
+
+    ensure_dotenv()
 
     cfg = OmegaConf.create(context_data["cfg"])
     node = _rebuild_node(context_data["node"])
+    stage_registry = stage_registry_for(stage_registry, cfg)
 
     context = StageExecutionContext(
         cfg=cfg,
@@ -1675,8 +1788,30 @@ def execute_stage_job(context_data: dict[str, Any]) -> dict[str, Any]:
         return {"outputs": result.outputs, "metadata": result.metadata}
 
 
-def run_experiment(cfg: DictConfig, hooks: OrchestratorHooks) -> None:
-    """Generic eval pipeline execution shared by all eval dagspaces."""
+def run_experiment(
+    cfg: DictConfig,
+    hooks: OrchestratorHooks,
+    *,
+    stage_registry: Mapping[str, Any] | None = None,
+    execute_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+) -> None:
+    """Generic eval pipeline execution shared by all eval dagspaces.
+
+    Args:
+        cfg: The composed config.
+        hooks: The dagspace's settings.
+        stage_registry: The dagspace's runners. The default re-imports
+            ``hooks.dagspace_module`` and calls its ``get_stage_registry``.
+            ``pipeline.stage_runners`` is added either way
+            (``stage_registry_for``).
+        execute_fn: The function submitit runs in each SLURM stage job. It
+            must be importable by module and name. The default is this
+            module's ``execute_stage_job``, which re-imports
+            ``hooks.dagspace_module`` for ``ORCHESTRATOR_HOOKS``;
+            ``make_dagspace`` passes the dagspace's own.
+    """
+    if execute_fn is None:
+        execute_fn = execute_stage_job
     from dagspaces.common.config_schema import load_pipeline_graph, resolve_output_root
 
     with make_wandb_logger(
@@ -1700,7 +1835,9 @@ def run_experiment(cfg: DictConfig, hooks: OrchestratorHooks) -> None:
                     path = os.path.abspath(os.path.expanduser(path))
                 registry.register_source(source_key, path)
 
-            stage_registry = _load_registry(hooks.dagspace_module)
+            if stage_registry is None:
+                stage_registry = _load_registry(hooks.dagspace_module)
+            stage_registry = stage_registry_for(stage_registry, cfg)
             ordered_nodes = graph_spec.topological_order()
             pipeline_start = time.time()
 
@@ -1772,7 +1909,7 @@ def run_experiment(cfg: DictConfig, hooks: OrchestratorHooks) -> None:
 
                     job = submit_slurm_job(
                         executor,
-                        execute_stage_job,
+                        execute_fn,
                         context_data,
                         node.key,
                         node.launcher,
