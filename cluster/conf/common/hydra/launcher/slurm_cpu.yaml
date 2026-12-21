@@ -18,6 +18,10 @@ srun_args:
 setup:
   - export HYDRA_FULL_ERROR=1
   - source ~/.bashrc
+  # The node's own slurm client first, after ~/.bashrc (which puts ~/.local/bin
+  # first): ~/.local/bin's sbatch/sacct/squeue/scancel shims ssh to
+  # unicorn-login-04, so on g3 they would submit to, and look up jobs on, unicorn.
+  - export PATH=${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
   - source ${oc.env:TEXT_FORWARD_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
   # Prefer a node-local /scratch mirror of the driver venv when one exists
   # (exports TEXT_FORWARD_STAGE_PYTHON; see scripts/ops/sync_venv_to_scratch.sh).

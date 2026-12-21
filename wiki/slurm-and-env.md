@@ -5,16 +5,43 @@
 Site-specific settings. Copy `server.env.example` → `server.env` and edit. Loaded automatically by `ensure_dotenv()` before Hydra resolves configs.
 
 ```bash
-TEXT_FORWARD_SLURM_PARTITION=pierson
+TEXT_FORWARD_SLURM_QOS=nissenbaum            # 1-GPU and CPU jobs (g3)
+TEXT_FORWARD_SLURM_QOS_MULTI_GPU=g3          # multi-GPU jobs (nissenbaum is capped at 1 GPU)
 TEXT_FORWARD_PROJECT_ROOT=/share/ju/matt/normative-simulacra
 TEXT_FORWARD_VENV_ACTIVATE=/share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/activate
 
-# NCCL: P2P/IB off for PCIe-only (no NVLink). SHM must stay ON — see below.
-NCCL_P2P_DISABLE=1
-NCCL_IB_DISABLE=1
+# NCCL: g3's B300/B200 nodes have NVLink, so P2P/IB on. Set them explicitly:
+# unset, the vLLM helpers fill in the PCIe values (P2P/IB off; SHM on, see below).
+NCCL_P2P_DISABLE=0
+NCCL_IB_DISABLE=0
 NCCL_SHM_DISABLE=0
-NCCL_CUMEM_HOST_ENABLE=0
 ```
+
+### The g3 cluster (since 2026-12-20)
+
+The `pierson` partition on unicorn is gone; runs go to the separate SLURM cluster
+`g3` (account `nissenbaum`; nodes of 8× B300, and 2 of 8× B200; SXM with NVLink).
+QOS `nissenbaum` gives the group priority on 1 GPU; `g3` is shared and can wait
+or be requeued. Both allow at most 1 day, so every cluster launcher sets
+`timeout_min: 1440`.
+
+This login node's default cluster is unicorn, and submitit follows jobs with a
+plain `sacct -j <id>` (which ignores `SLURM_CLUSTERS` and finds a unicorn job
+with the same id). So the driver must run on g3:
+
+```bash
+cluster/submit_on_g3.sh dagspaces.goldcoin_hipaa.cli pipeline=full_eval model=qwen3.5-9b/instruct
+cluster/submit_on_g3.sh dagspaces.eval_all.cli --multirun +sweep=<name>
+G3_DRY_RUN=1 cluster/submit_on_g3.sh ...     # print the job script
+```
+
+It submits the driver as a CPU job (`sbatch -M g3`, logs in `outputs/drivers/`).
+Inside g3 the stage jobs go to g3. Every cluster launcher puts the node's own
+slurm client (`TEXT_FORWARD_SLURM_BIN`, default `/usr/local/slurm/current/bin`)
+first on PATH after `~/.bashrc`: `~/.bashrc` puts `~/.local/bin` first, whose
+`sbatch`/`sacct`/`squeue`/`scancel` shims ssh to unicorn-login-04.
+
+The PCIe NCCL notes below are for klara-style nodes (unicorn).
 
 ### NCCL: disable P2P, but **not** SHM
 

@@ -32,6 +32,10 @@ additional_parameters:
 setup:
   - export HYDRA_FULL_ERROR=1
   - source ~/.bashrc
+  # The node's own slurm client first, after ~/.bashrc (which puts ~/.local/bin
+  # first): ~/.local/bin's sbatch/sacct/squeue/scancel shims ssh to
+  # unicorn-login-04, so on g3 they would submit to, and look up jobs on, unicorn.
+  - export PATH=${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
   # Point BOTH the activation and the mirror lookup at the SAE venv.
   - export TEXT_FORWARD_DRIVER_VENV=${oc.env:TEXT_FORWARD_SAE_VENV,${project_root:}/.venv-sae-cu129}
   - source ${oc.env:TEXT_FORWARD_SAE_VENV_ACTIVATE,${project_root:}/.venv-sae-cu129/bin/activate}

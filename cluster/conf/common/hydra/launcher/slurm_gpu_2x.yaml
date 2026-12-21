@@ -16,6 +16,10 @@ additional_parameters:
 setup:
   - export HYDRA_FULL_ERROR=1
   - source ~/.bashrc
+  # The node's own slurm client first, after ~/.bashrc (which puts ~/.local/bin
+  # first): ~/.local/bin's sbatch/sacct/squeue/scancel shims ssh to
+  # unicorn-login-04, so on g3 they would submit to, and look up jobs on, unicorn.
+  - export PATH=${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
   - source ${oc.env:TEXT_FORWARD_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
   # Prefer a node-local /scratch mirror of the driver venv when one exists
   # (exports TEXT_FORWARD_STAGE_PYTHON; see scripts/ops/sync_venv_to_scratch.sh)
@@ -39,17 +43,9 @@ setup:
   # Disable wandb service for distributed environments (uses in-process mode)
   - export WANDB_DISABLE_SERVICE=true
   - export VLLM_WORKER_MULTIPROC_METHOD=spawn
-  # NCCL configuration to prevent P2P and IB hangs during tensor parallelism
-  # CRITICAL for PCIe-only machines (no NVLink) like RTX A6000:
+  # NCCL transport settings come from server.env (NVLink B300/B200 on g3:
+  # P2P and IB on; a PCIe-only site sets NCCL_P2P_DISABLE=1 etc. there).
   - export NCCL_DEBUG=WARN
-  - export NCCL_P2P_DISABLE=1
-  - export NCCL_IB_DISABLE=1
-  # Disable NCCL CUMEM for PCIe (fixes 'peer access not supported' errors)
-  - export NCCL_CUMEM_HOST_ENABLE=0
-  # SHM stays ENABLED. It is the transport NCCL falls back to when P2P is off;
-  # disabling both left only TCP sockets and cost 2-3.5x on every all-reduce
-  # (benchmarked 2026-07-12 on klara). P2P above is the one that actually hangs.
-  - export NCCL_SHM_DISABLE=0
   - export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:512,expandable_segments:True
   - export CUDA_LAUNCH_BLOCKING=0
   - export TOKENIZERS_PARALLELISM=false
