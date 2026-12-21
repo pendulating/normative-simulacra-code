@@ -81,36 +81,11 @@ def _uses_gpu(stage: str, runner: StageRunner) -> bool:
 
 
 def stage_registry(cfg: Any) -> dict[str, StageRunner]:
-    """The training stages plus the runners the pipeline names by import path.
+    """The training stages plus the runners ``pipeline.stage_runners`` names
+    by import path (``common.orchestrator.stage_registry_for``)."""
+    from dagspaces.common.orchestrator import stage_registry_for
 
-    A project adds a stage without a change to the framework:
-
-        pipeline:
-          stage_runners:
-            my_stage: my_project.runners:MyStageRunner
-
-    The value is a ``StageRunner`` subclass or instance; it replaces a training
-    runner with the same stage name. (image-forward's
-    ``stage_submission.stage_registry_for``.)
-    """
-    import importlib
-
-    from omegaconf import OmegaConf
-
-    registry = dict(_STAGE_REGISTRY)
-    extra = OmegaConf.select(cfg, "pipeline.stage_runners", default=None) or {}
-    for stage, path in dict(extra).items():
-        module_name, sep, attr = str(path).partition(":")
-        if not sep or not attr:
-            raise ValueError(
-                f"pipeline.stage_runners.{stage}: write 'package.module:ClassName', not {path!r}"
-            )
-        obj = getattr(importlib.import_module(module_name), attr)
-        runner = obj() if isinstance(obj, type) else obj
-        if not isinstance(runner, StageRunner):
-            raise TypeError(f"pipeline.stage_runners.{stage}: {path} is not a StageRunner")
-        registry[str(stage)] = runner
-    return registry
+    return stage_registry_for(_STAGE_REGISTRY, cfg)
 
 
 def execute_stage_job(context_data: dict[str, Any]) -> dict[str, Any]:

@@ -40,7 +40,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any, Callable
 
 from dagspaces.common.json_extraction import extract_json_from_text
-from dagspaces.common.vllm_inference import _strip_think_blocks
+from dagspaces.common.vllm_inference import strip_think_blocks
 
 from .deontic import FORCE_TO_GOLD, candidate_appropriateness_consistency
 from .deontic_distance import parse_battery_completion, score_battery
@@ -229,7 +229,7 @@ def valid_gate(text: str, field_cap_tokens: int = FIELD_CAP_TOKENS) -> GateResul
     Pass → route per A-ABSTAIN / the scored path. Fail → R = 0, strictly beneath
     every abstention-table entry (the *invalid < wrong-but-valid* ordering).
     """
-    stripped = _strip_think_blocks(text or "")
+    stripped = strip_think_blocks(text or "")
     obj, _err = extract_json_from_text(stripped, repair=False)
 
     # Criterion 1: parses to a JSON object.
@@ -536,7 +536,7 @@ class ModularReward:
                 )
         else:
             text = str(completion)
-        return _strip_think_blocks(text)
+        return strip_think_blocks(text)
 
     @classmethod
     def _extract_raw_text(cls, completion: Any) -> str:

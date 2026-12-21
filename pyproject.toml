@@ -66,7 +66,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# SFT, GRPO and KTO (dagspaces/grpo_training). TRL is pinned exactly:
+# SFT and GRPO (dagspaces/training; KTO in research/kto). TRL is pinned exactly:
 # stages/vllm_weight_sync_patches.py wraps TRL's colocate-vLLM internals.
 train = [
   "trl==1.8.0",
@@ -89,7 +89,8 @@ kernels = [
 # requires openai; this names it for the judge-only paths.
 # Capped below the next major: openai 3 is out and untested here.
 judge = ["openai>=2.45.0,<3"]
-# Sentence embeddings (grpo_training norm universe and reward; sae_ontology).
+# Sentence embeddings (the training context embedder, the project norm universe
+# and reward, sae_ontology).
 # Capped below the next major: sentence-transformers 6 is out and untested here.
 embed = ["sentence-transformers>=5.6.0,<6"]
 # The VLM benchmarks (vlm_geoprivacy_bench; cvpr27 vlm_geoprivacy_aug).
@@ -142,6 +143,8 @@ data-tools = [
 # Print the text-forward checkout (TEXT_FORWARD_HOME), for job scripts:
 #   source "$(text-forward-home)/scripts/ops/activate_stage_venv.sh"
 text-forward-home = "dagspaces.common.paths:main"
+# Run any dagspace by name: dagspace <name> [hydra overrides]
+dagspace = "dagspaces.common.dagspace_cli:main"
 
 # setup.py gives the package list (see the note there).
 [tool.setuptools.package-data]

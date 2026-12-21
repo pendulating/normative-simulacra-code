@@ -109,11 +109,9 @@ API = {
     ],
 }
 
-#: Private names project code still imports: grpo_training's, until it moves to
-#: the public names (ALIASES). Pinned like the rest.
-PRIVATE_IN_USE = {
-    "dagspaces.common.vllm_inference": ["_remap_lora_keys_for_vlm", "_strip_think_blocks"],
-}
+#: Private names project code still imports, pinned like the rest. Empty since
+#: the trainer and research/reward moved to the public names (ALIASES).
+PRIVATE_IN_USE: dict[str, list[str]] = {}
 
 #: The old private names that stay as aliases of the public ones (phase 5, as
 #: image-forward does): (module, old name, public name).
@@ -158,10 +156,10 @@ def test_listed_names_exist(module):
     assert not missing, f"{module} lost project API names: {missing}"
 
 
-@pytest.mark.parametrize("module", sorted(PRIVATE_IN_USE))
-def test_private_names_in_use_exist(module):
-    missing = _missing(module, PRIVATE_IN_USE[module])
-    assert not missing, f"{module} lost names project code imports: {missing}"
+def test_private_names_in_use_exist():
+    for module in sorted(PRIVATE_IN_USE):
+        missing = _missing(module, PRIVATE_IN_USE[module])
+        assert not missing, f"{module} lost names project code imports: {missing}"
 
 
 @pytest.mark.parametrize("module,old,new", ALIASES,

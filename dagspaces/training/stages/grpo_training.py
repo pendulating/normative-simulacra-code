@@ -217,8 +217,8 @@ def run_grpo_training_stage(
     # model.language_model.layers.X.  Without remapping, PeftModel
     # silently skips all adapter weights.
     if _is_multimodal_merge:
-        from dagspaces.common.vllm_inference import _remap_lora_keys_for_vlm
-        _adapter_path = _remap_lora_keys_for_vlm(
+        from dagspaces.common.vllm_inference import remap_lora_keys_for_vlm
+        _adapter_path = remap_lora_keys_for_vlm(
             sft_checkpoint, base_model_path, "grpo_training",
         )
     else:
