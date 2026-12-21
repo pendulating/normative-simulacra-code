@@ -1,6 +1,6 @@
 """Local ↔ W&B metrics parity utilities.
 
-The contract this module enforces (see ``wiki/integrations/wandb-parity.md``):
+The contract this module enforces (see ``docs/integrations/wandb-parity.md``):
 
 1. **metrics.json is the wire format.** Whatever a benchmark writes to disk
    is mirrored to W&B *mechanically* — every numeric leaf, dotted keys

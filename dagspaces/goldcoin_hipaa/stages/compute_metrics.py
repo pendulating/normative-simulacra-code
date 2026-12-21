@@ -10,7 +10,7 @@ matrix / per-class blocks) mirror that: unparseable predictions are
 substituted with the wrong label over ALL rows, with provenance
 ``unparseable_forced_wrong``. The former drop-unparseable behavior is
 preserved as the ``accuracy_among_parseable`` diagnostic (house style:
-headline = paper parity, cf. ``wiki/metric-trust.md``). Quantified
+headline = paper parity, cf. ``docs/metric-trust.md``). Quantified
 impact at flip time: 19/266 July cells had ``parseable_rate`` < 0.99
 (all Gemma-4-E2B-it and GPT-OSS-20B; worst 0.715), i.e. the old
 headline overstated those cells by up to ~12 points.

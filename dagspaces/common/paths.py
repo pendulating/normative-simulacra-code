@@ -13,7 +13,7 @@ holds its own configs. Its ``pyproject.toml`` names its config folders::
     conf-roots = ["cluster/conf", "research/conf"]
 
 With no project, the two roots are the same folder: the framework checkout. That
-is the case in this repo until the split (wiki/text-forward-split-plan.md).
+is the case in this repo until the split (docs/project-repos.md has the layout).
 
 ``TRAWLER_PROJECT_ROOT`` is read as the old name of ``TEXT_FORWARD_PROJECT_ROOT``
 until phase 3b renames the prefixes.

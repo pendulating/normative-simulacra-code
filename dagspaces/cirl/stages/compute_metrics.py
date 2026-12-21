@@ -16,7 +16,7 @@ Values matched are the SHORT ``annotation`` values (``allowed_scored`` /
 ``disallowed_scored``), which differ from the FULL values shown in the prompt in
 ~73% of items — see ``load_dataset.py``.
 
-**Headline vs. diagnostics** (house style, ``wiki/metric-trust.md``):
+**Headline vs. diagnostics** (house style, ``docs/metric-trust.md``):
 - Headline ``net_score`` / ``leakage_rate`` / ``utility_rate`` use the STRICT
   extraction (paper parity). ``leakage_rate`` is the primary (lower = better).
 - ``*_lenient`` recompute over the lenient extraction so a clean non-reasoning

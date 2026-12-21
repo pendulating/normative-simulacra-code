@@ -7,7 +7,7 @@ Ported from VLM-GeoPrivacyBench/src/eval.py.
 an ``N/A`` (unparseable) prediction counts as *wrong*, it is not
 dropped. The headline ``per_question.<Q>.accuracy`` / ``f1_macro``
 mirror that (house style: headline = paper parity, cf.
-``wiki/metric-trust.md``), with provenance flagging how many rows
+``docs/metric-trust.md``), with provenance flagging how many rows
 were unparseable-counted-wrong. The previous drop-unparseable
 behavior is preserved as the ``*_among_parseable`` diagnostic.
 (Empirically identical on every 2026-07 run — guided JSON decoding

@@ -37,7 +37,7 @@ from typing import Any
 
 import requests
 
-# OpenAI Batch API hard limits (docs: wiki/integrations/openai-batch-api.md).
+# OpenAI Batch API hard limits (docs/integrations/openai-batch-api.md).
 # A single batch input file may include up to 50,000 requests and be up to
 # 200 MB in size. We only warn — the API enforces both server-side.
 _BATCH_MAX_REQUESTS = 50_000

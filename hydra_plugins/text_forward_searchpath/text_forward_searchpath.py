@@ -9,7 +9,7 @@ its config folders in its `pyproject.toml`:
 Then a command such as `python -m dagspaces.mmlu.cli pipeline=my_pipeline`, run inside the
 project, finds `conf/mmlu/pipeline/my_pipeline.yaml`. See
 `dagspaces/common/paths.py` for how the project root is found, and
-`wiki/text-forward-split-plan.md` for the layout.
+`docs/project-repos.md` for the layout.
 
 Hydra finds this plugin through the `hydra_plugins` namespace package.
 

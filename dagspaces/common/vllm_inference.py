@@ -1975,7 +1975,7 @@ def run_vllm_inference(
         # hidden CoT ends up in `generated_text` as if it were the answer.
         # Force them through here rather than in the model yaml: a stage that
         # overrides `sampling_params` would otherwise silently drop the flag.
-        # See _split_harmony() and wiki/canonical-models.md.
+        # See _split_harmony() and docs/thinking-modes.md (the reasoning parser).
         #
         # NB: `_model_source` (underscore) is the one bound in this scope — the
         # bare `model_source` exists only inside the nested LoRA-remap branch

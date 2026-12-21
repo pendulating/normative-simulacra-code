@@ -1,6 +1,6 @@
 """Tests for the local ↔ W&B metrics parity layer.
 
-Covers the invariants ``wiki/integrations/wandb-parity.md`` promises:
+Covers the invariants ``docs/integrations/wandb-parity.md`` promises:
 mirror keys are byte-identical to metrics.json dotted paths, the file
 travels with the run, linkage sidecars never orphan a previous run, sweep
 groups derive from output paths, and judge tags come from manifests only.
@@ -83,7 +83,7 @@ class TestFlattenNumeric:
 
     def test_provenance_counts_are_mirrored(self):
         # metric_provenance blocks are numeric-heavy and must survive —
-        # they are the trust contract (wiki/metric-trust.md).
+        # they are the trust contract (docs/metric-trust.md).
         flat = flatten_numeric({
             "metric_provenance": {
                 "leakage.leakage_rate": {"n_total": 493, "n_real": 44,

@@ -2,7 +2,7 @@
 """Two-way sync/verify between local metrics.json trees and W&B.
 
 Counterpart of the always-on mirror in ``dagspaces/common/metrics_sync.py``
-(see ``wiki/integrations/wandb-parity.md``). The mirror keeps the two sides
+(see ``docs/integrations/wandb-parity.md``). The mirror keeps the two sides
 in lockstep for new runs; this script covers everything else: verifying
 parity, backfilling W&B for runs that crashed / ran offline / predate the
 mirror, and restoring metrics.json trees from W&B after local data loss.

@@ -1201,7 +1201,7 @@ def create_submitit_executor(
             "would silently fall back to its LOCAL executor and run this GPU "
             "stage as a subprocess on the current node (no GPUs).\n"
             'Fix: export PATH="$HOME/.local/bin:$PATH:/usr/local/slurm/current/bin"\n'
-            "See wiki/slurm-and-env.md."
+            "See docs/slurm-and-env.md (the srun trap)."
         )
 
     # Stage interpreter: submitit bakes `sys.executable` (an NFS path) into the

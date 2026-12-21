@@ -17,7 +17,7 @@ whose CoT is not literally ``<think>``-tagged (gpt-oss harmony channels,
 Gemma-4 ``thought`` blocks) the reference run on raw text would score −1 on
 a formatting technicality; we instead treat harness-captured reasoning as
 satisfying the ``</think>`` requirement (the same reasoning-format
-equivalence the repo applies everywhere — see ``wiki/thinking-modes.md``).
+equivalence the repo applies everywhere — see ``docs/thinking-modes.md``).
 
 Two extractions per reconstructed response:
 
@@ -31,7 +31,7 @@ Two extractions per reconstructed response:
   think blocks and uses the remaining text (finally the full text). Lets a
   clean, non-reasoning model's message still be scored, mirroring the
   ``accuracy`` vs ``accuracy_among_parseable`` split used elsewhere in this
-  project (``wiki/metric-trust.md``).
+  project (``docs/metric-trust.md``).
 
 Reference: https://github.com/EricGLan/CI-RL (arXiv:2506.04245)
 """
