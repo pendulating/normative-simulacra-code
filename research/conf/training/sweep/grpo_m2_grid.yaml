@@ -5,7 +5,7 @@
 # wave-2 preset) are the complete protocol record.
 #
 # WHY A NEW GRID: the m1 wave (2026-07-26, sweep/grpo_m1_grid.yaml; that file was
-# removed 2026-11-09, last present at commit ffa59d5) was flat in
+# removed 2026-11-09, last present at commit 10f959d) was flat in
 # every cell and CANNOT be read as component ablation evidence — all cells
 # shared four defects that drowned the reward (m1 post-mortem:
 # notebooks/wave-analysis/grpo_m1_wave_analysis_2026_07_28.py):

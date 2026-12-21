@@ -52,7 +52,7 @@ This distinction is verifiable and becomes a reward signal during GRPO.
 
 - `research/dagspaces/structured_extraction/ci_schema.py` — the Pydantic models used for guided decoding: CI reasoning (`CIReasoningList`), IFT extraction (`CIExtractionResult`), Raz norms (`RazNormTuple`), role abstraction
 
-The IG 2.0 `schema.py` and the unused `schema_builders.py` were removed in e7b720b.
+The IG 2.0 `schema.py` and the unused `schema_builders.py` were removed in 194ef6f.
 
 ## Normative universe
 

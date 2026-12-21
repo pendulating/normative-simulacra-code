@@ -1,7 +1,7 @@
 # Adopted 2026-12-20 from lfpw@a3cecf1:dagspaces/historical_norms/stages/ci_extraction.py; it replaces
 # the COLM 2026 version (tag colm-extraction-2026). "trawler" below is this repo;
 # d-NNNN ids are lfpw's decisions (/share/ju/matt/lfpw/notebooks/decisions.jsonl).
-# Ported from trawler@e7100b0:dagspaces/historical_norms/stages/ci_extraction.py (2026-10-09, d-0044).
+# Ported from trawler@d8261d0:dagspaces/historical_norms/stages/ci_extraction.py (2026-10-09, d-0044).
 # Changes from trawler:
 #   - rows with a ci_reasoning_error are dropped; rows with has_information_exchange
 #     false are carried through once with null flow and extraction columns (d-0048).

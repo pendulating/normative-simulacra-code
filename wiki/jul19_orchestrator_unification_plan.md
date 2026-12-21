@@ -7,8 +7,8 @@ by-product, Finding 2 and Finding 10) · **Status:** ✅ **Phase 1 COMPLETE
 
 > **Completion note.** Nine eval dagspaces (the seven named below **plus**
 > `vlm_geoprivacy_aug` and `ci_heuristic`, which the survey missed) now run on
-> the shared loop. Commits `7d79921` (generic loop + tests), `6c34574` (mmlu),
-> `5aedadb` (remaining 8). Full suite green (807 passed); parity test
+> the shared loop. Commits `5329f0c` (generic loop + tests), `077acd2` (mmlu),
+> `390700e` (remaining 8). Full suite green (807 passed); parity test
 > `test_migrated_dagspaces_expose_hooks` covers all nine. The one remaining
 > acceptance item is the **runtime byte-parity baseline** (§8) — a debug run of
 > each dagspace on cluster GPU+data to confirm outputs/W&B keys/SLURM job names

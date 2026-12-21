@@ -1,5 +1,5 @@
 # Adopted 2026-12-20 from lfpw@a3cecf1 (replaces the COLM 2026 prompt, tag colm-extraction-2026).
-# Ported from trawler@e7100b0:dagspaces/historical_norms/conf/prompt/ci_extraction_fiction.yaml
+# Ported from trawler@d8261d0:dagspaces/historical_norms/conf/prompt/ci_extraction_fiction.yaml
 # (2026-10-09, d-0044). Changed: the "Is New Flow" metadata bullet is now
 # "novel_flow" with the user's d-0016 wording as its whole body (d-0045). All else verbatim.
 # Prompt identity — logged by stages at run start and stamped into

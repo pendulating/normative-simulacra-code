@@ -1,5 +1,5 @@
 # Adopted 2026-12-20 from lfpw@a3cecf1 (replaces the COLM 2026 prompt, tag colm-extraction-2026).
-# Copied from trawler@e7100b0:dagspaces/historical_norms/conf/prompt/ci_reasoning_fiction.yaml
+# Copied from trawler@d8261d0:dagspaces/historical_norms/conf/prompt/ci_reasoning_fiction.yaml
 # (2026-10-08, d-0006). Changed: the prompt_template line for is_new_flow now names
 # novel_flow with the user's description (d-0016, d-0024); the system_prompt
 # "Inappropriate" bullet sets novel_flow instead of is_new_flow (d-0032); Output

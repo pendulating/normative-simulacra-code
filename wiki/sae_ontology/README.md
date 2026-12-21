@@ -281,7 +281,7 @@ over the spans, and the agreement rate is reported as the honest measure of how
 nested the result actually is.
 
 **Spherical k-means, not HDBSCAN.** `scripts/recluster_norms_qwen3emb.py` (removed
-2026-11-10, last present at commit 0a4724e) used HDBSCAN, which is right for finding dense norm themes. It is wrong here for two
+2026-11-10, last present at commit 3c6d3a7) used HDBSCAN, which is right for finding dense norm themes. It is wrong here for two
 reasons: it leaves noise points unassigned, and every unassigned point stays a
 singleton — the exact condition this stage exists to remove — and it gives no
 way to target a mentions-per-label figure. K-means on unit-normalised
@@ -339,7 +339,7 @@ is still unassigned; reassigning it by embedding is deferred, and its cost is
 measured rather than hidden.
 
 `scripts/embed_norms_and_flows.py` and `scripts/recluster_norms_qwen3emb.py`
-embedded and clustered these fields (removed 2026-11-10, last present at commit 0a4724e); the surviving embedding
+embedded and clustered these fields (removed 2026-11-10, last present at commit 3c6d3a7); the surviving embedding
 script is `scripts/analysis/embed_camera_ready_norms_flows.py`.
 Qwen stays the embedding family (`project_gemma_stack_migration`) even though
 the subject is Gemma-4. The embedder is infrastructure, not a subject.

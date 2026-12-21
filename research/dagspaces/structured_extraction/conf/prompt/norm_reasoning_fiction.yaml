@@ -1,5 +1,5 @@
 # Adopted 2026-12-20 from lfpw@a3cecf1 (replaces the COLM 2026 prompt, tag colm-extraction-2026).
-# Copied from trawler@e7100b0:dagspaces/historical_norms/conf/prompt/norm_reasoning_fiction.yaml
+# Copied from trawler@d8261d0:dagspaces/historical_norms/conf/prompt/norm_reasoning_fiction.yaml
 # (2026-10-12, d-0065). Changed: the book-context placeholder removed from prompt_template
 # (no book metadata, d-0008); Output Requirements item 4 (the ten-norm cap) deleted
 # and item 5 renumbered 4; "Identify the operative social norms" in prompt_template

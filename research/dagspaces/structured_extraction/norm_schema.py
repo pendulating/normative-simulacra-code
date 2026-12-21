@@ -1,7 +1,7 @@
 # Adopted 2026-12-20 from lfpw@a3cecf1:dagspaces/historical_norms/norm_schema.py; it replaces
 # the COLM 2026 version (tag colm-extraction-2026). "trawler" below is this repo;
 # d-NNNN ids are lfpw's decisions (/share/ju/matt/lfpw/notebooks/decisions.jsonl).
-# Ported from trawler@e7100b0:dagspaces/historical_norms/ci_schema.py (2026-10-12,
+# Ported from trawler@d8261d0:dagspaces/historical_norms/ci_schema.py (2026-10-12,
 # d-0064): the norm reasoning-stage schemas (RazNormReasoning, RazNormReasoningList).
 # Changes from trawler:
 #   - RazNormReasoningList rejects has_prescriptive_content false with a non-empty

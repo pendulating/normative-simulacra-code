@@ -39,7 +39,7 @@ JUDGE_SERVER_URL=http://...
 ```
 
 `JUDGE_SERVER_URL` is the standardized env var across all dagspaces (see commit
-474b694). Gutenberg cache: [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md).
+a81e3c5). Gutenberg cache: [howto/build-gutenberg-corpus.md](howto/build-gutenberg-corpus.md).
 
 ## The g3 cluster (since 2026-12-20)
 
@@ -163,7 +163,7 @@ these paths were rewritten in place in `.venv`, `.venv-vllm025cu129` and
 
 The framework page explains the trap. Here, two independent problems hit on
 2026-07-13 (in `scripts/run_resume_top100_norms_extraction_gemma4.sh`, since
-removed in 83ec18d):
+removed in 92b6959):
 
 1. **The SLURM clients on unicorn compute nodes are ssh-forwarding shims.** The
    nodes have the binaries but no `slurm.conf`/munge, so

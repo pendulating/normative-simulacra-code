@@ -1,7 +1,7 @@
 # Adopted 2026-12-20 from lfpw@a3cecf1:dagspaces/historical_norms/stages/_utils.py; it replaces
 # the COLM 2026 version (tag colm-extraction-2026). "trawler" below is this repo;
 # d-NNNN ids are lfpw's decisions (/share/ju/matt/lfpw/notebooks/decisions.jsonl).
-# Ported from trawler@e7100b0:dagspaces/historical_norms/stages/_utils.py (2026-10-08).
+# Ported from trawler@d8261d0:dagspaces/historical_norms/stages/_utils.py (2026-10-08).
 # extract_json (json_repair fallback) removed per d-0001; the rest is verbatim.
 """Shared utilities for structured_extraction stage implementations."""
 

@@ -39,7 +39,7 @@ defaults:
 # defaults. A group default in this file merges AFTER the pipeline body
 # (defaults-list order), silently clobbering every pipeline's prompt
 # selection — that exact bug shipped ALL fiction extraction runs from
-# 2026-03-09 (fb7256e) to 2026-07-12 with the prescriptive prompts.
+# 2026-03-09 (03d605c) to 2026-07-12 with the prescriptive prompts.
 # Guarded by tests/research/structured_extraction/test_prompt_wiring.py. To force a
 # variant from the CLI, append a group default (merges last, wins over the
 # pipeline): `+prompt@prompt_ci_reasoning=ci_reasoning_fiction`.

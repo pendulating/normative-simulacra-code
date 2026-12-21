@@ -82,7 +82,7 @@ def _(mo):
 
     | variant | string | note |
     |---|---|---|
-    | `full` | CI tuple + transmission principle + `This flow is considered {appropriate/inappropriate/ambiguous}.` | what `scripts/embed_norms_and_flows.py` (removed 2026-11-10, last present at commit 0a4724e) produced, hence what the paper's existing figure rests on |
+    | `full` | CI tuple + transmission principle + `This flow is considered {appropriate/inappropriate/ambiguous}.` | what `scripts/embed_norms_and_flows.py` (removed 2026-11-10, last present at commit 3c6d3a7) produced, hence what the paper's existing figure rests on |
     | **`noappr`** | CI tuple + transmission principle | **production parity** — `online_rground._flow_to_query` and `DirectChunkGold.MATCH_FIELDS` both build retrieval queries from sender/recipient/information_type/context/transmission_principle/subject and never from the appropriateness verdict |
     | `descriptive` | CI tuple only | the transmission principle is dropped too: in CI it *is* the normative constraint, and the extracted values are frankly deontic — discretion, social obligation, confidentiality, propriety, consent, coercion |
 

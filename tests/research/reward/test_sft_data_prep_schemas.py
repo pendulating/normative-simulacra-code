@@ -3,7 +3,7 @@
 * **old schema** (COLM, tag ``colm-extraction-2026``): output must be
   byte-identical to the pre-change stage. The expected output in
   ``fixtures/sft_data_prep_old_schema_expected.json`` was produced by
-  ``run_sft_data_prep_stage`` as of commit 0ef1c21 (before the stage learned
+  ``run_sft_data_prep_stage`` as of commit 4531263 (before the stage learned
   the new schema) on the fixture frames built below; the real-corpus hashes
   were produced the same way on the COLM gemma4 fiction10 parquets.
 * **new schema** (lfpw-ported stages): ``ci_novel_flow`` maps to the trained

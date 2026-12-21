@@ -1,7 +1,7 @@
 # Adopted 2026-12-20 from lfpw@a3cecf1:dagspaces/historical_norms/stages/ci_reasoning.py; it replaces
 # the COLM 2026 version (tag colm-extraction-2026). "trawler" below is this repo;
 # d-NNNN ids are lfpw's decisions (/share/ju/matt/lfpw/notebooks/decisions.jsonl).
-# Ported from trawler@e7100b0:dagspaces/historical_norms/stages/ci_reasoning.py (2026-10-08).
+# Ported from trawler@d8261d0:dagspaces/historical_norms/stages/ci_reasoning.py (2026-10-08).
 # Changes from trawler:
 #   - guided decoding uses ci_reasoning_decoding_schema() (d-0007, d-0017).
 #   - no book summary in the prompt (d-0008).

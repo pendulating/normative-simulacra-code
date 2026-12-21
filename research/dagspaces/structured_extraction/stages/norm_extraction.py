@@ -1,7 +1,7 @@
 # Adopted 2026-12-20 from lfpw@a3cecf1:dagspaces/historical_norms/stages/norm_extraction.py; it replaces
 # the COLM 2026 version (tag colm-extraction-2026). "trawler" below is this repo;
 # d-NNNN ids are lfpw's decisions (/share/ju/matt/lfpw/notebooks/decisions.jsonl).
-# Ported from trawler@e7100b0:dagspaces/historical_norms/stages/norm_extraction.py (2026-10-12, d-0064).
+# Ported from trawler@d8261d0:dagspaces/historical_norms/stages/norm_extraction.py (2026-10-12, d-0064).
 # Changes from trawler, following the ci_extraction port:
 #   - input is the norm_reasoning table, one row per chunk (d-0068). Rows with a
 #     norm_reasoning_error are dropped; rows with has_prescriptive_content false

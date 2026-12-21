@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Embed the Gemma-4 lineage fiction10 norms + flows for the camera-ready figures.
 
-Supersedes the ad-hoc `scripts/embed_norms_and_flows.py` (removed 2026-11-10, last present at commit 0a4724e) run that produced
+Supersedes the ad-hoc `scripts/embed_norms_and_flows.py` (removed 2026-11-10, last present at commit 3c6d3a7) run that produced
 `/share/ju/matt/n2s4cir/data/fiction10/*_embeddings_qwen3emb.npy`. That
 matrix was built from the **Qwen2.5-72B-AWQ era** extraction (and, per the
 2026-07-12 prompt-wiring fix, under the wrong prompts); every camera-ready

@@ -1,7 +1,7 @@
 # Adopted 2026-12-20 from lfpw@a3cecf1:dagspaces/historical_norms/name_detection.py; it replaces
 # the COLM 2026 version (tag colm-extraction-2026). "trawler" below is this repo;
 # d-NNNN ids are lfpw's decisions (/share/ju/matt/lfpw/notebooks/decisions.jsonl).
-# Ported from trawler@e7100b0:dagspaces/historical_norms/name_detection.py (2026-10-12, d-0069).
+# Ported from trawler@d8261d0:dagspaces/historical_norms/name_detection.py (2026-10-12, d-0069).
 # Changes from trawler:
 #   - no built-in character list is passed: trawler's 10-novel hand list lived in
 #   norm_extraction.py and is not ported (d-0075); the blocklist layer is empty

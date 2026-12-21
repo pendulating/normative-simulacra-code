@@ -37,8 +37,8 @@ Three forces converge on a rewrite:
 **What was frozen:** the v9-ckpt100 keeper and its exact code path
 (`reward_composition: directional` + `online_rground_external.yaml`) stayed
 untouched while the redesign was built as a parallel stack. After v9 was
-deprecated (2026-08-05) that path was removed 2026-08-12 (c6e4474), and the
-remaining v9-era code in 3003c0a; the m-series is now the only reward path.
+deprecated (2026-08-05) that path was removed 2026-08-12 (70dafa6), and the
+remaining v9-era code in 69acad7; the m-series is now the only reward path.
 
 ## The external template: Memory-R1's GRPO (ACL 2026)
 
@@ -215,7 +215,7 @@ templating, used in two places: as a *training task* (batteries the policy
 answers) and as a *measurement instrument* (single probes the frozen answerer
 answers from the policy's extraction). Builder: `probes.template_probe`, used
 by `batteries.build_batteries` (it mirrors the v-era `_generate_vignettes`,
-removed in 3003c0a); force→gold map / deontic axis: `deontic.py`
+removed in 69acad7); force→gold map / deontic axis: `deontic.py`
 `FORCE_TO_GOLD` (single source of truth).
 
 ### Not modules (fixed infrastructure, identical across all cells)

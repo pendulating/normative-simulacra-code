@@ -28,7 +28,7 @@ and the agreement rate is reported as the honest measure of how nested the
 result actually is.
 
 **Spherical k-means, not HDBSCAN.** ``scripts/recluster_norms_qwen3emb.py`` (removed
-2026-11-10, last present at commit 0a4724e) used HDBSCAN, which is right for finding dense norm themes. It is wrong here for two
+2026-11-10, last present at commit 3c6d3a7) used HDBSCAN, which is right for finding dense norm themes. It is wrong here for two
 reasons: it leaves noise points unassigned, and every unassigned point stays a
 singleton — the exact condition this step exists to remove — and it gives no way
 to target a mentions-per-label figure. K-means on unit-normalised embeddings is

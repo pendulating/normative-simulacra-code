@@ -1,7 +1,7 @@
 # Adopted 2026-12-20 from lfpw@a3cecf1:dagspaces/historical_norms/ci_schema.py; it replaces
 # the COLM 2026 version (tag colm-extraction-2026). "trawler" below is this repo;
 # d-NNNN ids are lfpw's decisions (/share/ju/matt/lfpw/notebooks/decisions.jsonl).
-# Ported from trawler@e7100b0:dagspaces/historical_norms/ci_schema.py: the
+# Ported from trawler@d8261d0:dagspaces/historical_norms/ci_schema.py: the
 # reasoning-stage schemas (CIReasoningEntry, CIReasoningList) on 2026-10-08, the
 # extraction-stage schemas (InformationFlowTuple, ContextualIntegrityFlow,
 # CIExtractionResult) on 2026-10-09 (d-0044). Changes from trawler:

@@ -1,6 +1,6 @@
 """Prompt-wiring regression guard for the structured_extraction dagspace.
 
-Context (2026-07-12): from 2026-03-09 (fb7256e) until 2026-07-12, config.yaml
+Context (2026-07-12): from 2026-03-09 (03d605c) until 2026-07-12, config.yaml
 loaded the active prompt keys as `prompt@prompt_*:` GROUP defaults positioned
 after the pipeline entry in the defaults list. Hydra merges later defaults
 over earlier ones, so those group defaults silently clobbered every

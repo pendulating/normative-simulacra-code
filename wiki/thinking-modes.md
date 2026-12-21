@@ -14,7 +14,7 @@ policies and the model-family notes. This page keeps what this project chose.
 | **Eval** (`common/vllm_inference.py`) | `chat_template_kwargs.enable_thinking` + vLLM reasoning parser (+ regex fallback) | Most Qwen3.5 configs set `enable_thinking: false` |
 
 So the m-series trains and evaluates in the same no-think mode, as the
-framework page recommends. The removed `online_rground_4gpu.yaml` (3003c0a)
+framework page recommends. The removed `online_rground_4gpu.yaml` (69acad7)
 had disabled thinking for the reason the framework page gives: the model
 filled the whole `max_completion_length` with `<think>` blocks, so every
 reward was 0.

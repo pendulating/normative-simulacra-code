@@ -33,7 +33,7 @@ puts the two config roots on every dagspace's search path.
 | `sae_ontology` | SAE width vs. normative ontology level |
 
 Per-dagspace reference: [dagspaces.md](dagspaces.md). The deprecated `.uair`
-and `.rule_tuples` dagspaces were deleted in d02a520.
+and `.rule_tuples` dagspaces were deleted in 7cf49ee.
 
 `structured_extraction` and `training` keep their own run loops (the
 2026-07-19 decision, [jul19_orchestrator_unification_plan.md](jul19_orchestrator_unification_plan.md),
