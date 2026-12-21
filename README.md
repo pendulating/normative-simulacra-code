@@ -52,13 +52,13 @@ Fiction novels (10 texts from Project Gutenberg)
            │  normative simulacra (N̂_b per text)
            ▼
 ┌──────────────────────┐
-│  SFT Fine-tuning     │  grpo_training dagspace
+│  SFT Fine-tuning     │  training dagspace + research/reward
 │  (LoRA)              │  CI reasoning traces as instruction-following data
 └──────────┬───────────┘
            │  SFT checkpoint
            ▼
 ┌──────────────────────┐
-│  RL Stage            │  grpo_training dagspace
+│  RL Stage            │  training dagspace + research/reward
 │  modular reward      │  R = max(0.50·R_DIRECT + 0.25·R_GROUND + 0.25·R_CONTRAST, 0.15)
 │  GRPO + KTO arm      │  Norm-judgment vignettes interleaved with extraction
 └──────────┬───────────┘
@@ -90,7 +90,7 @@ dagspaces/
 │   └── runners/base.py          # StageRunner protocol
 │
 ├── structured_extraction/            # Norm extraction from fiction
-├── grpo_training/               # SFT + GRPO fine-tuning
+├── training/                    # SFT + GRPO trainer (reward plugins; m-series in research/reward)
 │
 ├── goldcoin_hipaa/              # GoldCoin-HIPAA evaluation
 ├── privacylens/                 # PrivacyLens evaluation
@@ -161,7 +161,7 @@ FICTION_CHUNKS_PATH=<chunks.parquet> python -m research.dagspaces.structured_ext
 FICTION_CHUNKS_PATH=<chunks.parquet> python -m research.dagspaces.structured_extraction.cli pipeline=fiction_flows_prefetched model=gemma-4-31b/instruct
 
 # Train (SFT → GRPO with online normative grounding)
-python -m dagspaces.grpo_training.cli pipeline=grpo_only_online_external model=qwen3.5-9b/base
+python -m dagspaces.training.cli pipeline=grpo_only_online_external model=qwen3.5-9b/base
 
 # Evaluate a single model on all benchmarks
 python -m dagspaces.eval_all.cli -m model=qwen3.5-9b/m2-full-ckpt450

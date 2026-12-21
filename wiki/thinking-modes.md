@@ -9,7 +9,7 @@ policies and the model-family notes. This page keeps what this project chose.
 
 | Phase | Mechanism | What the model learns / does |
 |---|---|---|
-| **SFT** (`grpo_training/stages/sft_training.py`) | The Qwen template hard-codes `<think>\n\n</think>\n` as a prefix inside the `{% generation %}` block | The model is trained to emit the empty-think sentinel, then JSON |
+| **SFT** (`dagspaces/training/stages/sft_training.py`) | The Qwen template hard-codes `<think>\n\n</think>\n` as a prefix inside the `{% generation %}` block | The model is trained to emit the empty-think sentinel, then JSON |
 | **GRPO** (`stages/grpo_training.py`) | `enable_thinking_grpo` on the chat template | `training/grpo=m_series` (the default) sets it to `false`, so the model emits JSON directly. A training config that leaves it unset falls back to `model.thinking_mode`, then to think-then-answer. |
 | **Eval** (`common/vllm_inference.py`) | `chat_template_kwargs.enable_thinking` + vLLM reasoning parser (+ regex fallback) | Most Qwen3.5 configs set `enable_thinking: false` |
 

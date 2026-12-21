@@ -32,7 +32,7 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 - `is_new_flow` → `ci_novel_flow`. There are no flow or norm caps. `raz_act_polarity` is added; `norm_source` and `confidence_quant` are gone from norms; `condition_of_application` is never null.
 - One norm-reasoning row per chunk. Norm extraction makes one call per reasoning entry, giving one row per norm (`extracted_norm_index`).
 - Name flags (`norm_quality_flags`) come from spaCy NER (`en_core_web_sm`, a dependency) plus titles. There is no per-novel blocklist and no role abstraction.
-- Consumers read both schemas through `grpo_training/extraction_compat.py`; old-schema SFT output is byte-identical.
+- Consumers read both schemas through `research/reward/extraction_compat.py`; old-schema SFT output is byte-identical.
 
 **Outputs**: `structured_norms.parquet` (norms), `ci_flows.parquet` (flows), and their reasoning parquets.
 
@@ -46,23 +46,23 @@ One directory per pipeline. All invoked with `python -m dagspaces.{name}.cli pip
 
 ---
 
-## `grpo_training` — SFT + GRPO
+## Training (`training` + `research/reward`, `research/kto`) — SFT + GRPO + KTO
 
-**Purpose**: Train the CI-reasoning policy.
+**Purpose**: Train the CI-reasoning policy. Since split phase 2a the trainer is the framework dagspace `training` (generic SFT/GRPO, reward plugins); this project supplies the m-series reward (`research/reward/`), the KTO arms (`research/kto/`) and the pipelines and sweeps below (`research/conf/training/`). Each project pipeline adds `/project: normative_simulacra`, which selects `training/grpo=m_series` and its plugins and keeps the experiment name `grpo_training` and W&B project `grpo-ci-training`.
 
-**Entrypoint**: `python -m dagspaces.grpo_training.cli`
+**Entrypoint**: `python -m dagspaces.training.cli`
 
 **Pipelines**:
 | Pipeline | DAG |
 |---|---|
 | `sft_only` | sft_data_prep → sft_training |
 | `norm_universe_only` | norm_universe (embed per-book norms → `norm_universes.json` + embeddings) |
-| `grpo_only_online_external` (default) | grpo_training against an existing SFT adapter (`model.lora_path`); embedding + judge servers run externally |
+| `grpo_only_online_external` | grpo_training against an existing SFT adapter (`model.lora_path`); embedding + judge servers run externally |
 | `kto_only` | kto_training over the frozen K1 dataset (one arm per invocation) |
 
-**Stages** (see `runners/__init__.py`): `norm_universe`, `sft_data_prep`, `sft_training`, `grpo_training`, `kto_training`.
+**Stages**: `sft_training` and `grpo_training` from the framework (`dagspaces/training/runners/__init__.py`); `norm_universe`, `sft_data_prep` and `kto_training` from the project, registered by each pipeline's `pipeline.stage_runners`.
 
-**Training overrides**: `training/sft=<default|sft_27b|gpt_oss>`, `training/grpo=m_series`, `training/kto=k_series`. The m-series cells are defined in `conf/sweep/grpo_m2_grid.yaml`.
+**Training overrides**: `training/sft=<default|sft_27b|gpt_oss>`, `training/grpo=m_series`, `training/kto=k_series`. The m-series cells are defined in `research/conf/training/sweep/grpo_m2_grid.yaml`.
 
 **Inputs (via `server.env`)**: `CI_REASONING_PATH`, `CI_EXTRACTION_PATH` (SFT), `ABSTRACTED_NORMS_PATH` (norm universe), plus for GRPO `NORM_UNIVERSES_PATH` and optional `NORM_EMBEDDINGS_PATH`.
 

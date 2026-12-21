@@ -58,7 +58,7 @@ The IG 2.0 `schema.py` and the unused `schema_builders.py` were removed in e7b72
 
 For each source text $b$: aggregate abstracted norms into $\mathcal{N}_b$, embed with sentence-transformers, and cache embeddings to disk.
 
-Built in `dagspaces/grpo_training/stages/norm_universe.py` (runner: `runners/norm_universe.py`). Output:
+Built in `research/reward/norm_universe.py` (runner: `research/reward/runners/norm_universe.py`). Output:
 - `outputs/norm_universe/norm_universes.json` — per-book norm lists + metadata
 - `outputs/norm_universe/embeddings/*.npy` — per-book embeddings
 

@@ -30,9 +30,9 @@ FICTION_CHUNKS_PATH=<chunks.parquet> python -m research.dagspaces.structured_ext
 # Training: SFT, then the m-series GRPO grid (the reported RL stage).
 # Launch by ABSOLUTE venv python — submitit bakes the monitor srun python from
 # the driver's sys.executable, so shell activation is not enough.
-python -m dagspaces.grpo_training.cli pipeline=sft_only model=qwen3.5-9b/base
+python -m dagspaces.training.cli pipeline=sft_only model=qwen3.5-9b/base
 /share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/python \
-    -m dagspaces.grpo_training.cli --multirun +sweep=grpo_m2_grid \
+    -m dagspaces.training.cli --multirun +sweep=grpo_m2_grid \
     cell=core,full,minus_outcome,minus_vignette
 
 # Benchmark evaluations (model= takes any config under conf/model/<family>/)
@@ -68,7 +68,7 @@ Split boundary (`tests/boundaries.py`): each dagspace is assigned to the framewo
 ## Architecture
 
 ### Dagspace Pattern
-Each domain pipeline is a self-contained "dagspace" under `dagspaces/{name}/` with the layout below. Since split phase 2f, project dagspaces (structured_extraction, sae_ontology) live in `research/dagspaces/` and run as `python -m research.dagspaces.<name>.cli`; the CVPR-2027 line (ci_heuristic, vlm_geoprivacy_aug) waits in `cvpr27/dagspaces/` for its own repo; grpo_training stays in `dagspaces/` until phase 2a. `tests/boundaries.py` (`package()`, `folder()`) maps a dagspace name to its place. Each has:
+Each domain pipeline is a self-contained "dagspace" under `dagspaces/{name}/` with the layout below. Since split phase 2f, project dagspaces (structured_extraction, sae_ontology) live in `research/dagspaces/` and run as `python -m research.dagspaces.<name>.cli`; the CVPR-2027 line (ci_heuristic, vlm_geoprivacy_aug) waits in `cvpr27/dagspaces/` for its own repo. Since phase 2a the trainer is the framework dagspace `training` (`dagspaces/training/`, generic SFT/GRPO with reward plugins); the m-series reward, its data prep and gates are in `research/reward/`, the KTO arms in `research/kto/`, and their pipelines, sweeps and `training/grpo/m_series.yaml` in `research/conf/training/`. `tests/boundaries.py` (`package()`, `folder()`) maps a dagspace name to its place. Each has:
 - `cli.py` - Hydra entry point (`python -m dagspaces.{name}.cli`)
 - `orchestrator.py` - DAG execution (imports shared utilities from `common/orchestrator.py`): loads pipeline graph, topologically sorts nodes, resolves inputs via ArtifactRegistry, submits jobs to SLURM or runs locally
 - `conf/` - Hydra configs: `config.yaml` (base), `pipeline/` (DAG definitions), `prompt/` (LLM templates)
@@ -76,8 +76,8 @@ Each domain pipeline is a self-contained "dagspace" under `dagspaces/{name}/` wi
 - `stages/` - Stage implementation functions
 
 Core dagspaces:
-- **structured_extraction** — Norm extraction from fiction novels (CI tuples + Raz norms → normative simulacra). Stages adopted from lfpw 2026-12-20: strict JSON (no repair), failed rows kept and marked in `*_error` columns, one length rerun, a snippet-in-chunk check, no book context. Runs set `runtime.on_context_overflow: fail_row`, `on_template_error: fail_row`, `reasoning_fallback: raise`. Needs the spaCy model `en_core_web_sm`. Outputs from before then (all COLM corpora) use the old schema; `grpo_training/extraction_compat.py` reads both.
-- **grpo_training** — SFT, GRPO, and KTO fine-tuning against the m-series modular reward (below)
+- **structured_extraction** — Norm extraction from fiction novels (CI tuples + Raz norms → normative simulacra). Stages adopted from lfpw 2026-12-20: strict JSON (no repair), failed rows kept and marked in `*_error` columns, one length rerun, a snippet-in-chunk check, no book context. Runs set `runtime.on_context_overflow: fail_row`, `on_template_error: fail_row`, `reasoning_fallback: raise`. Needs the spaCy model `en_core_web_sm`. Outputs from before then (all COLM corpora) use the old schema; `research/reward/extraction_compat.py` reads both.
+- **training** — SFT and GRPO (`dagspaces.training.cli`). Its GRPO stage calls the plugins `training.grpo` names (`reward`, `dataset_builder`, optional `prepare`, `rollout_template`, `run_metadata`, `promotion_gates`, `preflight`; `dagspaces/training/plugins.py`); `research/conf/training/project/normative_simulacra.yaml`, in every project pipeline's defaults, selects the m-series ones. Project stages (`sft_data_prep`, `norm_universe`, `kto_training`) register through `pipeline.stage_runners`. Runs keep the experiment name `grpo_training` and W&B project `grpo-ci-training`.
 
 Benchmark dagspaces (the five CI-aligned benchmarks the paper reports, plus controls):
 - **goldcoin_hipaa** — GoldCoin-HIPAA (healthcare CI)
@@ -92,15 +92,15 @@ Also present: **ci_heuristic** (separate CVPR-2027 harness that walks LLMs throu
 
 ### The GRPO reward (m-series)
 
-`training.grpo.reward_composition: modular` selects `stages/modular_reward.py`. A completion is routed exactly once: it scores 0 unless it parses and is schema-complete (`R-VALID`); abstentions and gold-no-flow chunks take a fixed `A-ABSTAIN` table with no server calls; everything else takes the scored path
+`training.grpo.reward_composition: modular` selects `research/reward/modular_reward.py` (built by the `reward` plugin, `research/reward/m_series.py`). A completion is routed exactly once: it scores 0 unless it parses and is schema-complete (`R-VALID`); abstentions and gold-no-flow chunks take a fixed `A-ABSTAIN` table with no server calls; everything else takes the scored path
 
     R = max(0.50·R_DIRECT + 0.25·R_GROUND + 0.25·R_CONTRAST, 0.15)
 
-with one verifiable core and two **removable** listwise-judge auxiliaries. Weights are not tuned: the core weighs 2× each active auxiliary, auxiliaries weigh equally, and removal renormalizes (so `-ground` gives 0.67/0.33 and `-aux` gives a core-only 1.00). A cell is defined by `reward_auxiliaries` + `task_mix` + the `reward_core` toggle; see `conf/sweep/grpo_m2_grid.yaml`, which is the pre-registration record.
+with one verifiable core and two **removable** listwise-judge auxiliaries. Weights are not tuned: the core weighs 2× each active auxiliary, auxiliaries weigh equally, and removal renormalizes (so `-ground` gives 0.67/0.33 and `-aux` gives a core-only 1.00). A cell is defined by `reward_auxiliaries` + `task_mix` + the `reward_core` toggle; see `research/conf/training/sweep/grpo_m2_grid.yaml`, which is the pre-registration record.
 
 Naming trap: the core's weight key is `"outcome"`, but `core_mode` defaults to `"direct"`, so the term that actually runs is **R-DIRECT** (retrieve the nearest `governs_info_flow` norm, derive a reference label from its deontic force × act polarity, score the policy's own appropriateness label against it, chunk-fixed denominator, τ=0.55). The legacy frozen-answerer probe core (`core_mode: "outcome"`) was REMOVED 2026-08-12; `core_mode` now rejects anything but `"direct"`. Confirm which one a run used from its launch log: it prints `[modular_reward] chunk-denominator R-DIRECT active (tau=..., gold_k=...)`.
 
-**The v9 keeper (`directional` composition) was DEPRECATED 2026-08-05 and REMOVED 2026-08-12.** `stages/rewards.py`, `training/grpo/online_rground_external.yaml`, the five v9 sweeps, and the v8/v9/v10/v11probe model configs are gone; `stages/parsing.py` now holds the completion parsers the m-series needs. `reward_composition` other than `modular` raises. Do not report v9 numbers: v9 trained from a qwen-teacher-era SFT base, so any v9-vs-m2 gap is an SFT lineage difference rather than an RL result. The reported checkpoints are the m2 `full` GRPO cell at checkpoint-450 and the k3 `verdict` KTO arm, which share a merged SFT base. `answerer_client.py` and the outcome core were removed 2026-08-12; the `answerer:` config node survives only as the listwise judge's fallback when `aux_judge:` is absent: base URL via `aux_scorers._resolve_judge_url`, and model name in `aux_scorers` (default `gemma-4-31b`). The rest of the v9-era stack (`OnlineRGround`, the `reward_prep` stage, the legacy prescreen, the 11 non-modular `training/grpo/*` configs and their pipelines) was deleted 2026-11-09 (3003c0a); `grpo_training` now defaults to `training/grpo=m_series` and `pipeline=grpo_only_online_external`.
+**The v9 keeper (`directional` composition) was DEPRECATED 2026-08-05 and REMOVED 2026-08-12.** `stages/rewards.py`, `training/grpo/online_rground_external.yaml`, the five v9 sweeps, and the v8/v9/v10/v11probe model configs are gone; `research/reward/parsing.py` now holds the completion parsers the m-series needs. `reward_composition` other than `modular` raises. Do not report v9 numbers: v9 trained from a qwen-teacher-era SFT base, so any v9-vs-m2 gap is an SFT lineage difference rather than an RL result. The reported checkpoints are the m2 `full` GRPO cell at checkpoint-450 and the k3 `verdict` KTO arm, which share a merged SFT base. `answerer_client.py` and the outcome core were removed 2026-08-12; the `answerer:` config node survives only as the listwise judge's fallback when `aux_judge:` is absent: base URL via `aux_scorers._resolve_judge_url`, and model name in `aux_scorers` (default `gemma-4-31b`). The rest of the v9-era stack (`OnlineRGround`, the `reward_prep` stage, the legacy prescreen, the 11 non-modular `training/grpo/*` configs and their pipelines) was deleted 2026-11-09 (3003c0a); the project pipelines select `training/grpo=m_series` (the framework default is the generic `training/grpo=default` and `pipeline=sft`).
 
 ### Shared Configuration
 

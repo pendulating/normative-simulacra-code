@@ -29,23 +29,23 @@ python -m research.dagspaces.structured_extraction.cli -m pipeline=fiction_flows
 
 ```bash
 # Primary: Qwen3.5-9B
-python -m dagspaces.grpo_training.cli -m pipeline=sft_only model=qwen3.5-9b/base
+python -m dagspaces.training.cli -m pipeline=sft_only model=qwen3.5-9b/base
 
 # Small ablation
-python -m dagspaces.grpo_training.cli -m pipeline=sft_only model=qwen3.5-4b/base
+python -m dagspaces.training.cli -m pipeline=sft_only model=qwen3.5-4b/base
 
 # QLoRA (≥12B, single GPU)
-python -m dagspaces.grpo_training.cli -m pipeline=sft_only \
+python -m dagspaces.training.cli -m pipeline=sft_only \
   model=gemma-3-12b/it training/sft=sft_27b
 
 # GPT-OSS-20B (dequantized, 2 GPUs via DDP)
-python -m dagspaces.grpo_training.cli -m pipeline=sft_only \
+python -m dagspaces.training.cli -m pipeline=sft_only \
   model=gpt-oss-20b/instruct training/sft=gpt_oss \
   pipeline.graph.nodes.sft_training.launcher=slurm_train_2x
 
 # Cross-family
-python -m dagspaces.grpo_training.cli -m pipeline=sft_only model=llama3.1-8b/instruct
-python -m dagspaces.grpo_training.cli -m pipeline=sft_only model=phi-4/instruct
+python -m dagspaces.training.cli -m pipeline=sft_only model=llama3.1-8b/instruct
+python -m dagspaces.training.cli -m pipeline=sft_only model=phi-4/instruct
 ```
 
 After SFT, the checkpoint lives at `multirun/<date>_grpo_training/<time>/sft_only/outputs/sft/checkpoint`. Create a `<family>/sft-ci.yaml` with `lora_path` set to it (or update existing).
@@ -53,7 +53,7 @@ After SFT, the checkpoint lives at `multirun/<date>_grpo_training/<time>/sft_onl
 ## Phase 3 — Norm universe (one-time)
 
 ```bash
-python -m dagspaces.grpo_training.cli -m pipeline=norm_universe_only
+python -m dagspaces.training.cli -m pipeline=norm_universe_only
 # → set NORM_UNIVERSES_PATH, NORM_EMBEDDINGS_PATH
 ```
 
@@ -61,15 +61,15 @@ python -m dagspaces.grpo_training.cli -m pipeline=norm_universe_only
 
 ```bash
 # m2 grid, wave A. Cells and prerequisites (servers, env vars) are in the
-# header of dagspaces/grpo_training/conf/sweep/grpo_m2_grid.yaml.
+# header of research/conf/training/sweep/grpo_m2_grid.yaml.
 # Launch by absolute venv python: submitit bakes the monitor srun python
 # from the driver's sys.executable.
 /share/ju/matt/normative-simulacra/.venv-vllm025cu129/bin/python \
-  -m dagspaces.grpo_training.cli --multirun +sweep=grpo_m2_grid \
+  -m dagspaces.training.cli --multirun +sweep=grpo_m2_grid \
   cell=core,full,minus_outcome,minus_vignette
 
 # KTO arms (one arm per invocation over the frozen K1 dataset)
-python -m dagspaces.grpo_training.cli -m pipeline=kto_only \
+python -m dagspaces.training.cli -m pipeline=kto_only \
   training.kto.arm=citation,scrutinize,verdict,sft_ctrl
 ```
 
