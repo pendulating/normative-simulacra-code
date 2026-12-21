@@ -239,11 +239,10 @@ def run_kto_training_stage(
         target_modules=lora.get("target_modules", "all-linear"),
         task_type=TaskType.CAUSAL_LM,
     )
-    try:
-        import flash_attn  # noqa: F401
-        attn = "flash_attention_2"
-    except ImportError:
-        attn = "sdpa"
+    # flash_attention_2 only when its kernels run on this GPU (not on B200/B300
+    # with an sm_80-sm_90 flash-attn build), else sdpa.
+    from dagspaces.common.attention import preferred_attn_implementation
+    attn = preferred_attn_implementation()
     print(f"[kto_training] base={base_model} attn={attn}")
     model = AutoModelForCausalLM.from_pretrained(
         base_model, trust_remote_code=True, torch_dtype=torch.bfloat16,
