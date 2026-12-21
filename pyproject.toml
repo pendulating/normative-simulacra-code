@@ -304,6 +304,13 @@ markers = [
 # hydra_plugins: the text-forward search-path plugin (project config folders).
 include = ["dagspaces*", "hydra_plugins*", "research*", "cvpr27*"]
 
+[tool.text-forward]
+# Project config folders (dagspaces/common/paths.py, searched through
+# hydra_plugins/text_forward_searchpath): this cluster's launchers, then the
+# project configs. Both come before dagspaces/common/conf/, so a launcher here
+# takes the place of the generic one with the same name.
+conf-roots = ["cluster/conf", "research/conf"]
+
 [tool.uv]
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 index-url = "https://pypi.org/simple"

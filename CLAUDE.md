@@ -102,7 +102,7 @@ Naming trap: the core's weight key is `"outcome"`, but `core_mode` defaults to `
 
 ### Shared Configuration
 
-Model configs and SLURM launchers live in `dagspaces/common/conf/` and are resolved by all dagspaces via Hydra searchpath (`pkg://dagspaces.common.conf`). Dagspace-local `conf/model/` or `conf/hydra/launcher/` overrides take precedence when present.
+Model configs live in `dagspaces/common/conf/` and are resolved by all dagspaces via Hydra searchpath (`pkg://dagspaces.common.conf`). Dagspace-local `conf/model/` or `conf/hydra/launcher/` overrides take precedence when present. This cluster's SLURM launchers are in `cluster/conf/common/hydra/launcher/` (split phase 3c); they take the place, by name, of the generic set in `dagspaces/common/conf/hydra/launcher/` (`local`, `slurm_cpu`, `slurm_gpu_{1,2,4}x`, `slurm_train_{1..4}x`, `slurm_monitor`; site settings from `server.env`, `TEXT_FORWARD_SLURM_{PARTITION,ACCOUNT,QOS,CONSTRAINT,EXCLUDE}`). `pyproject.toml` `[tool.text-forward] conf-roots` puts `cluster/conf` on every dagspace's search path through `hydra_plugins/text_forward_searchpath`. Stage job names are `<TEXT_FORWARD_JOB_PREFIX, default $USER>-<job>`.
 
 Site-specific settings (SLURM partition, project paths, NCCL) are in `server.env`, loaded automatically by `ensure_dotenv()`. Copy `server.env.example` to `server.env` for a new cluster.
 

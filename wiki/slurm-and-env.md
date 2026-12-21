@@ -65,7 +65,7 @@ tool (catalog snapshots, raw texts, per-book chunks). See
 
 ## SLURM launchers
 
-`dagspaces/common/conf/hydra/launcher/*.yaml`. Override with `hydra/launcher=<name>`.
+Override with `hydra/launcher=<name>`. This cluster's SLURM launchers are in `cluster/conf/common/hydra/launcher/` (split phase 3c); they take the place, by name, of the generic set in `dagspaces/common/conf/hydra/launcher/` (`local`, `slurm_cpu`, `slurm_gpu_{1,2,4}x`, `slurm_train_{1..4}x`, `slurm_monitor`; site settings from `server.env`, `TEXT_FORWARD_SLURM_{PARTITION,ACCOUNT,QOS,CONSTRAINT,EXCLUDE}`). `pyproject.toml` `[tool.text-forward] conf-roots` puts `cluster/conf` on every dagspace's search path through `hydra_plugins/text_forward_searchpath`. The per-node loader (`load_launcher_config`) searches the same folders in Hydra's order. Stage job names are `<TEXT_FORWARD_JOB_PREFIX>-<job>` (default prefix `$USER`; this checkout's `server.env` sets `matt`, the old literal).
 
 | Launcher | GPUs | Typical use |
 |---|---|---|

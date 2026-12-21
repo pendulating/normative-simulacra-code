@@ -1,45 +1,45 @@
-# Lightweight Submitit Slurm launcher for the Trawler orchestrator parent (monitor)
+# A generic launcher for the orchestrator parent (the monitor). It holds no GPU.
+# The monitor submits the stage jobs, so the node must have the SLURM client;
+# TEXT_FORWARD_SLURM_BIN adds the folder of `sbatch` to PATH when it is not there.
+# A cluster launcher with the same name in a project config root takes its place.
 _target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
 submitit_folder: ${hydra.sweep.dir}/.submitit/%j
-timeout_min: 14400  # 10 days; matches slurm_gpu_4x stage timeout
 nodes: 1
 tasks_per_node: 1
+array_parallelism: 1
+# The site settings come from server.env (see server.env.example). A key that
+# is not set is null, and submitit then leaves the sbatch option out.
+partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,null}
+account: ${oc.env:TEXT_FORWARD_SLURM_ACCOUNT,null}
+qos: ${oc.env:TEXT_FORWARD_SLURM_QOS,null}
+constraint: ${oc.env:TEXT_FORWARD_SLURM_CONSTRAINT,null}
+exclude: ${oc.env:TEXT_FORWARD_SLURM_EXCLUDE,null}
+timeout_min: 4320
 cpus_per_task: 1
 mem_gb: 8
-partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,pierson}
-array_parallelism: 1
 name: ${experiment.name}-monitor
-additional_parameters:
-  gres: "none"
-  begin: ${oc.env:SLURM_BEGIN,now}
 srun_args:
-  - --gres=none
   - --cpu-bind=none
+additional_parameters:
+  # submitit sends --wckey=submitit by default, and many clusters refuse it.
+  # An empty value leaves the option out.
+  wckey: ${oc.env:TEXT_FORWARD_SLURM_WCKEY,""}
 setup:
-  # Make the submission context work on every pierson node:
-  #
-  #   1. ~/.local/bin must come first so the local `sbatch` shim (which
-  #      forwards through ssh to unicorn-login-04) wins on hosts where
-  #      the native slurm client is broken (e.g. lisbeth: missing
-  #      /usr/local/slurm/current/etc/slurm.conf). On hosts where the
-  #      native client works (e.g. klara), the shim still works but
-  #      adds a harmless ssh round-trip, so this ordering is safe.
-  #
-  #   2. /usr/local/slurm/current/bin must be on PATH for `srun` (which
-  #      submitit appends to the bottom of this script) to resolve on
-  #      nodes like klara where it's missing from slurmd's default PATH.
-  #      There's no ~/.local/bin/srun shim, so we need this dir too.
-  - export PATH=$HOME/.local/bin:${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
   - export HYDRA_FULL_ERROR=1
-  - source ~/.bashrc
-  - source ${oc.env:TEXT_FORWARD_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
+  - export PYTHONUNBUFFERED=1
+  # The job does not always get the environment of the submitter. Hydra writes
+  # the 2 roots and the server.env path into these lines at compose time.
+  - export TEXT_FORWARD_HOME=${oc.env:TEXT_FORWARD_HOME}
+  - export TEXT_FORWARD_PROJECT_ROOT=${oc.env:TEXT_FORWARD_PROJECT_ROOT}
+  - export TEXT_FORWARD_SERVER_ENV=${oc.env:TEXT_FORWARD_SERVER_ENV,""}
+  # server.env holds the site keys, NCCL settings included.
+  - source ${oc.env:TEXT_FORWARD_HOME}/scripts/ops/load_server_env.sh
+  # A site script: module loads, a conda fix, an LD_PRELOAD. server.env names it.
+  - if [ -n "$TEXT_FORWARD_SITE_SETUP" ]; then source "$TEXT_FORWARD_SITE_SETUP"; fi
+  - if [ -n "$TEXT_FORWARD_VENV_ACTIVATE" ]; then source "$TEXT_FORWARD_VENV_ACTIVATE"; fi
+  - export PYTHONPATH=$TEXT_FORWARD_PROJECT_ROOT:$PYTHONPATH
+  - if [ -n "$TEXT_FORWARD_SLURM_BIN" ]; then export PATH="$TEXT_FORWARD_SLURM_BIN:$PATH"; fi
   - unset WANDB_DISABLED
-  - if [ -n "$WANDB_MODE" ]; then export WANDB_MODE="$WANDB_MODE"; fi
-  - if [ -n "$WANDB_BASE_URL" ]; then export WANDB_BASE_URL="$WANDB_BASE_URL"; fi
-  - if [ -n "$WANDB_GROUP" ]; then export WANDB_GROUP="$WANDB_GROUP"; fi
   - export WANDB_SILENT=true
-  # Disable wandb service for distributed environments (uses in-process mode)
   - export WANDB_DISABLE_SERVICE=true
   - export TOKENIZERS_PARALLELISM=false
-  - export PYTHONUNBUFFERED=1
-  - export PYTHONPATH=${project_root:}:$PYTHONPATH

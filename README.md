@@ -106,7 +106,7 @@ Each dagspace is a self-contained pipeline with `cli.py` (Hydra entry), `orchest
 
 ### Model Configs
 
-Models live under `dagspaces/common/conf/model/{family}/{variant}.yaml` and SLURM launchers under `dagspaces/common/conf/hydra/launcher/`. A dagspace's own `conf/model/` or `conf/hydra/launcher/` takes precedence. (The root `models/` and `launchers/` symlinks to these folders were removed 2026-12-20.)
+Models live under `dagspaces/common/conf/model/{family}/{variant}.yaml` and this cluster's SLURM launchers under `cluster/conf/common/hydra/launcher/`, which take the place of the generic ones in `dagspaces/common/conf/hydra/launcher/`. A dagspace's own `conf/model/` or `conf/hydra/launcher/` takes precedence. (The root `models/` and `launchers/` symlinks to these folders were removed 2026-12-20.)
 
 Organized as `{family}/{variant}.yaml`:
 
@@ -193,7 +193,7 @@ python -m dagspaces.eval_all.cli --multirun \
 ## Configuration
 
 - **Model configs** in `dagspaces/common/conf/model/{family}/{variant}.yaml` — shared via Hydra searchpath
-- **SLURM launchers** in `dagspaces/common/conf/hydra/launcher/` — parameterized via `server.env`
+- **SLURM launchers**: a generic set in `dagspaces/common/conf/hydra/launcher/` (site settings from `server.env`), and this cluster's in `cluster/conf/common/hydra/launcher/`, which take their place by name
 - **Pipeline DAGs** in each dagspace's `conf/pipeline/` — define stage graph + per-node overrides
 - **Judge servers** configured via `JUDGE_URL` / `JUDGE_SERVER_URL` env vars or sweep setup blocks
 - Override anything from CLI: `model=qwen3.5-9b/base sampling_params.temperature=0.3`

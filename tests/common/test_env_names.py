@@ -110,5 +110,7 @@ def test_no_code_reads_an_old_name():
 
 
 def test_no_launcher_reads_slurm_partition():
-    launchers = REPO / "dagspaces" / "common" / "conf" / "hydra" / "launcher"
-    assert not [p.name for p in launchers.glob("*.yaml") if "oc.env:SLURM_PARTITION" in p.read_text()]
+    launchers = [*(REPO / "dagspaces" / "common" / "conf" / "hydra" / "launcher").glob("*.yaml"),
+                 *(REPO / "cluster" / "conf").rglob("hydra/launcher/*.yaml")]
+    assert launchers
+    assert not [p.name for p in launchers if "oc.env:SLURM_PARTITION" in p.read_text()]

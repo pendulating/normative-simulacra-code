@@ -87,7 +87,7 @@ pipeline:
           dataset:
             path: outputs/mystage/out.parquet
             type: parquet
-        launcher: slurm_cpu                  # pick from common/conf/hydra/launcher/
+        launcher: slurm_cpu                  # a launcher name (wiki/slurm-and-env.md)
         config:                              # optional per-node overrides
           mystage:
             my_param: 42

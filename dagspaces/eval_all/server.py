@@ -171,8 +171,8 @@ def launch_vllm_server(
 
     port = int(server_cfg.get("port", 8000))
     launcher_name = str(server_cfg.get("launcher", "slurm_gpu_1x"))
-    # Launcher yamls live under common/conf/hydra/launcher/; pass the
-    # eval_all local conf dir so load_launcher_config's fallback kicks in.
+    # load_launcher_config searches the eval_all conf/, the project config
+    # roots (cluster launchers), then common/conf/, in Hydra's order.
     conf_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "conf")
 
     launcher_cfg = load_launcher_config(

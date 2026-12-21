@@ -1030,7 +1030,7 @@ research/dagspaces/sae_ontology/
 │   └── pipeline/phase_b.yaml   # stages 1, 2, 2b, 3
 ├── runners/           # merge_checkpoint, ontology_build, ontology_cluster,
 └── stages/            #   activation_cache
-dagspaces/common/conf/hydra/launcher/slurm_sae_1x.yaml   # the SAE venv launcher
+cluster/conf/common/hydra/launcher/slurm_sae_1x.yaml     # the SAE venv launcher
 tests/sae_ontology/    # 5 files, 112 tests
 ```
 

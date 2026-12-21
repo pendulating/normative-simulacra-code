@@ -9,7 +9,7 @@
 
 Shared across all dagspaces: `dagspaces/common/conf/model/<family>/<variant>.yaml`. Resolved via Hydra searchpath (`pkg://dagspaces.common.conf`). Override with `model=<family>/<variant>` on the command line.
 
-SLURM launchers are in `dagspaces/common/conf/hydra/launcher/`. (The root `models/` and `launchers/` symlinks to these two folders were removed 2026-12-20.)
+SLURM launchers: see `wiki/slurm-and-env.md` (cluster set in `cluster/conf/common/hydra/launcher/`, generic set in `dagspaces/common/conf/hydra/launcher/`). (The root `models/` and `launchers/` symlinks to these two folders were removed 2026-12-20.)
 
 Dagspace-local overrides (e.g. `dagspaces/vlm_geoprivacy_bench/conf/model/`) take precedence over shared when present. The two VLM dagspaces name their local configs with a `-vlm` suffix (`qwen3.5-9b/instruct-vlm`, `qwen3.5-9b/sft-ci-vlm`, `phi-4/multimodal-instruct-vlm`, …) so they do not shadow the shared config of the same name (renamed in 6a0c71a).
 

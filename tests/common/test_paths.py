@@ -73,9 +73,12 @@ def test_no_project_gives_the_framework(tmp_path, monkeypatch):
         assert paths.project_root() == paths.framework_home()
 
 
-def test_this_checkout_has_no_project_conf_roots_yet():
-    """Until phase 2f moves the project configs, the plugin adds nothing here."""
-    assert paths.conf_roots(REPO) == []
+def test_this_checkout_names_its_conf_roots(monkeypatch):
+    """The cluster launchers (phase 3c), then the project configs (phase 3d)."""
+    monkeypatch.delenv("TEXT_FORWARD_CONF_ROOTS", raising=False)
+    expected = [REPO / "cluster" / "conf", REPO / "research" / "conf"]
+    assert paths.conf_roots(REPO) == [p for p in expected if p.is_dir()]
+    assert REPO / "cluster" / "conf" in paths.conf_roots(REPO)
 
 
 def _compose_mmlu(overrides):

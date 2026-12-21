@@ -1,0 +1,3 @@
+# Run the job in this process, with no SLURM. Use it on a workstation:
+#   python -m dagspaces.mmlu.cli hydra/launcher=local pipeline=...
+_target_: hydra._internal.core_plugins.basic_launcher.BasicLauncher

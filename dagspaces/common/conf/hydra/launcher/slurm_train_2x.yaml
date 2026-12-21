@@ -1,51 +1,54 @@
-# 2-GPU SLURM launcher for TRL training stages (SFT/GRPO).
-# Lighter variant of slurm_train_4x for smaller models / quick tests.
+# A generic launcher for TRL training (SFT, GRPO, KTO): 2 GPU(s) on 1 node. Set the site
+# settings in server.env. A cluster launcher with the same name in a project
+# config root (for example cluster/conf/common/hydra/launcher/) takes its place.
 _target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
 submitit_folder: ${hydra.sweep.dir}/.submitit/%j
-timeout_min: 4320
 nodes: 1
 tasks_per_node: 1
+array_parallelism: 1
+# The site settings come from server.env (see server.env.example). A key that
+# is not set is null, and submitit then leaves the sbatch option out.
+partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,null}
+account: ${oc.env:TEXT_FORWARD_SLURM_ACCOUNT,null}
+qos: ${oc.env:TEXT_FORWARD_SLURM_QOS,null}
+constraint: ${oc.env:TEXT_FORWARD_SLURM_CONSTRAINT,null}
+exclude: ${oc.env:TEXT_FORWARD_SLURM_EXCLUDE,null}
+timeout_min: 4320
 cpus_per_task: 4
 mem_gb: ${runtime.job_memory_gb}
-partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,pierson}
-array_parallelism: 1
 gpus_per_node: 2
 name: ${experiment.name}
 additional_parameters:
+  # submitit sends --wckey=submitit by default, and many clusters refuse it.
+  # An empty value leaves the option out.
+  wckey: ${oc.env:TEXT_FORWARD_SLURM_WCKEY,""}
   gres: gpu:2
 setup:
   - export HYDRA_FULL_ERROR=1
-  - source ~/.bashrc
-  - source ${oc.env:TEXT_FORWARD_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
-  # Prefer a node-local /scratch mirror of the driver venv when one exists
-  # (exports TEXT_FORWARD_STAGE_PYTHON; see scripts/ops/sync_venv_to_scratch.sh)
-  - source ${project_root:}/scripts/ops/activate_stage_venv.sh
-  - if [ -n "$SLURM_GPUS_ON_NODE" ] && [ "$SLURM_GPUS_ON_NODE" -gt 0 ]; then export CUDA_VISIBLE_DEVICES=$(seq -s, 0 $((SLURM_GPUS_ON_NODE - 1))); else unset CUDA_VISIBLE_DEVICES; fi
   - export PYTHONUNBUFFERED=1
-  - export PYTHONPATH=${project_root:}:$PYTHONPATH
-  - echo "=== GPU sanity (pre-job) ==="
-  - echo "HOST=$(hostname) DATE=$(date)"
-  - echo "CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES SLURM_JOB_GPUS=$SLURM_JOB_GPUS SLURM_GPUS_ON_NODE=$SLURM_GPUS_ON_NODE"
+  # The job does not always get the environment of the submitter. Hydra writes
+  # the 2 roots and the server.env path into these lines at compose time.
+  - export TEXT_FORWARD_HOME=${oc.env:TEXT_FORWARD_HOME}
+  - export TEXT_FORWARD_PROJECT_ROOT=${oc.env:TEXT_FORWARD_PROJECT_ROOT}
+  - export TEXT_FORWARD_SERVER_ENV=${oc.env:TEXT_FORWARD_SERVER_ENV,""}
+  # server.env holds the site keys, NCCL settings included.
+  - source ${oc.env:TEXT_FORWARD_HOME}/scripts/ops/load_server_env.sh
+  # A site script: module loads, a conda fix, an LD_PRELOAD. server.env names it.
+  - if [ -n "$TEXT_FORWARD_SITE_SETUP" ]; then source "$TEXT_FORWARD_SITE_SETUP"; fi
+  - if [ -n "$TEXT_FORWARD_VENV_ACTIVATE" ]; then source "$TEXT_FORWARD_VENV_ACTIVATE"; fi
+  - export PYTHONPATH=$TEXT_FORWARD_PROJECT_ROOT:$PYTHONPATH
+  # Use a node-local /scratch mirror of the venv when the node has one.
+  - source ${oc.env:TEXT_FORWARD_HOME}/scripts/ops/activate_stage_venv.sh
+  # Give the local GPU indices (0..N-1) to vLLM and torch.
+  - if [ -n "$SLURM_GPUS_ON_NODE" ] && [ "$SLURM_GPUS_ON_NODE" -gt 0 ]; then export CUDA_VISIBLE_DEVICES=$(seq -s, 0 $((SLURM_GPUS_ON_NODE - 1))); else unset CUDA_VISIBLE_DEVICES; fi
+  - echo "HOST=$(hostname) CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES"
   - nvidia-smi -L || true
-  - python -c 'import torch; print("torch.cuda.is_available=", torch.cuda.is_available()); print("torch.cuda.device_count=", torch.cuda.device_count())' || true
   - unset WANDB_DISABLED
-  - if [ -n "$WANDB_MODE" ]; then export WANDB_MODE="$WANDB_MODE"; fi
-  - if [ -n "$WANDB_BASE_URL" ]; then export WANDB_BASE_URL="$WANDB_BASE_URL"; fi
-  - if [ -n "$WANDB_GROUP" ]; then export WANDB_GROUP="$WANDB_GROUP"; fi
   - export WANDB_SILENT=true
   - export WANDB_DISABLE_SERVICE=true
-  # NCCL for PCIe-only machines (RTX A6000)
-  - export NCCL_DEBUG=WARN
-  - export NCCL_P2P_DISABLE=1
-  - export NCCL_IB_DISABLE=1
-  - export NCCL_CUMEM_HOST_ENABLE=0
-  # SHM enabled: NCCL needs it once P2P is off, else collectives fall back to
-  # TCP sockets (2-3.5x slower all-reduce; benchmarked 2026-07-12 on klara).
-  - export NCCL_SHM_DISABLE=0
-  - export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:512
-  - export VLLM_ENFORCE_EAGER=1
-  - export CUDA_LAUNCH_BLOCKING=0
   - export TOKENIZERS_PARALLELISM=false
+  - export VLLM_WORKER_MULTIPROC_METHOD=spawn
+  - export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
   - if [ -d /scratch ]; then export TMPDIR=/scratch/$USER; else export TMPDIR=/tmp/$USER; fi
   - mkdir -p $TMPDIR
   - export SLURM_CPU_BIND=none
