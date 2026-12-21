@@ -3,7 +3,7 @@
 #
 # verifiable core ONLY: R-VALID gate + R-DIRECT core + the T-VIGNETTE battery
 # (task_mix.vignette 0.18). NO judged auxiliaries: reward_auxiliaries=[] per the
-# pre-registered grid (grpo_training/conf/sweep/grpo_m2_grid.yaml), which is why
+# pre-registered grid (research/conf/training/sweep/grpo_m2_grid.yaml), which is why
 # Appendix B labels this arm -aux. The cell is NAMED `core` because it is the
 # core-only arm, not because it runs everything.
 #

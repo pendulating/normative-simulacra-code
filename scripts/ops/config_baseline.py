@@ -51,7 +51,7 @@ from dagspaces.common.stage_utils import (  # noqa: E402
     register_project_root_resolver,
 )
 
-MODEL_REFERENCE_DAGSPACES = ("goldcoin_hipaa", "grpo_training")
+MODEL_REFERENCE_DAGSPACES = ("goldcoin_hipaa", "training")
 _NO_DEFAULT = object()
 
 
@@ -166,7 +166,7 @@ def main() -> int:
         conf = ds_dir / "conf"
         base = args.out / ds
         cases: list[tuple[list[str], Path]] = [([], base / "default")]
-        for p in _yaml_names(conf / "pipeline") if (conf / "pipeline").is_dir() else []:
+        for p in _group_names(conf, ds, "pipeline"):
             cases.append(([f"pipeline={p}"], base / "pipeline" / p))
         for s in _group_names(conf, ds, "sweep"):
             try:

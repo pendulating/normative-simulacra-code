@@ -78,6 +78,9 @@ API = {
     "dagspaces.privacylens.stages.recovered_actions": [
         "build_plan", "load_judged_frame", "run_recovered_actions",
     ],
+    # Split phase 2a: the m-series reward is a plugin of the framework GRPO stage.
+    "dagspaces.training.gates": ["DEFAULT_THRESHOLDS", "check_promotion_gates"],
+    "dagspaces.training.plugins": ["GRPOTaskContext", "check_external_server"],
     "dagspaces.vlm_geoprivacy_bench.model_prompts": [
         "PROMPT_BUILDERS", "build_deepseek_vl2_prompt", "build_gemma3_prompt",
         "build_gemma4_prompt", "build_internvl2_5_prompt", "build_llama_vision_prompt",

@@ -1,0 +1,31 @@
+# @package training.grpo
+# Generic GRPO settings. The stage has no built-in reward or dataset: a project
+# names them by import path (see dagspaces/training/plugins.py), usually in its
+# own training/grpo config, which replaces this one.
+reward: null              # required: pkg.mod:fn(ctx, *, trace_log_path, trace_every_n_calls)
+dataset_builder: null     # required: pkg.mod:fn(ctx, chunks_df, reward_fn, tokenizer, prompt_template, *, embed_fn)
+prepare: null
+rollout_template: null    # default: the `prompt` config node
+run_metadata: null
+promotion_gates: null     # default: dagspaces.training.gates:check_promotion_gates (gates a-c)
+preflight: null
+context_embedding_model: null   # sentence-transformers model handed to dataset_builder as embed_fn
+
+seed: 42
+num_generations: 8
+learning_rate: 1.0e-6
+per_device_batch_size: 2
+gradient_accumulation_steps: 8
+num_epochs: 1
+max_completion_length: 4096
+gradient_checkpointing: true
+bf16: true
+logging_steps: 5
+save_strategy: steps
+save_steps: 200
+warmup_ratio: 0.1
+use_vllm: true
+vllm_mode: colocate
+vllm_gpu_memory_utilization: 0.3
+vllm_enable_sleep_mode: true
+dev_fraction: 0.0

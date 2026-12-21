@@ -2,7 +2,7 @@
 #
 # Frozen 2026-08-22 as part of wiki/sae_ontology/2026-08-22_prereg_frozen_analysis.md.
 #
-# Structurally matched to dagspaces/grpo_training/conf/prompt/ci_extraction.yaml:
+# Structurally matched to research/conf/training/prompt/ci_extraction.yaml:
 # same persona -> task -> three numbered reasoning questions -> strict-JSON
 # schema -> empty-case fallback shape, same prompt_template rendering, and a
 # comparable instruction length. Deliberately ORTHOGONAL in content: the

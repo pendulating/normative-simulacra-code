@@ -71,18 +71,18 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from dagspaces.common.stage_utils import ensure_dotenv  # noqa: E402
-from dagspaces.grpo_training.extraction_compat import (  # noqa: E402
+from research.reward.extraction_compat import (  # noqa: E402
     as_str_list,
     is_null,
     usable_ci_flows,
 )
-from dagspaces.grpo_training.stages.clients import NormRetriever  # noqa: E402
-from dagspaces.grpo_training.stages.deontic import (  # noqa: E402
+from research.reward.clients import NormRetriever  # noqa: E402
+from research.reward.deontic import (  # noqa: E402
     canonical_force,
     flow_appropriateness,
 )
-from dagspaces.grpo_training.stages.norm_universe import EMBED_INSTRUCTION  # noqa: E402
-from dagspaces.grpo_training.stages.online_rground import (  # noqa: E402
+from research.reward.norm_universe import EMBED_INSTRUCTION  # noqa: E402
+from research.reward.online_rground import (  # noqa: E402
     _flatten_flow,
     _flow_to_query,
 )

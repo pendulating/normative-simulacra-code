@@ -53,8 +53,8 @@ ROOT = Path(project_root())
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from dagspaces.grpo_training.extraction_compat import usable_ci_flows  # noqa: E402
-from dagspaces.grpo_training.stages.norm_universe import _build_norm_text  # noqa: E402
+from research.reward.extraction_compat import usable_ci_flows  # noqa: E402
+from research.reward.norm_universe import _build_norm_text  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Provenance — the same canonical Gemma-4 artifacts the other camera-ready

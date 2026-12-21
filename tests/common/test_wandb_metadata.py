@@ -219,6 +219,13 @@ class TestDagspaceShims:
         assert gc.dagspace_name == "goldcoin_hipaa"
         assert "bench:goldcoin_hipaa" in gc.tags
 
+    def test_training_shim(self):
+        # Moved from tests/research/test_dagspace_contracts.py (grpo_training)
+        # in split phase 2a, when the trainer became the framework dagspace.
+        from dagspaces.training.wandb_logger import WandbConfig as TR_WC
+        tr = TR_WC.from_hydra_config(_make_cfg())
+        assert tr.dagspace_name == "training"
+
     def test_privacylens_shim(self):
         from dagspaces.privacylens.wandb_logger import WandbConfig as PL_WC
         pl = PL_WC.from_hydra_config(_make_cfg())

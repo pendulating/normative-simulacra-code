@@ -49,11 +49,11 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from dagspaces.grpo_training.stages.norm_universe import (  # noqa: E402
+from research.reward.norm_universe import (  # noqa: E402
     EMBED_INSTRUCTION,
     _build_norm_text,
 )
-from dagspaces.grpo_training.stages.online_rground import _flow_to_query  # noqa: E402
+from research.reward.online_rground import _flow_to_query  # noqa: E402
 from scripts.analysis.embed_camera_ready_norms_flows import (  # noqa: E402
     EMB_MODEL,
     SHARED_INSTRUCTION,

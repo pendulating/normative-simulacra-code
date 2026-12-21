@@ -64,7 +64,7 @@ def test_project_code_imports_only_the_project_api():
     names tests/test_project_api.py lists."""
     from tests.test_project_api import API, PRIVATE_IN_USE
 
-    roots = [folder(d) for d in sorted(PROJECT | CVPR27)] + [REPO / "scripts"]
+    roots = [REPO / "research", REPO / "cvpr27", REPO / "scripts"]
     unlisted = []
     for root in roots:
         for path in sorted(root.rglob("*.py")):

@@ -49,7 +49,7 @@ DEFAULT_CHUNKS = (
     "probe_chunks_labelled.parquet"
 )
 DEFAULT_PROMPT = (
-    f"{REPO}/dagspaces/grpo_training/conf/prompt/ci_extraction.yaml"
+    f"{REPO}/research/conf/training/prompt/ci_extraction.yaml"
 )
 
 

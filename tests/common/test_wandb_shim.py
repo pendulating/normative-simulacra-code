@@ -26,6 +26,7 @@ IDENTITY = {
     "mmlu":                 ("mmlu",                        "MMLU",                ""),
     "privacylens":          ("privacylens-eval",            "privacylens",         ""),
     "simpleqa_verified":    ("simpleqa-verified",           "SimpleQA-Verified",   ""),
+    "training":             ("training",                    "training",            "TRAINING"),
     "vlm_geoprivacy_bench": ("vlm-geoprivacy-bench",        "VLM-GeoPrivacyBench", ""),
 }
 
@@ -37,6 +38,7 @@ FULL_COLUMN_STAGES = {
     "privacylens":          {"qa_probe_inference", "agent_action_inference",
                              "leakage_judge_inference", "compute_metrics"},
     "simpleqa_verified":    {"llm_inference"},
+    "training":             {"sft_data_prep"},
     "vlm_geoprivacy_bench": {"vlm_mcq_inference", "vlm_freeform_inference",
                              "granularity_judge"},
 }
@@ -44,6 +46,7 @@ FULL_COLUMN_STAGES = {
 # The three dagspaces that also pin key prefixes and internal columns.
 EXTRA_INTERNAL_COLUMNS = {
     "privacylens":      {"seed", "vignette", "trajectory", "S", "V", "T"},
+    "training":         {"messages", "norm_universe_json"},
 }
 
 DAGSPACES = sorted(IDENTITY)

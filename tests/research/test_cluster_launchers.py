@@ -31,7 +31,7 @@ def test_the_cluster_conf_root_is_on():
 
 @pytest.mark.parametrize("name", NAMES)
 def test_the_per_node_loader_takes_the_cluster_launcher(name):
-    for ds in ("goldcoin_hipaa", "grpo_training", "eval_all"):
+    for ds in ("goldcoin_hipaa", "training", "eval_all"):
         path = orchestrator._find_launcher_file(str(REPO / "dagspaces" / ds / "conf"), name)
         assert Path(path) == CLUSTER / f"{name}.yaml", ds
 

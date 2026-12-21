@@ -23,6 +23,7 @@ DAGSPACES = [
     "mmlu",
     "privacylens",
     "simpleqa_verified",
+    "training",
     "vlm_geoprivacy_bench",
 ]
 

@@ -1,7 +1,9 @@
-"""Contracts of the project dagspaces (structured_extraction, grpo_training, sae_ontology).
+"""Contracts of the project dagspaces (structured_extraction, sae_ontology).
 
 Moved from tests/common (2026-12-20, split phase 2e) with the same values;
-sae_ontology's entry point is checked here for the first time.
+sae_ontology's entry point is checked here for the first time. grpo_training's
+entries moved to the framework tables in tests/common in split phase 2a, as the
+dagspace `training` (W&B identity renamed to training / TRAINING).
 """
 
 from __future__ import annotations
@@ -14,8 +16,6 @@ from tests.boundaries import package
 
 # dagspace -> (project, experiment name, env var prefix, full-column stages, extra internal columns)
 SHIMS = {
-    "grpo_training": ("grpo-ci-training", "grpo_training", "GRPO_TRAINING",
-                      {"sft_data_prep"}, {"messages", "norm_universe_json"}),
     "structured_extraction": ("structured-extraction", "structured_extraction", "STRUCTURED_EXTRACTION",
                               {"norm_reasoning", "norm_extraction", "ci_reasoning", "ci_extraction",
                                "fetch_gutenberg"},
@@ -26,7 +26,7 @@ SHIMS = {
 }
 
 
-@pytest.mark.parametrize("dagspace", ["grpo_training", "sae_ontology", "structured_extraction"])
+@pytest.mark.parametrize("dagspace", ["sae_ontology", "structured_extraction"])
 def test_entry_point(dagspace):
     check_cli(dagspace)
 
@@ -36,7 +36,7 @@ def test_wandb_shim(dagspace):
     check_wandb_shim(dagspace, *SHIMS[dagspace])
 
 
-@pytest.mark.parametrize("dagspace", ["grpo_training", "structured_extraction"])
+@pytest.mark.parametrize("dagspace", ["structured_extraction"])
 def test_shim_names_its_dagspace_from_hydra_config(dagspace):
     """tests/common/test_wandb_metadata.py::TestDagspaceShims."""
     import importlib

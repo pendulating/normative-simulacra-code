@@ -2,7 +2,7 @@
 """Check GRPO promotion gates for one or more checkpoint directories.
 
 A checkpoint should only graduate to full benchmark evaluation if its
-training dynamics show actual learning (see dagspaces/grpo_training/gates.py
+training dynamics show actual learning (see research/reward/gates.py and dagspaces/training/gates.py
 for the gate definitions and rationale).
 
 Usage:
@@ -24,7 +24,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from dagspaces.grpo_training.gates import check_promotion_gates  # noqa: E402
+from research.reward.gates import check_promotion_gates  # noqa: E402
 
 
 def main() -> int:

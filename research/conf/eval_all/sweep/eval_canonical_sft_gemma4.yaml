@@ -18,7 +18,7 @@
 #
 # 11 models = the canonical 13 minus cirl/base and context-reasoner/ppo, which
 # are comparison baselines rather than SFT targets (see
-# grpo_training/conf/sweep/sft_canonical_gemma4.yaml).
+# research/conf/training/sweep/sft_canonical_gemma4.yaml).
 #
 # All 11 are TP=1, so the 1-GPU all_benchmarks pipeline covers the whole set;
 # no all_benchmarks_2gpu split is needed.
