@@ -1,6 +1,5 @@
 #!/bin/bash
 #SBATCH --job-name=embed-server
-#SBATCH --partition=pierson
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
@@ -10,9 +9,14 @@
 
 # Standalone vLLM embedding server (Qwen3-Embedding-8B) for online R_ground.
 #
-# Usage:
+# Usage (from the project root; partition, account, QOS and node are sbatch's
+# own options, e.g. -p/-A/-q/-w, or SBATCH_PARTITION etc. in the environment):
 #   sbatch scripts/servers/embedding_server.sub [--port PORT]
 #   sbatch scripts/servers/embedding_server.sub --port 9001
+#
+# Site settings come from server.env (scripts/ops/load_server_env.sh):
+# TEXT_FORWARD_MODEL_ZOO (the default model is <zoo>/Qwen3-Embedding-8B; or set
+# EMBEDDING_MODEL), TEXT_FORWARD_DRIVER_VENV (or EMB_VENV), HF_HOME.
 #
 # Once running, check the log for the export line:
 #   grep "export" .slurm_jobs/embed-server/<jobid>.out
@@ -35,16 +39,16 @@ echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
 REPO_DIR="${TEXT_FORWARD_PROJECT_ROOT:-${TRAWLER_PROJECT_ROOT:?export TEXT_FORWARD_PROJECT_ROOT (see server.env) before sbatch}}"
-# Old TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
-source "$REPO_DIR/scripts/ops/env_aliases.sh"
-EMB_MODEL="${EMBEDDING_MODEL:-/share/ju/matt/zoo/models/Qwen3-Embedding-8B}"
+# The site keys of server.env (a key the shell already sets wins). Old
+# TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
+source "$REPO_DIR/scripts/ops/load_server_env.sh"
+EMB_MODEL="${EMBEDDING_MODEL:-${TEXT_FORWARD_MODEL_ZOO:?set TEXT_FORWARD_MODEL_ZOO in server.env, or EMBEDDING_MODEL}/Qwen3-Embedding-8B}"
 EMB_PORT="${EMB_PORT:-8001}"
-HF_HOME="${HF_HOME:-/share/ju/matt/.cache/huggingface}"
 
 # ------------------------------ ENVIRONMENT ------------------------------ #
 cd "$REPO_DIR"
 
-EMB_VENV="${EMB_VENV:-.venv-vllm025cu129}"
+EMB_VENV="${EMB_VENV:-${TEXT_FORWARD_DRIVER_VENV:-.venv-vllm025cu129}}"
 
 if [ ! -d "$EMB_VENV" ]; then
     echo "ERROR: $EMB_VENV not found." >&2
@@ -65,13 +69,13 @@ if [ -z "${TEXT_FORWARD_STAGE_PYTHON:-}" ]; then
     source "$_emb_venv_abs/bin/activate"
 fi
 # Mirror's bin/activate bakes the NFS VIRTUAL_ENV into console-script
-# shebangs, so PATH lookups silently land back on /share (judge_server.sub
+# shebangs, so PATH lookups silently land back on NFS (judge_server.sub
 # job 75077 lesson). Bypass PATH: run vllm under the explicit interpreter.
 EMB_PYTHON="${TEXT_FORWARD_STAGE_PYTHON:-$_emb_venv_abs/bin/python}"
 EMB_VLLM_SCRIPT="$(dirname "$EMB_PYTHON")/vllm"
 echo "Python: $EMB_PYTHON ($("$EMB_PYTHON" --version))"
 
-export HF_HOME
+if [ -n "${HF_HOME:-}" ]; then export HF_HOME; fi
 export WANDB_MODE=disabled
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
 export VLLM_USE_V1=1

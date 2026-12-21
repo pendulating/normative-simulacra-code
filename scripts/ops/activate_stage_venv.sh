@@ -37,18 +37,25 @@ unset _scratch_venv
 
 # ── FFmpeg shared libs for torchcodec (2026-07-24) ─────────────────────
 # Prepend a self-contained FFmpeg 7.1 lib dir so torchcodec's dlopen of
-# libtorchcodec_coreN.so resolves libav*.so.N here instead of failing (klara
-# lacks FFmpeg 4-7; system FFmpeg 8 hits a GLIBCXX_3.4.32 wall from the
-# anaconda-base libstdc++). These libav*.so have no libstdc++ dependency, so
+# libtorchcodec_coreN.so resolves libav*.so.N here instead of failing (a node
+# may lack FFmpeg 4-7, and a system FFmpeg 8 can hit a GLIBCXX_3.4.32 wall from
+# an older libstdc++). These libav*.so have no libstdc++ dependency, so
 # they load cleanly. LD_LIBRARY_PATH is consulted by ld.so at process spawn,
 # so this MUST run in the shell setup block BEFORE the stage python launches
 # (it does — every launcher sources this file in `setup:`). Prepend ONLY the
 # ffmpeg dir; idempotent guard avoids duplicate entries across nested sources.
-_ff_libdir="${TEXT_FORWARD_FFMPEG_LIBDIR:-/share/ju/matt/zoo/ffmpeg-libs/n7.1/lib}"
-if [ -d "$_ff_libdir" ] && [ -e "$_ff_libdir/libavutil.so.59" ]; then
+#
+# TEXT_FORWARD_FFMPEG_LIBDIR (server.env) names the folder. Unset, this part
+# does nothing and torchcodec uses the system's FFmpeg (as image-forward).
+_ff_libdir="${TEXT_FORWARD_FFMPEG_LIBDIR:-}"
+if [ -z "$_ff_libdir" ]; then
+  :
+elif [ -d "$_ff_libdir" ] && [ -e "$_ff_libdir/libavutil.so.59" ]; then
   case ":${LD_LIBRARY_PATH:-}:" in
     *":$_ff_libdir:"*) : ;;                       # already present — no-op
     *) export LD_LIBRARY_PATH="$_ff_libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;
   esac
+else
+  echo "[stage_venv] ERROR: TEXT_FORWARD_FFMPEG_LIBDIR=$_ff_libdir has no libavutil.so.59. torchcodec, and thus 'import vllm' on 0.25, can fail. Correct the key in server.env." >&2
 fi
 unset _ff_libdir

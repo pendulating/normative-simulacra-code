@@ -8,49 +8,37 @@
 # fall back to the NFS zoo path, so a partial or interrupted sync is safe.
 #
 # Usage:
-#   scripts/ops/sync_model_registry_to_scratch.sh              # canonical set
+#   scripts/ops/sync_model_registry_to_scratch.sh              # the models of TEXT_FORWARD_MIRROR_MODELS
 #   scripts/ops/sync_model_registry_to_scratch.sh NAME [...]   # specific zoo dirs
 #
-# Run once per node:
-#   lisbeth:  bash scripts/ops/sync_model_registry_to_scratch.sh
-#   klara:    sbatch -p pierson -w klara -c 4 --mem=8G \
-#               --wrap 'bash $TEXT_FORWARD_PROJECT_ROOT/scripts/ops/sync_model_registry_to_scratch.sh'
+# The keys come from server.env (same as image-forward's script):
+#   TEXT_FORWARD_MODEL_ZOO       the zoo folder (necessary)
+#   TEXT_FORWARD_MODEL_REGISTRY  the mirror folder (default /scratch/$USER/registry/models)
+#   TEXT_FORWARD_MIRROR_MODELS   the zoo folder names to mirror, with a space between them
+#
+# Run once per node, from the project root:
+#   sbatch -p <partition> -w <node> -c 4 --mem=8G \
+#     --wrap "bash $PWD/scripts/ops/sync_model_registry_to_scratch.sh"
 #
 # Zoo models are immutable once downloaded; if one IS ever replaced in place,
 # re-run this script on every node (mirrors do not check freshness).
 set -euo pipefail
 
-# Old TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
-source "$(dirname "${BASH_SOURCE[0]}")/env_aliases.sh"
-ZOO="${TEXT_FORWARD_MODEL_ZOO:-/share/ju/matt/zoo/models}"
-REG="${TEXT_FORWARD_MODEL_REGISTRY:-/scratch/mwf62/registry/models}"
+# The site keys of server.env (a key the shell already sets wins). Old
+# TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
+source "$(dirname "${BASH_SOURCE[0]}")/load_server_env.sh"
+ZOO="${TEXT_FORWARD_MODEL_ZOO:?set TEXT_FORWARD_MODEL_ZOO in server.env}"
+REG="${TEXT_FORWARD_MODEL_REGISTRY:-/scratch/$USER/registry/models}"
 
-# Canonical COLM set: 11 SFT/GRPO backbones (instruct-tuned), their base
-# (pre-instruct) variants where the zoo has one, and the aux servers.
-CANONICAL=(
-  Qwen3.5-2B
-  Qwen3.5-4B
-  Qwen3.5-9B
-  Gemma-4-E2B-it
-  Gemma-4-E4B-it
-  gemma-4-12B-it
-  OpenThinker3-7B
-  Llama-3.1-8B-Instruct
-  HARC-Llama-3.1-8B-Instruct
-  Phi-4
-  GPT-OSS-20B
-  Qwen3.5-2B-Base       # base variants
-  Qwen3.5-4B-Base
-  Qwen3.5-9B-Base
-  Gemma-4-E2B
-  Gemma-4-E4B
-  gemma-4-12B
-  Llama-3.1-8B
-  Gemma-4-31B-it        # R_ground judge server
-  Qwen3-Embedding-8B    # embedding server
-)
-
-if [ "$#" -gt 0 ]; then MODELS=("$@"); else MODELS=("${CANONICAL[@]}"); fi
+if [ "$#" -gt 0 ]; then
+  MODELS=("$@")
+else
+  read -r -a MODELS <<< "${TEXT_FORWARD_MIRROR_MODELS:-}"
+fi
+if [ "${#MODELS[@]}" -eq 0 ]; then
+  echo "sync_model_registry: no models. Give the names, or set TEXT_FORWARD_MIRROR_MODELS in server.env." >&2
+  exit 2
+fi
 
 mkdir -p "$REG"
 for name in "${MODELS[@]}"; do

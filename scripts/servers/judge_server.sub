@@ -1,10 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=judge-server
-#SBATCH --partition=pierson
 #SBATCH --gres=gpu:2
 #SBATCH --cpus-per-task=8
 # 32G was sized for Qwen3-32B-AWQ (quantized, ~1 GPU). The default judge is now
-# Gemma-4-31B-it: 59G of bf16 shards read off /share. Page cache counts against
+# Gemma-4-31B-it: 59G of bf16 shards read off NFS. Page cache counts against
 # the cgroup, so a 32G cap forces continuous reclaim while streaming those shards
 # and starves startup — jobs 916397/918170 spent 17min before engine init and
 # were killed by the readiness timeout having never loaded a weight. The
@@ -15,7 +14,6 @@
 #SBATCH --time=480:00:00
 #SBATCH --output=.slurm_jobs/judge-server/%j.out
 #SBATCH --error=.slurm_jobs/judge-server/%j.err
-#SBATCH --nodelist=klara
 
 # Standalone vLLM judge server for online R_ground.
 #
@@ -29,9 +27,18 @@
 # GPUs on the SAME switch are PIX-connected; cross-switch is NODE.
 # The script warns if TP>1 GPUs land on different switches.
 #
-# Usage:
+# Usage (from the project root; partition, account, QOS and node are sbatch's
+# own options, e.g. -p/-A/-q/-w, or SBATCH_PARTITION etc. in the environment):
 #   sbatch scripts/servers/judge_server.sub [--port PORT]
-#   sbatch scripts/servers/judge_server.sub --port 9002
+#   sbatch -w <node> scripts/servers/judge_server.sub --port 9002
+#
+# Site settings come from server.env (scripts/ops/load_server_env.sh):
+#   TEXT_FORWARD_MODEL_ZOO       the default model is <zoo>/Gemma-4-31B-it
+#   TEXT_FORWARD_MODEL_REGISTRY  node-local mirrors (default /scratch/$USER/registry/models)
+#   TEXT_FORWARD_DRIVER_VENV     the venv (or JUDGE_VENV)
+#   HF_HOME, VLLM_CACHE_ROOT, TRITON_CACHE_DIR, TORCHINDUCTOR_CACHE_DIR,
+#   XDG_CACHE_HOME               caches; unset, each tool's default (under $HOME)
+#   NCCL_*                       the GPU interconnect for TP>1
 
 set -euo pipefail
 
@@ -51,16 +58,17 @@ echo ""
 
 # ----------------------------- CONFIGURATION ----------------------------- #
 REPO_DIR="${TEXT_FORWARD_PROJECT_ROOT:-${TRAWLER_PROJECT_ROOT:?export TEXT_FORWARD_PROJECT_ROOT (see server.env) before sbatch}}"
-# Old TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
-source "$REPO_DIR/scripts/ops/env_aliases.sh"
-JUDGE_MODEL="${JUDGE_MODEL:-/share/ju/matt/zoo/models/Gemma-4-31B-it}"
+# The site keys of server.env (a key the shell already sets wins). Old
+# TRAWLER_/UAIR_ names still work (dagspaces/common/env_names.py).
+source "$REPO_DIR/scripts/ops/load_server_env.sh"
+JUDGE_MODEL="${JUDGE_MODEL:-${TEXT_FORWARD_MODEL_ZOO:?set TEXT_FORWARD_MODEL_ZOO in server.env, or JUDGE_MODEL}/Gemma-4-31B-it}"
 # Node-local model registry: load weights from the /scratch mirror when one is
 # synced (scripts/ops/sync_model_registry_to_scratch.sh) — this sidesteps the
 # NFS-streaming/page-cache problem documented at the top of this file — but
 # keep SERVING under the canonical path via --served-model-name so /v1/models,
 # and therefore judge-row bookkeeping, is identical either way.
 JUDGE_MODEL_LOAD="$JUDGE_MODEL"
-_registry="${TEXT_FORWARD_MODEL_REGISTRY:-/scratch/mwf62/registry/models}"
+_registry="${TEXT_FORWARD_MODEL_REGISTRY:-/scratch/$USER/registry/models}"
 _mirror="$_registry/$(basename "$JUDGE_MODEL")"
 if [ -f "$_mirror/.sync_complete" ] && grep -q "src=$JUDGE_MODEL\$" "$_mirror/.sync_complete"; then
     JUDGE_MODEL_LOAD="$_mirror"
@@ -68,7 +76,6 @@ fi
 JUDGE_PORT="${JUDGE_PORT:-8002}"
 JUDGE_TP="${JUDGE_TP:-2}"
 JUDGE_MAX_MODEL_LEN="${JUDGE_MAX_MODEL_LEN:-24576}"
-HF_HOME="${HF_HOME:-/share/ju/matt/.cache/huggingface}"
 
 # ------------------------------ ENVIRONMENT ------------------------------ #
 cd "$REPO_DIR"
@@ -77,8 +84,9 @@ cd "$REPO_DIR"
 # (extraction + judging moved to the gemma family, 2026-07-16), and Gemma-4 is
 # only validated on >=0.25 — the 0.19.1 registry lacks Gemma4Unified entirely and
 # job 916397 hung 20min at engine init trying to serve the 31B under it.
-# Override with JUDGE_VENV= for a different env.
-JUDGE_VENV="${JUDGE_VENV:-.venv-vllm025cu129}"
+# Override with JUDGE_VENV= for a different env; the default is the driver venv
+# of server.env, else the project's .venv-vllm025cu129.
+JUDGE_VENV="${JUDGE_VENV:-${TEXT_FORWARD_DRIVER_VENV:-.venv-vllm025cu129}}"
 
 if [ ! -d "$JUDGE_VENV" ]; then
     echo "ERROR: $JUDGE_VENV not found." >&2
@@ -102,7 +110,7 @@ if [ -z "${TEXT_FORWARD_STAGE_PYTHON:-}" ]; then
 fi
 # The mirror's bin/activate is an rsync'd copy with the NFS VIRTUAL_ENV baked
 # in, and every console script's shebang points at the NFS interpreter — so
-# PATH lookups silently land back on /share (observed: job 75077). Bypass PATH
+# PATH lookups silently land back on NFS (observed: job 75077). Bypass PATH
 # entirely: run the vllm entry script under the explicit interpreter, exactly
 # how submitit stages use TEXT_FORWARD_STAGE_PYTHON.
 JUDGE_PYTHON="${TEXT_FORWARD_STAGE_PYTHON:-$_judge_venv_abs/bin/python}"
@@ -110,23 +118,24 @@ JUDGE_VLLM_SCRIPT="$(dirname "$JUDGE_PYTHON")/vllm"
 echo "Python: $JUDGE_PYTHON ($("$JUDGE_PYTHON" --version))"
 echo "vLLM:   $("$JUDGE_PYTHON" -c 'import vllm; print(vllm.__version__)' 2>/dev/null || echo '??')"
 
-export HF_HOME
 export WANDB_MODE=disabled
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
 export VLLM_ENABLE_V1_MULTIPROCESSING=0
 export TOKENIZERS_PARALLELISM=false
 
-# Keep every cache OFF $HOME. /home/mwf62 is a 250G NFS export that is
-# write-limited to 20G, and HF_HOME was the only redirect here — so vLLM's
-# compile cache and Triton's JIT cache were silently landing in home
-# (measured 2026-07-16: ~/.triton = 1.1G, ~/.cache/vllm = 109M). Gemma-4
+# Caches come from server.env. On a site where $HOME is a small NFS quota, set
+# them there: vLLM's compile cache and Triton's JIT cache otherwise land in
+# home (measured 2026-07-16: ~/.triton = 1.1G, ~/.cache/vllm = 109M). Gemma-4
 # forces the TRITON_ATTN backend (heterogeneous head dims), so the Triton
-# cache is on the hot path for this judge, over NFS, in a capped directory.
-export VLLM_CACHE_ROOT="${VLLM_CACHE_ROOT:-/share/ju/matt/.cache/vllm}"
-export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-/share/ju/matt/.cache/triton}"
-export TORCHINDUCTOR_CACHE_DIR="${TORCHINDUCTOR_CACHE_DIR:-/share/ju/matt/.cache/inductor}"
-export XDG_CACHE_HOME="${XDG_CACHE_HOME:-/share/ju/matt/.cache}"
-mkdir -p "$VLLM_CACHE_ROOT" "$TRITON_CACHE_DIR" "$TORCHINDUCTOR_CACHE_DIR"
+# cache is on the hot path for this judge.
+for _cache_var in HF_HOME VLLM_CACHE_ROOT TRITON_CACHE_DIR TORCHINDUCTOR_CACHE_DIR XDG_CACHE_HOME; do
+    if [ -n "${!_cache_var:-}" ]; then
+        export "$_cache_var"
+        mkdir -p "${!_cache_var}"
+        echo "$_cache_var=${!_cache_var}"
+    fi
+done
+unset _cache_var
 
 # ------------------------------ GPU SANITY ------------------------------- #
 echo "--- All machine GPUs ---"

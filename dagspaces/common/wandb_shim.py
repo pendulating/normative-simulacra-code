@@ -30,8 +30,8 @@ Use it like this::
 Two module-level details a dagspace must keep
 ---------------------------------------------
 1. ``ensure_local_tmpdir("<dagspace>")`` runs at IMPORT time. It points TMPDIR
-   at a writable local path (``/scratch`` or ``/tmp``) instead of a ``/share``
-   network mount. Keep the call in the dagspace module, not here, so it stays
+   at a writable local path (``/scratch`` or ``/tmp``) instead of a network
+   mount (``TEXT_FORWARD_NETWORK_FS_PREFIXES``). Keep the call in the dagspace module, not here, so it stays
    visible and fires once per dagspace import.
 2. ``pipeline_run_id`` must be re-exported.
    ``common/orchestrator.make_wandb_logger`` imports the dagspace's

@@ -55,16 +55,22 @@ from typing import Any
 def ensure_local_tmpdir(dagspace_name: str) -> None:
     """Configure TMPDIR to a local path suitable for Ray/vLLM/W&B sockets.
 
-    Uses /scratch if available (e.g. klara), otherwise /tmp.  Resets the
-    variable if it currently points at a /share network path, which causes
-    socket-file issues when jobs span multiple SLURM nodes.
+    Uses /scratch if available, otherwise /tmp. Sets the variable when it is
+    unset, and resets it when it points under a network file system, which
+    causes socket-file issues when jobs span multiple SLURM nodes. The network
+    mounts are the ``:``-separated path prefixes of
+    ``TEXT_FORWARD_NETWORK_FS_PREFIXES`` (server.env, e.g. ``/nfs:/home``);
+    unset, a TMPDIR that is set is kept.
 
     Args:
         dagspace_name: Sub-directory name placed under the local base
                        (e.g. "structured_extraction", "privacylens").
     """
     current_tmp = os.environ.get("TMPDIR", "")
-    if not current_tmp or current_tmp.startswith("/share"):
+    network = [p.rstrip("/") for p in os.environ.get("TEXT_FORWARD_NETWORK_FS_PREFIXES", "").split(":")
+               if p.strip("/")]
+    on_network = any(current_tmp == p or current_tmp.startswith(p + "/") for p in network)
+    if not current_tmp or on_network:
         local_base = "/scratch" if os.path.exists("/scratch") else "/tmp"
         new_tmp = os.path.join(local_base, getpass.getuser(), dagspace_name)
         try:
