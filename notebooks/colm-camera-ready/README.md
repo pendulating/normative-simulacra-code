@@ -21,11 +21,11 @@ simulacra* (COLM 2026) is produced by a notebook in this directory. These are
 > **So: always `git -C papers/colm26_normative-simulacra diff` after running a direct writer**, and
 > re-apply anything you did not mean to lose.
 
-Paths resolve from `TRAWLER_PROJECT_ROOT` (set in the repo-root `.env`) through `_paths.py`;
+Paths resolve from `TEXT_FORWARD_PROJECT_ROOT` (set in the repo-root `.env`) through `_paths.py`;
 no notebook hardcodes the repo location. Use the canonical venv:
 
 ```bash
-$TRAWLER_PROJECT_ROOT/.venv-vllm025cu129/bin/python notebooks/colm-camera-ready/<notebook>.py
+$TEXT_FORWARD_PROJECT_ROOT/.venv-vllm025cu129/bin/python notebooks/colm-camera-ready/<notebook>.py
 ```
 
 ## Producers

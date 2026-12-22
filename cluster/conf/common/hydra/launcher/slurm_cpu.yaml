@@ -1,0 +1,53 @@
+# Uses Hydra Submitit Slurm launcher
+_target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
+submitit_folder: ${hydra.sweep.dir}/.submitit/%j
+timeout_min: 1440  # 1 day: the g3 QOS limit (MaxWall 1-00:00:00)
+nodes: 1
+tasks_per_node: 1
+cpus_per_task: 2
+mem_gb: 16
+partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,null}
+qos: ${oc.env:TEXT_FORWARD_SLURM_QOS,null}
+array_parallelism: 1
+name: ${experiment.name}
+additional_parameters:
+  gres: "none"
+srun_args:
+  - --gres=none
+  - --cpu-bind=none
+setup:
+  - export HYDRA_FULL_ERROR=1
+  - source ~/.bashrc
+  # The node's own slurm client first, after ~/.bashrc (which puts ~/.local/bin
+  # first): ~/.local/bin's sbatch/sacct/squeue/scancel shims ssh to
+  # unicorn-login-04, so on g3 they would submit to, and look up jobs on, unicorn.
+  - export PATH=${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+  - source ${oc.env:TEXT_FORWARD_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
+  # Prefer a node-local /scratch mirror of the driver venv when one exists
+  # (exports TEXT_FORWARD_STAGE_PYTHON; see scripts/ops/sync_venv_to_scratch.sh).
+  # CPU stages import torch/vllm too — a cold NFS import costs ~12 min on a
+  # node without warm page cache (observed 2026-07-21: klara-routed
+  # server-mode HTTP clients took 13 min vs 41 s on lisbeth).
+  - source ${oc.env:TEXT_FORWARD_HOME}/scripts/ops/activate_stage_venv.sh
+  - unset WANDB_DISABLED
+  - if [ -n "$WANDB_MODE" ]; then export WANDB_MODE="$WANDB_MODE"; fi
+  - if [ -n "$WANDB_BASE_URL" ]; then export WANDB_BASE_URL="$WANDB_BASE_URL"; fi
+  - if [ -n "$WANDB_GROUP" ]; then export WANDB_GROUP="$WANDB_GROUP"; fi
+  - export WANDB_SILENT=true
+  # Disable wandb service for distributed environments (uses in-process mode)
+  - export WANDB_DISABLE_SERVICE=true
+  - export TOKENIZERS_PARALLELISM=false
+  # Disable SLURM CPU binding which can conflict with submitit's launch context
+  - export SLURM_CPU_BIND=none
+  # Respect SLURM CPU allocation for threaded libs (BLAS/OpenMP/numexpr/BLIS/veclib)
+  - export OMP_NUM_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
+  - export MKL_NUM_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
+  - export OPENBLAS_NUM_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
+  - export NUMEXPR_MAX_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
+  - export VECLIB_MAXIMUM_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
+  - export BLIS_NUM_THREADS=${oc.env:SLURM_CPUS_PER_TASK,2}
+  # Avoid GPU-related exports in CPU-only parent
+  # where spawned workers see different GPU counts than the parent process
+  - if [ -n "$SLURM_GPUS_ON_NODE" ] && [ "$SLURM_GPUS_ON_NODE" -gt 0 ]; then export CUDA_VISIBLE_DEVICES=$(seq -s, 0 $((SLURM_GPUS_ON_NODE - 1))); else unset CUDA_VISIBLE_DEVICES; fi
+  - unset PYTORCH_CUDA_ALLOC_CONF
+  - unset CUDA_LAUNCH_BLOCKING

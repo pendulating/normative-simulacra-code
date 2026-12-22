@@ -54,9 +54,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from dagspaces.common.stage_utils import ensure_dotenv  # noqa: E402
-from dagspaces.grpo_training.stages.aux_scorers import seeded_wrong_book  # noqa: E402
-from dagspaces.grpo_training.stages.clients import NormRetriever  # noqa: E402
-from dagspaces.grpo_training.stages.norm_universe import EMBED_INSTRUCTION  # noqa: E402
+from research.reward.aux_scorers import seeded_wrong_book  # noqa: E402
+from research.reward.clients import NormRetriever  # noqa: E402
+from research.reward.norm_universe import EMBED_INSTRUCTION  # noqa: E402
 from scripts.analysis.norm_neighbors import DEFAULT_CACHE_DIR, embed_cached  # noqa: E402
 
 UNIVERSE = ROOT / "outputs/2026-07-25_universe_fiction10_polarity"

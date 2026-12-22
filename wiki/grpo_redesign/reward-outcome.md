@@ -1,6 +1,6 @@
 # `R-OUTCOME` — outcome-grounded extraction reward (core)
 
-> **Status (2026-11-09):** Not the shipped core: `R-DIRECT` ([reward-direct-spec.md](reward-direct-spec.md)) replaced it, and the outcome core (`core_mode: "outcome"`) and its frozen-answerer client (`answerer_client.py`) were removed 2026-08-12, in 8c1686f. Kept as a historical record.
+> **Status (2026-11-09):** Not the shipped core: `R-DIRECT` ([reward-direct-spec.md](reward-direct-spec.md)) replaced it, and the outcome core (`core_mode: "outcome"`) and its frozen-answerer client (`answerer_client.py`) were removed 2026-08-12, in 1670dce. Kept as a historical record.
 
 **Parent:** [README.md](README.md) · **Date:** 2026-07-16 · **Status:** drafted
 · **Kind:** core (always on; not an ablation axis — the `−outcome` grid cell

@@ -1,12 +1,12 @@
 #!/bin/bash
 # Copy the phase-B outputs off node-local /scratch onto /share, so the rollout
-# stages can run on a node with a 48 GB card.
+# stages can run on any GPU node.
 #
 # ⚠️ Run this ON the node that holds /scratch/$USER/sae_ontology (the node the
 # phase-B DAG ran on). It is a no-op anywhere else and will fail loudly.
 set -euo pipefail
 SRC="/scratch/${USER}/sae_ontology/phase_b"
-DST="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}/outputs/sae_rollouts/inputs"
+DST="${TEXT_FORWARD_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}/outputs/sae_rollouts/inputs"
 [ -d "$SRC" ] || { echo "no $SRC on $(hostname) — wrong node" >&2; exit 1; }
 mkdir -p "$DST"
 for f in probe_chunks_labelled.parquet label_spans.parquet ontology.parquet; do

@@ -109,7 +109,7 @@ Our uniform free-form prompts break that distribution. Observed on 2026-03-24:
 
 ## Output-stripping note
 
-Because ContextReasoner uses `<|begin_of_thought|>…<|end_of_thought|>` (not `<think>…</think>`), the regex fallback in `dagspaces/common/vllm_inference.py:_fallback_strip_reasoning` explicitly handles that tag family. See `wiki/thinking-modes.md`.
+Because ContextReasoner uses `<|begin_of_thought|>…<|end_of_thought|>` (not `<think>…</think>`), the regex fallback in `dagspaces/common/vllm_inference.py:_fallback_strip_reasoning` explicitly handles that tag family. See `docs/thinking-modes.md`.
 
 ## Citation
 

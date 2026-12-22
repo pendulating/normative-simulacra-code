@@ -61,15 +61,15 @@ from dagspaces.common.stage_utils import project_root  # noqa: E402
 
 REPO = project_root()
 
-from dagspaces.sae_ontology.keys import chunk_key_series  # noqa: E402
-from dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
+from research.dagspaces.sae_ontology.keys import chunk_key_series  # noqa: E402
+from research.dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
     truncate_to_hooked_layer,
 )
 
 MODEL_DIR = "/share/ju/matt/zoo/models/gemma-4-12B-it"
 HOOK_TEMPLATE = "model.language_model.layers.{layer}"
 PROMPT_YAML = (
-    f"{REPO}/dagspaces/grpo_training/conf/prompt/ci_extraction.yaml"
+    f"{REPO}/research/conf/training/prompt/ci_extraction.yaml"
 )
 TOP100 = (
     "/share/ju/matt/zoo/datasets/gutenberg_cache/chunks_top100_fiction_en.parquet"

@@ -1,0 +1,16 @@
+# Adopted 2026-12-20 from lfpw@a3cecf1.
+# The abstraction stage (d-0102) with the user's second wording (d-0103):
+# "What's the general concept behind this? {term}", {term} being the value.
+# As abstract_this.yaml otherwise (d-0103.2): the JSON line, which names the
+# field guided decoding enforces (Abstraction in abstraction_schema.py), was
+# added by Claude; no system prompt. Slot filled by the stage: {{value}}, one
+# unique string of the CI flows' six fields (level 1), or one unique
+# abstraction of the level before (level 2 on).
+name: general_concept
+
+system_prompt: ""
+
+prompt_template: |
+  What's the general concept behind this? {{value}}
+
+  Output valid JSON with "abstraction".

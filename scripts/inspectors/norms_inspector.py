@@ -115,26 +115,33 @@ NORMS_SCHEMA: list[tuple[str, list[tuple[str, str]]]] = [
         ("Gutenberg ID", "gutenberg_id"),
         ("Chunk ID", "chunk_id"),
     ]),
+    # Old (COLM) and new (lfpw-ported) extraction column names are both listed;
+    # a column absent from the parquet is simply not shown.
     ("Extraction — Preliminary", [
         ("Norm Snippet", "norm_snippet"),
-        ("Reasoning Trace", "reasoning_trace"),
-        ("Normative Force (prelim)", "preliminary_normative_force"),
-        ("Governs Info Flow?", "governs_information_flow"),
+        ("Reasoning Trace", "norm_reasoning_trace"),               # new
+        ("Reasoning Trace", "reasoning_trace"),                    # old
+        ("Normative Force (prelim)", "norm_preliminary_normative_force"),  # new
+        ("Normative Force (prelim)", "preliminary_normative_force"),       # old
+        ("Governs Info Flow?", "norm_governs_information_flow_reasoning"),    # new
+        ("Governs Info Flow?", "governs_information_flow"),                   # old
         ("Norm Index", "norm_index"),
+        ("Extracted Norm Index", "extracted_norm_index"),          # new
     ]),
     ("Raz Norm — Structured", [
         ("Subject", "raz_norm_subject"),
         ("Act", "raz_norm_act"),
+        ("Act Polarity", "raz_act_polarity"),                      # new
         ("Condition of Application", "raz_condition_of_application"),
         ("Normative Force", "raz_normative_force"),
         ("Articulation", "raz_norm_articulation"),
         ("Prescriptive Element", "raz_prescriptive_element"),
-        ("Source", "raz_norm_source"),
+        ("Source", "raz_norm_source"),                             # old only
         ("Governs Info Flow?", "raz_governs_info_flow"),
         ("Info Flow Note", "raz_info_flow_note"),
         ("Context", "raz_context"),
         ("Confidence (qual)", "raz_confidence_qual"),
-        ("Confidence (quant)", "raz_confidence_quant"),
+        ("Confidence (quant)", "raz_confidence_quant"),            # old only
     ]),
     ("Role Abstraction", [
         ("Original Subject", "orig_raz_norm_subject"),
@@ -151,8 +158,12 @@ NORMS_SCHEMA: list[tuple[str, list[tuple[str, str]]]] = [
     ("Quality", [
         ("Quality Passed?", "norm_quality_passed"),
         ("Quality Flags", "norm_quality_flags"),
-        ("Extraction Failed?", "extraction_failed"),
-        ("Reasoning Error", "reasoning_error"),
+        ("Row Status", "extraction_status"),                       # new, derived
+        ("Extraction Error", "norm_extraction_error"),             # new
+        ("Reasoning Error", "norm_reasoning_error"),               # new
+        ("Extraction Failed?", "extraction_failed"),               # old
+        ("Extraction Error", "extraction_error"),                  # old
+        ("Reasoning Error", "reasoning_error"),                    # old
         # gemma-4 lineage only. Worth surfacing: the 2026-07-12 prompt-wiring
         # fix means "which prompt produced this row" is not a safe assumption.
         ("Prompt Name", "prompt_name"),
@@ -178,10 +189,13 @@ FLOWS_SCHEMA: list[tuple[str, list[tuple[str, str]]]] = [
         ("Context", "ci_context"),
         ("Direction", "ci_flow_direction"),
         ("Appropriateness", "ci_appropriateness"),
+        ("Potential Appropriateness", "ci_flow_potential_appropriateness"),  # new
         ("Norms Invoked", "ci_norms_invoked"),
         ("Norm Source", "ci_norm_source"),
-        ("Is New Flow?", "ci_is_new_flow"),
-        ("New Flow Reasoning", "ci_is_new_flow_reasoning"),
+        ("Novel Flow?", "ci_novel_flow"),                          # new
+        ("Novel Flow Reasoning", "ci_novel_flow_reasoning"),       # new
+        ("Is New Flow?", "ci_is_new_flow"),                        # old
+        ("New Flow Reasoning", "ci_is_new_flow_reasoning"),        # old
     ]),
     ("Extraction Meta", [
         ("Reasoning Trace", "ci_reasoning_trace"),
@@ -191,6 +205,9 @@ FLOWS_SCHEMA: list[tuple[str, list[tuple[str, str]]]] = [
         ("Flow Index", "ci_flow_index"),
         ("Flow Count", "ci_flow_count"),
         ("Has Info Exchange?", "has_information_exchange"),
+        ("Row Status", "extraction_status"),                       # new, derived
+        ("Extraction Error", "ci_extraction_error"),               # new
+        ("Extraction Error", "extraction_error"),                  # old
         # gemma-4 lineage only (absent from the qwen-era n2s4cir flows).
         ("Prompt Name", "prompt_name"),
         # Deliberately NOT surfaced: `flow_quality_passed` / `flow_quality_flags`.
@@ -211,13 +228,14 @@ STAGE_CONFIG = {
         "schema": NORMS_SCHEMA,
         "text_col": "article_text",
         "completion_col": "generated_text",
-        "id_cols": ["gutenberg_id", "chunk_id", "norm_index"],
+        "id_cols": ["gutenberg_id", "chunk_id", "norm_index", "extracted_norm_index"],
         "facet_cols": [
             "book_title", "raz_normative_force", "raz_context",
             "raz_governs_info_flow", "raz_confidence_qual",
             "norm_quality_passed", "extraction_failed",
             "preliminary_normative_force", "governs_information_flow",
-            "prompt_name",
+            "norm_preliminary_normative_force", "raz_act_polarity",
+            "extraction_status", "prompt_name",
         ],
     },
     "ci_flows": {
@@ -227,11 +245,44 @@ STAGE_CONFIG = {
         "id_cols": ["gutenberg_id", "chunk_id", "ci_flow_index"],
         "facet_cols": [
             "book_title", "ci_context", "ci_appropriateness",
-            "ci_norm_source", "ci_is_new_flow", "ci_confidence_qual",
-            "has_information_exchange", "prompt_name",
+            "ci_norm_source", "ci_is_new_flow", "ci_novel_flow", "ci_confidence_qual",
+            "has_information_exchange", "extraction_status", "prompt_name",
         ],
     },
 }
+
+
+# Per stage, for the new (lfpw-ported) extraction schema: the marker column,
+# the error columns, and the index column that is null on a carried row (a
+# chunk with nothing to extract). The old schema has none of the markers.
+_NEW_SCHEMA_STATUS = {
+    "abstracted_norms": ("norm_extraction_error",
+                         ("norm_extraction_error", "norm_reasoning_error", "__postprocess_error__"),
+                         "extracted_norm_index"),
+    "ci_flows": ("ci_extraction_error",
+                 ("ci_extraction_error", "ci_reasoning_error", "__postprocess_error__"),
+                 "ci_flow_index"),
+}
+
+
+def add_extraction_status(df: pd.DataFrame, stage_key: str) -> pd.DataFrame:
+    """Add an ``extraction_status`` column (extracted / carried / error) on new-schema frames.
+
+    The new stages keep failed calls, flagged rows and one carried row per
+    chunk with nothing to extract; the status facet separates them from real
+    norms/flows. Old-schema frames are returned unchanged.
+    """
+    spec = _NEW_SCHEMA_STATUS.get(stage_key)
+    if spec is None or spec[0] not in df.columns:
+        return df
+    _, error_cols, index_col = spec
+    error = pd.Series(False, index=df.index)
+    for col in error_cols:
+        if col in df.columns:
+            error |= df[col].notna()
+    carried = df[index_col].isna() if index_col in df.columns else pd.Series(False, index=df.index)
+    status = np.where(error, "error", np.where(carried, "carried", "extracted"))
+    return df.assign(extraction_status=status)
 
 
 def _sim_bucket(sim: float) -> str:
@@ -2099,6 +2150,8 @@ def main():
                 lambda x: (x[:args.truncate_text] + "\n... [truncated]")
                 if isinstance(x, str) and len(x) > args.truncate_text else x
             )
+
+        df = add_extraction_status(df, stage_key)
 
         # Filter by book title if requested
         if args.books and "book_title" in df.columns:

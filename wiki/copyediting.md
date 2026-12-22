@@ -6,7 +6,7 @@ coherency. Entry point: `.manuscript-tooling/copyedit.sh`.
 The tooling (scripts, `.vale/`, `.vale.ini`, its tests and the generated
 `COPYEDIT_REVIEW.md` / `PROSE_REVIEW.md`) moved out of `scripts/` on 2026-11-10
 and is local-only: `.manuscript-tooling/` is gitignored. The last commit that
-tracks it is 0a4724e.
+tracks it is 3c6d3a7.
 
 ## Run it
 

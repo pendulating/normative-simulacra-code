@@ -281,7 +281,7 @@ over the spans, and the agreement rate is reported as the honest measure of how
 nested the result actually is.
 
 **Spherical k-means, not HDBSCAN.** `scripts/recluster_norms_qwen3emb.py` (removed
-2026-11-10, last present at commit 0a4724e) used HDBSCAN, which is right for finding dense norm themes. It is wrong here for two
+2026-11-10, last present at commit 3c6d3a7) used HDBSCAN, which is right for finding dense norm themes. It is wrong here for two
 reasons: it leaves noise points unassigned, and every unassigned point stays a
 singleton — the exact condition this stage exists to remove — and it gives no
 way to target a mentions-per-label figure. K-means on unit-normalised
@@ -339,7 +339,7 @@ is still unassigned; reassigning it by embedding is deferred, and its cost is
 measured rather than hidden.
 
 `scripts/embed_norms_and_flows.py` and `scripts/recluster_norms_qwen3emb.py`
-embedded and clustered these fields (removed 2026-11-10, last present at commit 0a4724e); the surviving embedding
+embedded and clustered these fields (removed 2026-11-10, last present at commit 3c6d3a7); the surviving embedding
 script is `scripts/analysis/embed_camera_ready_norms_flows.py`.
 Qwen stays the embedding family (`project_gemma_stack_migration`) even though
 the subject is Gemma-4. The embedder is infrastructure, not a subject.
@@ -533,7 +533,7 @@ torch 2.11.0+cu129, and `project_uv_nfs_and_prune_hazard` records that
 **Do not install SAELens into `.venv-vllm025cu129`.** Build
 `.venv-sae-cu129` beside it, with `uv pip install` only.
 
-**The build recipe** (run 2026-08-16; `TRAWLER_SAE_VENV` in `server.env`):
+**The build recipe** (run 2026-08-16; `TEXT_FORWARD_SAE_VENV` in `server.env`):
 
 ```bash
 export UV_CACHE_DIR=/scratch/$USER/uv-cache
@@ -562,10 +562,10 @@ matches the canonical venv, so the two stay consistent.
 
 Wiring, so the /scratch mirror still works: add a launcher
 `conf/hydra/launcher/slurm_sae_1x.yaml`. Its `setup:` block re-exports
-`TRAWLER_DRIVER_VENV` to the SAE venv **before** it sources
+`TEXT_FORWARD_DRIVER_VENV` to the SAE venv **before** it sources
 `scripts/ops/activate_stage_venv.sh`. That script keys the mirror lookup off
-`TRAWLER_DRIVER_VENV` and checks the `src=` line in `.sync_complete`, so the
-re-export makes the mirror match. Add `TRAWLER_SAE_VENV_ACTIVATE` to
+`TEXT_FORWARD_DRIVER_VENV` and checks the `src=` line in `.sync_complete`, so the
+re-export makes the mirror match. Add `TEXT_FORWARD_SAE_VENV_ACTIVATE` to
 `server.env`. Stages 1, 3, 6 keep the canonical venv. Stages 4 and 5 use the
 SAE venv. Stages 2, 7, 8, 9 are CPU-only and need neither.
 
@@ -624,7 +624,7 @@ This is a silent failure, and the phase-B build hit it. Grouping rows by
 `chunk_id` to fold each chunk once mixed books together, so every snippet was
 matched against the wrong book's text. **The locate rate fell from ~100% to
 19.7% and nothing raised.** One definition now lives in
-`dagspaces/sae_ontology/keys.py`, both stages use it, and it refuses to fall
+`research/dagspaces/sae_ontology/keys.py`, both stages use it, and it refuses to fall
 back to `chunk_id` when a column is missing.
 
 **The locator must be fuzzy. A plain substring search fails.** Measured by
@@ -1017,7 +1017,7 @@ A2 comes last, because the prior says it will come back null.
 ## 11. What is built (phase B, 2026-08-16)
 
 ```
-dagspaces/sae_ontology/
+research/dagspaces/sae_ontology/
 ├── cli.py, orchestrator.py, wandb_logger.py   # standard dagspace scaffold
 ├── keys.py            # the composite chunk key — read this before joining
 ├── locator.py         # canonical + fuzzy snippet locator (99.9% measured)
@@ -1030,16 +1030,16 @@ dagspaces/sae_ontology/
 │   └── pipeline/phase_b.yaml   # stages 1, 2, 2b, 3
 ├── runners/           # merge_checkpoint, ontology_build, ontology_cluster,
 └── stages/            #   activation_cache
-dagspaces/common/conf/hydra/launcher/slurm_sae_1x.yaml   # the SAE venv launcher
-tests/sae_ontology/    # 5 files, 112 tests
+cluster/conf/common/hydra/launcher/slurm_sae_1x.yaml     # the SAE venv launcher
+tests/research/sae_ontology/    # 5 files, 112 tests
 ```
 
 Run it:
 
 ```bash
-python -m dagspaces.sae_ontology.cli pipeline=phase_b model=gemma-4-12b/instruct
+python -m research.dagspaces.sae_ontology.cli pipeline=phase_b model=gemma-4-12b/instruct
 # local, sampled:
-python -m dagspaces.sae_ontology.cli pipeline=phase_b hydra/launcher=null \
+python -m research.dagspaces.sae_ontology.cli pipeline=phase_b hydra/launcher=null \
     runtime.debug=true runtime.sample_n=2000
 ```
 
@@ -1079,8 +1079,8 @@ vs `ceil` fix in the cluster planner (§2), and the hook layer moving from block
 - [2026-08-17_width_ladder.md](2026-08-17_width_ladder.md) — **the H1 result**: the width ladder, the judge harness, and the linear-probe ceiling
 - [2026-08-19_span_survival.md](2026-08-19_span_survival.md) — **phase B5**: the survival test, the span caches, and the correction to the 08-17 probe figure
 - [2026-08-16_phase_a_b_findings.md](2026-08-16_phase_a_b_findings.md) — **the dated record**: every number phases A, B and B2 measured, including the held-out study that moved the binding constraint from tokens to sparsity
-- [architecture.md](../architecture.md) — the dagspace pattern this follows
-- [howto/add-dagspace.md](../howto/add-dagspace.md) — the scaffold
+- [docs/architecture.md](https://github.com/pendulating/text-forward/blob/main/docs/architecture.md) — the dagspace pattern this follows
+- [docs/add-a-dagspace.md](https://github.com/pendulating/text-forward/blob/main/docs/add-a-dagspace.md) — the scaffold
 - [normative-simulacra.md](../normative-simulacra.md) — the ontology source
 - [canonical-models.md](../canonical-models.md) — the arms, and why Gemma-4 is the gold-label family
 - [slurm-and-env.md](../slurm-and-env.md) — launchers, `server.env`, the /scratch mirror

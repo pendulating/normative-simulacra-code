@@ -1,0 +1,122 @@
+# Top-level Hydra config for structured_extraction dagspace
+#
+# Prompts are loaded as named config groups. Stages resolve the "active" prompt
+# key (e.g. prompt_norm_reasoning) at runtime.  Pipeline configs can swap
+# variants via Hydra interpolation, e.g.:
+#   prompt_norm_reasoning: ${prompt_norm_reasoning_fiction}
+#
+# The extraction stages were adopted from lfpw on 2026-12-20 (strict JSON, failed
+# rows marked rather than repaired, length reruns, no book context). The COLM 2026
+# stages, prompts and pipelines are at tag colm-extraction-2026.
+
+defaults:
+  - _self_
+  - pipeline: norm_extraction
+  - model: gemma-4-31b/instruct
+  - data: pride_and_prejudice
+  # Named prescriptive variants (available for explicit pipeline overrides)
+  - prompt@prompt_norm_reasoning_prescriptive: norm_reasoning_prescriptive
+  - prompt@prompt_norm_extraction_prescriptive: norm_extraction_prescriptive
+  - prompt@prompt_ci_reasoning_prescriptive: ci_reasoning_prescriptive
+  - prompt@prompt_ci_extraction_prescriptive: ci_extraction_prescriptive
+  # Named fiction variants (for fiction pipeline overrides)
+  - prompt@prompt_norm_reasoning_fiction: norm_reasoning_fiction
+  - prompt@prompt_norm_extraction_fiction: norm_extraction_fiction
+  - prompt@prompt_ci_reasoning_fiction: ci_reasoning_fiction
+  - prompt@prompt_ci_extraction_fiction: ci_extraction_fiction
+  # Party passes and abstraction (adopted from lfpw 2026-12-20)
+  - prompt@prompt_party_multiparty_fiction: party_multiparty_fiction
+  - prompt@prompt_party_linking_fiction: party_linking_fiction
+  - prompt@prompt_abstract_this: abstract_this
+  - prompt@prompt_general_concept: general_concept
+  - prompt@prompt_concept_one_phrase: concept_one_phrase
+
+# Active prompt keys — stages look these up at runtime. Defaults are the
+# prescriptive-text variants; pipeline configs swap variants by overriding
+# these body keys (e.g. `prompt_norm_reasoning: ${prompt_norm_reasoning_fiction}`).
+#
+# IMPORTANT: these MUST be body keys, not `prompt@prompt_norm_reasoning:` group
+# defaults. A group default in this file merges AFTER the pipeline body
+# (defaults-list order), silently clobbering every pipeline's prompt
+# selection — that exact bug shipped ALL fiction extraction runs from
+# 2026-03-09 (03d605c) to 2026-07-12 with the prescriptive prompts.
+# Guarded by tests/research/structured_extraction/test_prompt_wiring.py. To force a
+# variant from the CLI, append a group default (merges last, wins over the
+# pipeline): `+prompt@prompt_ci_reasoning=ci_reasoning_fiction`.
+prompt_norm_reasoning: ${prompt_norm_reasoning_prescriptive}
+prompt_norm_extraction: ${prompt_norm_extraction_prescriptive}
+prompt_ci_reasoning: ${prompt_ci_reasoning_prescriptive}
+prompt_ci_extraction: ${prompt_ci_extraction_prescriptive}
+prompt_party_multiparty: ${prompt_party_multiparty_fiction}
+prompt_party_linking: ${prompt_party_linking_fiction}
+# lfpw's three abstraction wordings: abstract_this (d-0102), general_concept
+# (d-0103), concept_one_phrase (d-0104).
+prompt_abstraction: ${prompt_abstract_this}
+
+experiment:
+  name: structured_extraction
+
+runtime:
+  output_root: "outputs/structured_extraction"
+  debug: false
+  sample_n: null
+  job_memory_gb: 64
+  # Row-failure policies of common/vllm_inference.py, set strict here (lfpw
+  # d-0002, d-0020, d-0029, d-0030): a row that does not fit, whose chat template
+  # fails, or whose reasoning cannot be split is marked failed and the run goes on;
+  # nothing is clamped, templated by hand, or split by regex. The stages report
+  # failed rows in their *_error columns.
+  on_context_overflow: fail_row
+  on_template_error: fail_row
+  reasoning_fallback: raise
+
+sampling_params:
+  seed: 777
+  temperature: 0.0
+  top_p: 1.0
+  top_k: -1
+  max_tokens: 4096
+
+# Path of a front_matter stage book table; fetch_gutenberg then cuts each book
+# where its text proper starts and leaves out books whose front matter failed
+# (lfpw d-0060). null = no cut beyond data.text_start.
+front_matter: null
+
+# party_linking replays the fetch run's chunking to place each chunk in the
+# BookNLP text; set both to that run's data.chunk_size and data.overlap.
+party_linking:
+  chunk_size: null
+  overlap: null
+
+# abstraction_level settings, set per node (lfpw d-0102 to d-0110).
+abstraction:
+  level: null
+  replicates: 1          # K sweeps with a majority vote (d-0109)
+  replicate_seed: 777
+  batch_invariant: false # VLLM_BATCH_INVARIANT=1 (d-0107.5)
+  books: null            # abstraction_values: only these books' flows (d-0110)
+
+# Rows of the reasoning stages cut at sampling_params.max_tokens get one rerun at
+# this cap (lfpw d-0058, d-0067). null = no rerun. Pipelines set it per node.
+length_rerun:
+  max_tokens: null
+
+wandb:
+  enabled: true
+  name_prefix: null
+  project: structured-extraction
+  entity: ""
+  group: ""
+  table_sample_rows: 1000
+  single_run: true
+
+hydra:
+  searchpath:
+    - pkg://dagspaces.common.conf
+  job:
+    name: ${experiment.name}
+  run:
+    dir: ${oc.env:HYDRA_RUN_DIR,outputs}/${now:%Y-%m-%d}_${experiment.name}/${now:%H-%M-%S}
+  sweep:
+    dir: ${oc.env:HYDRA_SWEEP_DIR,multirun}/${now:%Y-%m-%d}_${experiment.name}/${now:%H-%M-%S}
+    subdir: ${hydra.job.num}

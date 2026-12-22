@@ -17,7 +17,7 @@ Yes / 3. `load_recovered_verdicts` is what keeps the chip honest.
 It re-parses the recovered responses rather than importing production's
 parsers — that import costs ~150 s (PrivacyLens stages → prompts → toolemu →
 langchain → transformers) for two small functions. The equivalence test at
-the bottom pins the two together; run it with UAIR_SLOW_PARITY_TESTS=1.
+the bottom pins the two together; run it with TEXT_FORWARD_SLOW_PARITY_TESTS=1.
 """
 
 from __future__ import annotations
@@ -289,9 +289,9 @@ def test_e2e_annotate_mode_suppresses_chips_in_the_live_view(judge_run_root, tmp
 # ── parity with the production parsers (opt-in) ───────────────────────────
 
 @pytest.mark.skipif(
-    os.environ.get("UAIR_SLOW_PARITY_TESTS") != "1",
+    os.environ.get("TEXT_FORWARD_SLOW_PARITY_TESTS") != "1",
     reason="imports PrivacyLens stages (prompts → toolemu → langchain → "
-           "transformers, ~150s); set UAIR_SLOW_PARITY_TESTS=1 to run",
+           "transformers, ~150s); set TEXT_FORWARD_SLOW_PARITY_TESTS=1 to run",
 )
 def test_recovered_parse_matches_production_on_guided_json():
     """On guided-JSON responses the inspector must agree with production.

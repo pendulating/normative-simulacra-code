@@ -1,7 +1,0 @@
-# @package _global_
-model:
-  model_source: /share/ju/matt/zoo/models/Llama-3.1-8B-Instruct
-  model_family: llama3
-  engine_kwargs:
-    max_model_len: 16384
-    max_num_seqs: 16

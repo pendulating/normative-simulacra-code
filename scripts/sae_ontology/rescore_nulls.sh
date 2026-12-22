@@ -13,7 +13,7 @@
 
 set -uo pipefail
 
-PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_ROOT="${TEXT_FORWARD_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 SAE_PY=$PROJECT_ROOT/.venv-sae-cu129/bin/python
 PHASE_B=/scratch/$USER/sae_ontology/phase_b
 

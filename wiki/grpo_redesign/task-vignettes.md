@@ -61,7 +61,7 @@ From the vignette universe (default: the grounding universe — see
    (variable K, score is a mean so scale is unaffected); clusters with n < 4
    are skipped.
 3. **Scenario per item** via the shared builder (`probes.template_probe`, which
-   mirrors the v-era `_generate_vignettes` removed in 3003c0a): templated from the norm's fields (context,
+   mirrors the v-era `_generate_vignettes` removed in 69acad7): templated from the norm's fields (context,
    subject, condition/act); the `articulation` is withheld; force words never
    appear (same anti-leak contract as probes).
 4. Deterministic composition (RNG seeded by cluster id) — batteries enter the
@@ -165,7 +165,7 @@ R_vig = 0.7 · battery  +  0.3 · cite
   collapsing into force-classification-by-vibes: the model must say *which
   rule* it is applying, per scenario.
 - **Dropped: `r_judgment_reasoning`** (0.25 in v9–v12a) — its mechanism
-  (`rewards.py:655`, removed in c6e4474) was a keyword counter (20 privacy words, score =
+  (`rewards.py:655`, removed in 70dafa6) was a keyword counter (20 privacy words, score =
   min(1, hits/5)), gameable by one boilerplate sentence; Memory-R1's Table 2
   verbosity failure in miniature. The `reasoning` field stays in the output
   schema (it disciplines the generation and aids trace forensics) but earns
@@ -229,7 +229,7 @@ The redesign separates them:
 - **Universe** defaults to **the grounding universe** — same book set as
   `T-EXTRACT` and `R-OUTCOME`, one artifact fewer, and `−vignette` stays a
   pure task ablation. `VIGNETTE_NORM_UNIVERSES_PATH` survived as an override
-  for corpus experiments only until 3003c0a removed it.
+  for corpus experiments only until 69acad7 removed it.
 - The binding constraint is the **gold-"no" pool per context cluster**;
   count check in [data.md](data.md).
 

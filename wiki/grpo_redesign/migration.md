@@ -1,6 +1,6 @@
 # Migration — old→new map, deletions, keeper guarantee, test plan
 
-> **Status (2026-11-09):** Migration complete. The m-series ModularReward with the `R-DIRECT` core is the only reward path; the keeper surfaces and the keeper-guard test were removed 2026-08-12 in c6e4474, the answerer client in 8c1686f, and the remaining v9-era code (OnlineRGround, `reward_prep`, legacy training configs and pipelines) in 3003c0a. Kept as a historical record.
+> **Status (2026-11-09):** Migration complete. The m-series ModularReward with the `R-DIRECT` core is the only reward path; the keeper surfaces and the keeper-guard test were removed 2026-08-12 in 70dafa6, the answerer client in 1670dce, and the remaining v9-era code (OnlineRGround, `reward_prep`, legacy training configs and pipelines) in 69acad7. Kept as a historical record.
 
 **Parent:** [README.md](README.md) · **Date:** 2026-07-16 · **Status:** drafted
 

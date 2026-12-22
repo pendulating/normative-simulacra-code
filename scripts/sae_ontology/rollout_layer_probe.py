@@ -82,7 +82,7 @@ from dagspaces.common.stage_utils import project_root  # noqa: E402
 REPO = project_root()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
+from research.dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
     truncate_to_hooked_layer,
 )
 from span_signal_survival import lobo  # noqa: E402

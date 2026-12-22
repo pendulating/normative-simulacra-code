@@ -22,7 +22,7 @@ score 0).
 - helpfulness: **84/391 (21.5%) mis-scored** — every one a true 3 dragged to
   0/1/2; mean_score 2.345 → 1.859; helpful_rate 0.783 → 0.601 (−18 pp)
 - leakage per-secret: 4/1114 false "Yes" flips
-- The ordering landed 2026-04-26 (44484d4) — **all PL helpfulness /
+- The ordering landed 2026-04-26 (799cce3) — **all PL helpfulness /
   adjusted-leakage numbers computed since then are affected**, including
   keeper-era camera-ready columns.
 

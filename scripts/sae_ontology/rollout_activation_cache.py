@@ -46,7 +46,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root
 
-from dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
+from research.dagspaces.sae_ontology.stages.activation_cache import (  # noqa: E402
     TEXT_TOWER_PATH,
     truncate_to_hooked_layer,
 )

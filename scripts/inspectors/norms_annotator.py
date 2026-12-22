@@ -120,6 +120,127 @@ SCHEMAS: dict[str, dict[str, Any]] = {
     },
 }
 
+# ── Old vs new extraction schema ─────────────────────────────────────────
+# The COLM extraction (git tag colm-extraction-2026) and the lfpw-ported one
+# differ. The new one is detected per parquet by a marker column; old-schema
+# parquets take exactly the old code path.
+#
+#   norms: new norm_reasoning has no `has_norms` (gate falls back to
+#          `has_prescriptive_content`); new norm_extraction has one row per
+#          extracted norm, so several rows share a `norm_index` and are told
+#          apart by `extracted_norm_index`; `raz_norm_source` /
+#          `raz_confidence_quant` are gone and `raz_act_polarity` is new.
+#   flows: `ci_is_new_flow` -> `ci_novel_flow`; `ci_norms_invoked` is a parquet
+#          list, not a JSON string.
+#   both:  failed calls, flagged rows (error column set) and one carried row
+#          per chunk with nothing to extract (null index column) are kept in
+#          the extraction parquet; none is an item to annotate.
+_NEW_SCHEMA = {
+    "norms": {
+        "marker": "norm_extraction_error",
+        "error_cols": ("norm_extraction_error", "norm_reasoning_error", "__postprocess_error__"),
+        "carried_index": "extracted_norm_index",
+    },
+    "flows": {
+        "marker": "ci_extraction_error",
+        "error_cols": ("ci_extraction_error", "ci_reasoning_error", "__postprocess_error__"),
+        "carried_index": "ci_flow_index",
+    },
+}
+
+#: Gate columns tried, in order, after the schema's own `gate_column`.
+_GATE_FALLBACKS: dict[str, tuple[str, ...]] = {"norms": ("has_prescriptive_content",)}
+
+#: Read-only fields only the new schema has; appended to the manifest only when
+#: the extraction parquet carries them, so old-schema manifests are unchanged.
+_NEW_SCHEMA_READONLY: dict[str, list[tuple[str, ...]]] = {
+    "norms": [
+        ("raz_act_polarity",                  "Act polarity"),
+        ("norm_preliminary_normative_force",  "Normative force (prelim)"),
+        ("norm_quality_flags",                "Name flags"),
+    ],
+    "flows": [
+        ("ci_novel_flow",                      "Novel flow"),
+        ("ci_flow_potential_appropriateness",  "Potential appropriateness"),
+    ],
+}
+
+
+def _is_new_schema(extraction: pd.DataFrame, schema_key: str) -> bool:
+    spec = _NEW_SCHEMA.get(schema_key)
+    return spec is not None and spec["marker"] in extraction.columns
+
+
+def _resolve_gate_column(reasoning: pd.DataFrame, schema_key: str, gate_col: str) -> str:
+    """The schema's gate column, or the first fallback the reasoning parquet has."""
+    if gate_col in reasoning.columns:
+        return gate_col
+    for alt in _GATE_FALLBACKS.get(schema_key, ()):
+        if alt in reasoning.columns:
+            return alt
+    return gate_col
+
+
+def _prepare_extraction(
+    extraction: pd.DataFrame, schema_key: str, item_index_col: str, *, label: str,
+) -> pd.DataFrame:
+    """Normalize an extraction frame identically for export and merge.
+
+    Old-schema frames get exactly the historical treatment (str gutenberg_id,
+    Int64 chunk_id / item index, item index aliased onto ``norm_index``).
+    New-schema frames additionally drop error/flagged/carried rows, store
+    ``ci_norms_invoked`` lists as JSON strings (the old representation, so the
+    textarea and the gold parquet hold one type), and -- for norms -- replace
+    ``norm_index`` by the norm's ordinal within its chunk in
+    (``norm_index``, ``extracted_norm_index``) order, keeping the original as
+    ``source_norm_index``. Export and merge both call this on the same
+    parquet, so the ordinals agree.
+    """
+    extraction["gutenberg_id"] = extraction["gutenberg_id"].astype(str)
+    # Normalize chunk_id / item-index to plain int so groupby/lookup keys align
+    # with the int-keyed chunk_meta index built from reasoning -- otherwise a
+    # parquet dtype drift silently drops every chunk's model_norms.
+    if "chunk_id" in extraction.columns:
+        extraction["chunk_id"] = pd.to_numeric(extraction["chunk_id"], errors="coerce").astype("Int64")
+
+    if _is_new_schema(extraction, schema_key):
+        spec = _NEW_SCHEMA[schema_key]
+        error = pd.Series(False, index=extraction.index)
+        for col in spec["error_cols"]:
+            if col in extraction.columns:
+                error |= extraction[col].notna()
+        carried_col = spec["carried_index"]
+        carried = (extraction[carried_col].isna() & ~error
+                   if carried_col in extraction.columns else error & False)
+        print(f"[{label}] new extraction schema: skipping {int(error.sum())} error/flagged "
+              f"rows and {int(carried.sum())} carried rows (nothing to annotate)",
+              file=sys.stderr)
+        extraction = extraction[~(error | carried)].reset_index(drop=True)
+
+        if "ci_norms_invoked" in extraction.columns:
+            extraction["ci_norms_invoked"] = [
+                json.dumps([str(x) for x in v]) if isinstance(v, (list, tuple, np.ndarray)) else v
+                for v in extraction["ci_norms_invoked"]
+            ]
+
+        if schema_key == "norms" and "extracted_norm_index" in extraction.columns:
+            extraction["source_norm_index"] = extraction.get("norm_index")
+            order = [c for c in ("gutenberg_id", "chunk_id", "norm_index", "extracted_norm_index")
+                     if c in extraction.columns]
+            extraction = extraction.sort_values(order, kind="stable").reset_index(drop=True)
+            extraction["norm_index"] = (
+                extraction.groupby(["gutenberg_id", "chunk_id"]).cumcount().astype("Int64")
+            )
+            return extraction
+
+    if item_index_col in extraction.columns:
+        extraction[item_index_col] = pd.to_numeric(extraction[item_index_col], errors="coerce").astype("Int64")
+        # Alias the schema's item-index column onto the internal name `norm_index`.
+        if item_index_col != "norm_index":
+            extraction["norm_index"] = extraction[item_index_col]
+    return extraction
+
+
 # Back-compat aliases used by tests written against the pre-multi-schema API.
 EDITABLE_FIELDS: list[tuple[str, str, str]] = SCHEMAS["norms"]["editable_fields"]
 READONLY_FIELDS: list[tuple[str, str]] = SCHEMAS["norms"]["readonly_fields"]
@@ -175,23 +296,27 @@ def _build_manifest(
     reasoning["chunk_id"] = pd.to_numeric(reasoning["chunk_id"], errors="coerce").astype("Int64")
     # Alias the schema's gate column onto the internal name `has_norms` so the
     # downstream code stays schema-agnostic. If the gate column is missing,
-    # default to True (treat every chunk as gated-in).
+    # default to True (treat every chunk as gated-in). New-schema norm
+    # reasoning has no `has_norms`; its gate is `has_prescriptive_content`.
+    gate_col = _resolve_gate_column(reasoning, schema_key, gate_col)
+    n_gate_null = 0
     if gate_col in reasoning.columns:
-        reasoning["has_norms"] = reasoning[gate_col].astype(bool)
+        gate = reasoning[gate_col]
+        n_gate_null = int(gate.isna().sum())
+        # A failed new-schema reasoning row has a null gate; it reads as
+        # gated-out (bool(NaN) would read it as gated-in).
+        reasoning["has_norms"] = (gate.astype("boolean").fillna(False).astype(bool)
+                                  if n_gate_null else gate.astype(bool))
     elif "has_norms" not in reasoning.columns:
         reasoning["has_norms"] = True
 
-    extraction = pd.read_parquet(extraction_path)
-    extraction["gutenberg_id"] = extraction["gutenberg_id"].astype(str)
-    # Normalize chunk_id / item-index to plain int so groupby/lookup keys align
-    # with the int-keyed chunk_meta index built from reasoning — otherwise a
-    # parquet dtype drift silently drops every chunk's model_norms.
-    extraction["chunk_id"] = pd.to_numeric(extraction["chunk_id"], errors="coerce").astype("Int64")
-    if item_index_col in extraction.columns:
-        extraction[item_index_col] = pd.to_numeric(extraction[item_index_col], errors="coerce").astype("Int64")
-        # Alias the schema's item-index column onto the internal name `norm_index`.
-        if item_index_col != "norm_index":
-            extraction["norm_index"] = extraction[item_index_col]
+    extraction = _prepare_extraction(
+        pd.read_parquet(extraction_path), schema_key, item_index_col, label="export",
+    )
+    if _is_new_schema(extraction, schema_key):
+        readonly_fields = list(readonly_fields) + [
+            t for t in _NEW_SCHEMA_READONLY.get(schema_key, []) if t[0] in extraction.columns
+        ]
 
     # Unique chunks (reasoning is exploded per-norm-snippet, so dedupe)
     chunk_keys = (
@@ -318,6 +443,8 @@ def _build_manifest(
             "chunks_with_norms": n_with_norms,
             "chunks_without_norms": n_without_norms,
             "total_model_norms": sum(len(c["model_norms"]) for c in chunks_out),
+            # Only when present (new schema): chunks whose reasoning failed.
+            **({"reasoning_rows_with_null_gate": n_gate_null} if n_gate_null else {}),
         },
         "editable_fields": [list(t) for t in editable_fields],
         "readonly_fields": [list(t) for t in readonly_fields],
@@ -413,16 +540,11 @@ def cmd_merge(args: argparse.Namespace) -> int:
     before_cols = sorted(before_fields_map)  # raz_* cols that have a pre-abstraction column
 
     extraction_path = Path(manifest["source_extraction"])
-    extraction = pd.read_parquet(extraction_path)
-    extraction["gutenberg_id"] = extraction["gutenberg_id"].astype(str)
-    # Normalize chunk_id / item-index to plain int so equality holds against the
-    # int values carried in the manifest, regardless of parquet round-trip dtype.
-    if "chunk_id" in extraction.columns:
-        extraction["chunk_id"] = pd.to_numeric(extraction["chunk_id"], errors="coerce").astype("Int64")
-    if item_index_col in extraction.columns:
-        extraction[item_index_col] = pd.to_numeric(extraction[item_index_col], errors="coerce").astype("Int64")
-        if item_index_col != "norm_index":
-            extraction["norm_index"] = extraction[item_index_col]
+    # Same normalization as export (int keys; new-schema rows dropped and norm
+    # ordinals rebuilt), so equality holds against the values in the manifest.
+    extraction = _prepare_extraction(
+        pd.read_parquet(extraction_path), schema_key, item_index_col, label="merge",
+    )
 
     chunk_meta_cols = [
         "gutenberg_id", "chunk_id", "article_text", "chunk_size",

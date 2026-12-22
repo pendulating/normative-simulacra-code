@@ -1,6 +1,6 @@
 # Refactoring Review — 2026-07-19
 
-> **Status (2026-11-09):** Several modules cited below are gone: `rewards.py` and the keeper path (Finding 6) were removed in c6e4474, the remaining v9-era GRPO code in 3003c0a, and the `cirl_vignettes` dagspace was retired 2026-07-21. Kept as a historical record.
+> **Status (2026-11-09):** Several modules cited below are gone: `rewards.py` and the keeper path (Finding 6) were removed in 70dafa6, the remaining v9-era GRPO code in 69acad7, and the `cirl_vignettes` dagspace was retired 2026-07-21. Kept as a historical record.
 
 A review of the Trawler codebase (`dagspaces/`, ~58k lines of Python) for
 redundancy and unnecessary complexity, judged against the
@@ -42,7 +42,7 @@ Effort: S (<1 day) · M (1–3 days) · L (>3 days)
 > `run_experiment` + `await_slurm_result`); each `orchestrator.py` is a thin
 > stub whose only dagspace-specific code is `_log_eval_metrics`. ~3000 lines
 > deleted; full suite green; parity test covers all nine. Commits:
-> `7d79921` (generic loop), `6c34574` (mmlu), `5aedadb` (remaining 8).
+> `5329f0c` (generic loop), `077acd2` (mmlu), `390700e` (remaining 8).
 >
 > **Correction vs. the original review:** there were **nine** copies, not seven
 > — `vlm_geoprivacy_aug` and `ci_heuristic` were additional copies the initial

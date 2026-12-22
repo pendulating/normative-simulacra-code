@@ -1,0 +1,66 @@
+# 1-GPU SLURM launcher for SAELens stages (sae_ontology stages 4-6).
+#
+# ⚠️ This is the ONLY launcher that runs from a venv other than the canonical
+# one. SAELens 6.49.1 pulls `transformer-lens >= 2.16.1` and pins
+# `transformers >= 4.38, < 6.0`, which cannot co-exist with the vLLM
+# 0.25.0+cu129 / torch 2.11.0+cu129 stack in `.venv-vllm025cu129`. Installing it
+# there would also risk the prune hazard in `project_uv_nfs_and_prune_hazard`.
+#
+# The /scratch mirror lookup in `scripts/ops/activate_stage_venv.sh` keys off
+# `TEXT_FORWARD_DRIVER_VENV` and checks the `src=` line in the mirror's
+# `.sync_complete` marker. The orchestrator prepends
+# `export TEXT_FORWARD_DRIVER_VENV=<driver sys.prefix>` to this setup block, so we
+# re-export it to the SAE venv BEFORE sourcing that script. Without the
+# re-export the marker check fails and the stage runs from NFS, where a cold
+# torch import costs ~13 minutes.
+#
+# Build the venv with `uv pip install` only — never `uv add` / `uv sync`.
+_target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
+submitit_folder: ${hydra.sweep.dir}/.submitit/%j
+timeout_min: 1440  # 1 day: the g3 QOS limit (MaxWall 1-00:00:00)
+nodes: 1
+tasks_per_node: 1
+cpus_per_task: 8
+mem_gb: ${runtime.job_memory_gb}
+partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,null}
+qos: ${oc.env:TEXT_FORWARD_SLURM_QOS,null}
+array_parallelism: 1
+gpus_per_node: 1
+name: ${experiment.name}
+additional_parameters:
+  gres: gpu:1
+setup:
+  - export HYDRA_FULL_ERROR=1
+  - source ~/.bashrc
+  # The node's own slurm client first, after ~/.bashrc (which puts ~/.local/bin
+  # first): ~/.local/bin's sbatch/sacct/squeue/scancel shims ssh to
+  # unicorn-login-04, so on g3 they would submit to, and look up jobs on, unicorn.
+  - export PATH=${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+  # The node's CUDA toolkit for FlashInfer's JIT kernel builds (sampling,
+  # all-reduce), not the CUDA_HOME of the shell that submitted the driver,
+  # which sbatch passes on: g3 nodes have only /usr/local/cuda (-> cuda-13.3).
+  - export CUDA_HOME=${oc.env:TEXT_FORWARD_CUDA_HOME,/usr/local/cuda}
+  # Point BOTH the activation and the mirror lookup at the SAE venv.
+  - export TEXT_FORWARD_DRIVER_VENV=${oc.env:TEXT_FORWARD_SAE_VENV,${project_root:}/.venv-sae-cu129}
+  - source ${oc.env:TEXT_FORWARD_SAE_VENV_ACTIVATE,${project_root:}/.venv-sae-cu129/bin/activate}
+  - source ${oc.env:TEXT_FORWARD_HOME}/scripts/ops/activate_stage_venv.sh
+  - if [ -n "$SLURM_GPUS_ON_NODE" ] && [ "$SLURM_GPUS_ON_NODE" -gt 0 ]; then export CUDA_VISIBLE_DEVICES=$(seq -s, 0 $((SLURM_GPUS_ON_NODE - 1))); else unset CUDA_VISIBLE_DEVICES; fi
+  - export PYTHONUNBUFFERED=1
+  - export PYTHONPATH=${project_root:}:$PYTHONPATH
+  - echo "=== SAE venv sanity (pre-job) ==="
+  - echo "HOST=$(hostname) DATE=$(date)"
+  - echo "CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES SLURM_GPUS_ON_NODE=$SLURM_GPUS_ON_NODE"
+  - nvidia-smi -L || true
+  - python -c 'import torch, sae_lens; print("torch", torch.__version__, "cuda", torch.cuda.is_available(), "| sae_lens", sae_lens.__version__)' || true
+  - unset WANDB_DISABLED
+  - if [ -n "$WANDB_MODE" ]; then export WANDB_MODE="$WANDB_MODE"; fi
+  - if [ -n "$WANDB_BASE_URL" ]; then export WANDB_BASE_URL="$WANDB_BASE_URL"; fi
+  - if [ -n "$WANDB_GROUP" ]; then export WANDB_GROUP="$WANDB_GROUP"; fi
+  - export WANDB_SILENT=true
+  - export WANDB_DISABLE_SERVICE=true
+  - export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:512
+  - export TOKENIZERS_PARALLELISM=false
+  # SAE fitting reads the cache from node-local disk. Keep TMPDIR there too.
+  - if [ -d /scratch ]; then export TMPDIR=/scratch/$USER; else export TMPDIR=/tmp/$USER; fi
+  - mkdir -p $TMPDIR
+  - export SLURM_CPU_BIND=none

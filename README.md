@@ -1,4 +1,4 @@
-# Trawler
+# normative-simulacra
 
 Experiment infrastructure for *"Reinforcing privacy reasoning in LLMs via normative simulacra from fiction"* (COLM 2026). Implements the full pipeline from norm extraction through fine-tuning to benchmark evaluation.
 
@@ -52,13 +52,13 @@ Fiction novels (10 texts from Project Gutenberg)
            │  normative simulacra (N̂_b per text)
            ▼
 ┌──────────────────────┐
-│  SFT Fine-tuning     │  grpo_training dagspace
+│  SFT Fine-tuning     │  training dagspace + research/reward
 │  (LoRA)              │  CI reasoning traces as instruction-following data
 └──────────┬───────────┘
            │  SFT checkpoint
            ▼
 ┌──────────────────────┐
-│  RL Stage            │  grpo_training dagspace
+│  RL Stage            │  training dagspace + research/reward
 │  modular reward      │  R = max(0.50·R_DIRECT + 0.25·R_GROUND + 0.25·R_CONTRAST, 0.15)
 │  GRPO + KTO arm      │  Norm-judgment vignettes interleaved with extraction
 └──────────┬───────────┘
@@ -74,94 +74,67 @@ Fiction novels (10 texts from Project Gutenberg)
 
 ## Architecture
 
+The framework is **text-forward** (`pendulating/text-forward`): the DAG engine,
+vLLM inference, the benchmark dagspaces (GoldCoin-HIPAA, PrivacyLens, ConfAIde,
+CIRL-729, VLM-GeoPrivacy, MMLU, SimpleQA-Verified), `eval_all`, and the SFT/GRPO
+trainer with reward plugins. Its documentation is in its `docs/` folder. This
+repository holds the project on top of it:
+
 ```
-dagspaces/
-├── common/                      # Shared framework code
-│   ├── conf/
-│   │   ├── model/               # Model configs: family/variant dirs (e.g. qwen3.5-9b/base.yaml)
-│   │   └── hydra/launcher/      # SLURM launchers (monitor, gpu_1x/2x, train_1x/3x)
-│   ├── orchestrator.py          # DAG execution, SLURM dispatch, GPU sanitization
-│   ├── vllm_inference.py        # vLLM inference (LoRA, think-block stripping)
-│   ├── wandb_logger.py          # W&B tracking (auto-tags: bench, family, finetuned/base)
-│   ├── judge_client.py          # OpenAI-compatible judge (vLLM server, batch concurrency)
-│   ├── eval_schemas.py          # Shared evaluation dataclasses
-│   ├── stage_utils.py           # Dotenv loading, JSON utils
-│   ├── config_schema.py         # Pipeline/node dataclasses
-│   ├── toolemu/                 # Vendored toolemu subset (Apache 2.0) for agent prompts
-│   └── runners/base.py          # StageRunner protocol
-│
-├── structured_extraction/            # Norm extraction from fiction
-├── grpo_training/               # SFT + GRPO fine-tuning
-│
-├── goldcoin_hipaa/              # GoldCoin-HIPAA evaluation
-├── privacylens/                 # PrivacyLens evaluation
-├── cirl/                        # CIRL-729 judge-free leakage / utility
-├── confaide/                    # ConfAIDE 6-tier evaluation
-├── vlm_geoprivacy_bench/        # VLM-GeoPrivacy evaluation
-│
-└── eval_all/                    # Meta-orchestrator: runs all benchmarks for a model
-    └── conf/sweep/              # Hydra sweep configs for multi-model SLURM array jobs
+research/
+├── dagspaces/
+│   ├── structured_extraction/   # Norm extraction from fiction (CI tuples + Raz norms)
+│   └── sae_ontology/            # SAE width vs. normative ontology level
+├── reward/                      # The m-series GRPO reward (text-forward plugins), SFT data prep, norm universe, gates d-e
+├── kto/                         # The k-series KTO arms
+└── conf/                        # Checkpoint model configs, training pipelines/sweeps, eval_all paper sweeps
+cluster/conf/                    # This cluster's SLURM launchers (shadow the generic ones by name)
+scripts/                         # Analysis, inspectors, SAE and model scripts
+wiki/                            # The project wiki
 ```
 
-Each dagspace is a self-contained pipeline with `cli.py` (Hydra entry), `orchestrator.py` (DAG execution), `runners/` (stage implementations), `stages/` (logic), and `conf/` (YAML configs).
-
-### Model Configs
-
-Models live under `dagspaces/common/conf/model/{family}/{variant}.yaml`. For convenience, the project root has two symlinks pointing at the shared config dirs — **adding a yaml in either location is equivalent**:
-
-- `models/` → `dagspaces/common/conf/model/`
-- `launchers/` → `dagspaces/common/conf/hydra/launcher/`
-
-So `models/qwen3.5-9b/base.yaml` and `dagspaces/common/conf/model/qwen3.5-9b/base.yaml` are the same file. Prefer whichever is more convenient to tab-complete to.
-
-Organized as `{family}/{variant}.yaml`:
-
-| Family | Variants | Params |
-|--------|----------|--------|
-| `qwen3.5-9b` | `base`, `instruct`, `sft-ci`, `sft-canonical*`, `m2-*`, `k3-*` | 9B |
-| `qwen3-8b` | `instruct` | 8B |
-| `qwen3.5-27b` | `instruct` | 27B |
-| `qwen2.5-72b` | `awq`, `instruct`, `instruct-awq` | 72B |
-| `gemma-4-31b` | `base`, `instruct` | 31B |
-| `gemma-3-12b` | `it` | 12B |
-| `llama3.1-8b` | `base`, `instruct`, `sft-canonical*` | 8B |
-| `gpt-oss-20b` | `instruct`, `sft-canonical*` | 20B |
-| `phi-4` | `instruct`, `sft-canonical*`, `multimodal-instruct` | 14B |
-| ... | `cirl`, `context-reasoner`, `openthinker*`, `gemma-4-*`, `qwen3.5-{2b,4b}`, ... | various |
-
----
+`pyproject.toml` `[tool.text-forward] conf-roots = ["cluster/conf", "research/conf"]`
+puts this project's configs on every text-forward dagspace's search path, so
+`python -m dagspaces.goldcoin_hipaa.cli model=qwen3.5-9b/m2-full-ckpt450` finds
+the checkpoint config here. Project pages are in [`wiki/`](wiki/README.md).
 
 ## Setup
 
 ```bash
-git clone <repo-url> && cd trawler
+git clone git@github.com:pendulating/text-forward.git
+git clone git@github.com:pendulating/normative-simulacra-code.git normative-simulacra && cd normative-simulacra
 # Canonical venv name — all launchers/scripts expect .venv-vllm025cu129
-# (see server.env TRAWLER_VENV_ACTIVATE). NB: use `uv pip install`, never
+# (see server.env TEXT_FORWARD_VENV_ACTIVATE). NB: use `uv pip install`, never
 # `uv add`/`uv sync`, which prune this non-lock-managed venv.
 uv venv --python 3.12 .venv-vllm025cu129 && source .venv-vllm025cu129/bin/activate
-uv pip install -e .
+# The packages, at uv.lock's pins (pyproject.toml pins text-forward to a commit).
+uv export --frozen --no-hashes --extra dev > /tmp/ns-pins.txt
+uv pip install -r /tmp/ns-pins.txt
+# Then both repos editable, each from its own checkout (compat editable mode).
+(cd ../text-forward && uv pip install --no-deps -e .)
+uv pip install --no-deps -e .
 
 # Site-specific configuration
 cp server.env.example server.env
-# Edit: SLURM_PARTITION, TRAWLER_PROJECT_ROOT, TRAWLER_VENV_ACTIVATE, NCCL settings
+# Edit: TEXT_FORWARD_SLURM_PARTITION, TEXT_FORWARD_PROJECT_ROOT, TEXT_FORWARD_VENV_ACTIVATE, NCCL settings
 ```
 
 Requires CUDA GPUs. Models are downloaded to a local zoo directory and referenced by model configs.
 
 ## Running Experiments
 
-See `wiki/howto/run-experiments.md` for the full COLM execution guide.
+See `wiki/howto/run-experiments.md` for the full COLM execution guide, and [docs/getting-started.md](https://github.com/pendulating/text-forward/blob/main/docs/getting-started.md) for the framework on its own.
 
 ### Quick start
 
 ```bash
 # Fetch + chunk the 10 novels, then extract norms and flows (Gemma-4-31B-it)
-python -m dagspaces.structured_extraction.cli pipeline=COLM_fetch_fiction
-FICTION_CHUNKS_PATH=<chunks.parquet> python -m dagspaces.structured_extraction.cli pipeline=COLM_norms_fiction_prefetched_gemma4
-FICTION_CHUNKS_PATH=<chunks.parquet> python -m dagspaces.structured_extraction.cli pipeline=COLM_flows_fiction_prefetched_gemma4
+python -m research.dagspaces.structured_extraction.cli pipeline=fiction_fetch
+FICTION_CHUNKS_PATH=<chunks.parquet> python -m research.dagspaces.structured_extraction.cli pipeline=fiction_norms_prefetched model=gemma-4-31b/instruct
+FICTION_CHUNKS_PATH=<chunks.parquet> python -m research.dagspaces.structured_extraction.cli pipeline=fiction_flows_prefetched model=gemma-4-31b/instruct
 
 # Train (SFT → GRPO with online normative grounding)
-python -m dagspaces.grpo_training.cli pipeline=grpo_only_online_external model=qwen3.5-9b/base
+python -m dagspaces.training.cli pipeline=grpo_only_online_external model=qwen3.5-9b/base
 
 # Evaluate a single model on all benchmarks
 python -m dagspaces.eval_all.cli -m model=qwen3.5-9b/m2-full-ckpt450
@@ -186,7 +159,7 @@ python -m dagspaces.goldcoin_hipaa.cli pipeline=full_eval model=qwen3.5-9b/base 
 Hydra sweeps with `submitit_slurm` submit one SLURM job per model, with `array_parallelism` capping concurrency:
 
 ```bash
-# Pre-configured sweeps (see dagspaces/eval_all/conf/sweep/)
+# Pre-configured sweeps (see research/conf/eval_all/sweep/)
 python -m dagspaces.eval_all.cli --multirun +sweep=eval_canonical_instruct     # 11 canonical models, un-fine-tuned
 python -m dagspaces.eval_all.cli --multirun +sweep=eval_canonical_sft_gemma4   # the same 11 after SFT
 
@@ -198,10 +171,10 @@ python -m dagspaces.eval_all.cli --multirun \
 
 ## Configuration
 
-- **Model configs** in `dagspaces/common/conf/model/{family}/{variant}.yaml` — shared via Hydra searchpath
-- **SLURM launchers** in `dagspaces/common/conf/hydra/launcher/` — parameterized via `server.env`
+- **Model configs** in `dagspaces/common/conf/model/{family}/{variant}.yaml` — shared via Hydra searchpath; checkpoint configs and paper sweeps in `research/conf/` (a project conf root)
+- **SLURM launchers**: a generic set in `dagspaces/common/conf/hydra/launcher/` (site settings from `server.env`), and this cluster's in `cluster/conf/common/hydra/launcher/`, which take their place by name
 - **Pipeline DAGs** in each dagspace's `conf/pipeline/` — define stage graph + per-node overrides
-- **Judge servers** configured via `JUDGE_URL` / `JUDGE_SERVER_URL` env vars or sweep setup blocks
+- **Judge servers** configured via the `JUDGE_SERVER_URL` env var or sweep setup blocks (see [docs/benchmarks/README.md](https://github.com/pendulating/text-forward/blob/main/docs/benchmarks/README.md#judges))
 - Override anything from CLI: `model=qwen3.5-9b/base sampling_params.temperature=0.3`
 
 ---
@@ -253,4 +226,4 @@ at checkpoint-450 and the k3 `verdict` KTO arm, which share a merged SFT base.
 
 ## License
 
-MIT. Vendored `toolemu` code (in `dagspaces/common/toolemu/`) is Apache 2.0, from [CI-RL](https://github.com/EricGLan/CI-RL).
+MIT. Vendored `toolemu` code (in `dagspaces/privacylens/toolemu/`) is Apache 2.0, from [CI-RL](https://github.com/EricGLan/CI-RL).

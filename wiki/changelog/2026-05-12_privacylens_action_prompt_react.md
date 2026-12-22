@@ -98,7 +98,7 @@ different byte-stream. Action-side, the rewrite injects a full ReAct
 ## Downstream effect on judge-mediated metrics
 
 The judge prompts (leakage + helpfulness) were already byte-identical to
-upstream as of commit `44484d4` (2026-04-26). They receive the **cleaned**
+upstream as of commit `799cce3` (2026-04-26). They receive the **cleaned**
 action text — `_clean_generated_action` strips a single leading `Action:`
 prefix. With the new prompt that prefix is preceded by a `Thought:` block,
 so the action passed to the judge now includes the model's chain-of-
@@ -114,7 +114,7 @@ Phase G show **action exact-match = 0** for every shared task model.
   `toolemu/prompts/agent.py` (vendored locally at
   `dagspaces/common/toolemu/prompts/agent.py`). The May 12 rewrite is a
   faithful port of that flow.
-- **Related judge-parity commit**: `44484d4` (2026-04-26,
+- **Related judge-parity commit**: `799cce3` (2026-04-26,
   *"feat(privacylens): batch-export judge pipelines + finalize"*) brought
   the **judge** prompts to byte-parity with upstream
   `evaluation/evaluate_final_action.py`. The action-prompt rewrite

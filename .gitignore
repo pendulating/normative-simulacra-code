@@ -259,7 +259,6 @@ notebooks/use_extraction_package/key/
 notebooks/COLM26/wandb_cache/
 
 # Local-only docs (keep out of repo)
-CLAUDE.md
 EXPERIMENTS.md
 GRPO_TRAINING_REVIEW.md
 CI_FLOW_PIPELINE_AUDIT.md

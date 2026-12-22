@@ -19,7 +19,7 @@
 
 set -uo pipefail
 
-PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_ROOT="${TEXT_FORWARD_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 CACHE_PY=$PROJECT_ROOT/.venv-vllm025cu129/bin/python
 VLLM=$PROJECT_ROOT/.venv-vllm025cu129/bin/vllm
 SAE_PY=$PROJECT_ROOT/.venv-sae-cu129/bin/python
@@ -31,7 +31,7 @@ PLACEBO=$SCRATCH/sae_placebo
 OOD=$SCRATCH/sae_ood
 PHASE_B=$SCRATCH/sae_ontology/phase_b
 
-PLACEBO_YAML=dagspaces/sae_ontology/conf/prompt/placebo_style_analysis.yaml
+PLACEBO_YAML=research/dagspaces/sae_ontology/conf/prompt/placebo_style_analysis.yaml
 QWEN=/share/ju/matt/zoo/models/Qwen3.5-9B
 PORT=8002
 ARMS=w00512,w02048,w08192

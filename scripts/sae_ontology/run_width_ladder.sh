@@ -23,7 +23,7 @@
 
 set -uo pipefail
 
-PROJECT_ROOT="${TRAWLER_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+PROJECT_ROOT="${TEXT_FORWARD_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 OUT=${SAE_LADDER_OUT:-/scratch/$USER/sae_ladder}
 PHASE_B=${SAE_PHASE_B:-/scratch/$USER/sae_ontology/phase_b}
 PROBE=${SAE_PROBE:-/scratch/$USER/sae_probe}

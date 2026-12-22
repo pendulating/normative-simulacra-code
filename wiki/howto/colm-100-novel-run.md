@@ -109,13 +109,13 @@ assert len(df) == 15875 and df['gutenberg_id'].nunique() == 100, 'corpus mismatc
 #    NOTE: local smoke test still loads the full model — needs 4 GPUs
 #    accessible on the login/dev box. If you only have CPU/1-GPU dev access,
 #    skip the smoke test and submit a small SLURM job with sample_n=20 instead.
-python -m dagspaces.structured_extraction.cli \
+python -m research.dagspaces.structured_extraction.cli \
   pipeline=COLM_norms_fiction_prefetched_qwen36 \
   model=qwen3.6-27b/instruct \
   runtime.debug=true runtime.sample_n=20 \
   hydra/launcher=null
 
-python -m dagspaces.structured_extraction.cli \
+python -m research.dagspaces.structured_extraction.cli \
   pipeline=COLM_flows_fiction_prefetched_qwen36 \
   model=qwen3.6-27b/instruct \
   runtime.debug=true runtime.sample_n=20 \
@@ -135,12 +135,12 @@ active, for a peak of 8 A6000s allocated.
 
 ```bash
 # Terminal 1 — norms (reasoning + extraction)
-python -m dagspaces.structured_extraction.cli \
+python -m research.dagspaces.structured_extraction.cli \
   pipeline=COLM_norms_fiction_prefetched_qwen36 \
   model=qwen3.6-27b/instruct
 
 # Terminal 2 — flows (ci_reasoning + ci_extraction)
-python -m dagspaces.structured_extraction.cli \
+python -m research.dagspaces.structured_extraction.cli \
   pipeline=COLM_flows_fiction_prefetched_qwen36 \
   model=qwen3.6-27b/instruct
 ```
@@ -157,7 +157,7 @@ kick off role abstraction:
 # Terminal 3 — role abstraction on the extraction output
 export EXTRACTION_PARQUET=/share/ju/matt/normative-simulacra/outputs/<DATE>_structured_extraction/<TIME>/COLM_norms_fiction_qwen36/outputs/extraction/structured_norms.parquet
 
-python -m dagspaces.structured_extraction.cli \
+python -m research.dagspaces.structured_extraction.cli \
   pipeline=role_abstraction_standalone_qwen36 \
   model=qwen3.6-27b/instruct
 ```

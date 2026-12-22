@@ -1,0 +1,18 @@
+# Adopted 2026-12-20 from lfpw@a3cecf1.
+# The abstraction stage (d-0102) with the user's third wording (d-0104):
+# "In one word, name, or phrase, what is the general concept behind the
+# following?", the value on the next line (d-0104.2). As abstract_this.yaml
+# otherwise: the JSON line, which names the field guided decoding enforces
+# (Abstraction in abstraction_schema.py), was added by Claude; no system
+# prompt. Slot filled by the stage: {{value}}, one unique string of the CI
+# flows' six fields (level 1), or one unique abstraction of the level before
+# (level 2 on).
+name: concept_one_phrase
+
+system_prompt: ""
+
+prompt_template: |
+  In one word, name, or phrase, what is the general concept behind the following?
+  {{value}}
+
+  Output valid JSON with "abstraction".

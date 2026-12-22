@@ -1,0 +1,42 @@
+# @package _global_
+# Clean and chunk a fiction corpus once; the extraction pipelines read the result
+# through FICTION_CHUNKS_PATH. Replaces COLM_fetch_fiction (tag colm-extraction-2026);
+# the cleaner is v2 since 2026-12-20, so its chunks differ from the COLM corpus.
+#
+# FRONT_MATTER_PATH (optional): a pipeline=fiction_front_matter book table; each
+# book is then cut where its text proper starts (lfpw d-0060).
+# outputs/fetch/texts.parquet holds the exact text each book's chunks were cut
+# from; run_booknlp.py reads it for the party passes.
+#
+# Usage:
+#   python -m research.dagspaces.structured_extraction.cli pipeline=fiction_fetch
+#   GUTENBERG_CONFIG=<data yaml> python -m research.dagspaces.structured_extraction.cli pipeline=fiction_fetch
+
+defaults:
+  - override /hydra/launcher: slurm_monitor
+
+front_matter: ${oc.env:FRONT_MATTER_PATH,null}
+
+pipeline:
+  output_root: ${hydra:runtime.output_dir}/fiction_fetch
+  allow_partial: false
+
+  sources:
+    gutenberg_config:
+      path: ${oc.env:GUTENBERG_CONFIG,research/dagspaces/structured_extraction/conf/data/fiction10.yaml}
+      type: yaml
+
+  graph:
+    nodes:
+      fetch:
+        stage: fetch_gutenberg
+        depends_on: []
+        inputs:
+          config: gutenberg_config
+        outputs:
+          dataset: outputs/fetch/chunks.parquet
+          texts: outputs/fetch/texts.parquet
+        overrides:
+          runtime.debug: ${runtime.debug}
+        launcher: slurm_cpu
+        wandb_suffix: fetch

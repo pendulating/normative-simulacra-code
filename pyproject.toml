@@ -1,269 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "trawler"
+name = "normative-simulacra"
 version = "0.1.0"
-description = "A configurable pipeline framework for large-scale text dataset processing with LLM integration"
+description = "Reinforcing privacy reasoning in LLMs via normative simulacra (COLM 2026): norm extraction from fiction, SFT/GRPO/KTO against a modular CI reward, evaluation on CI benchmarks."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Matt Franchi" }]
-keywords = ["nlp", "llm", "pipeline", "text-processing", "vllm"]
-classifiers = [
-  "Development Status :: 4 - Beta",
-  "Intended Audience :: Science/Research",
-  "License :: OSI Approved :: MIT License",
-  "Programming Language :: Python :: 3.12",
-  "Topic :: Scientific/Engineering :: Artificial Intelligence",
-]
 requires-python = ">=3.12,<3.13"
+# The framework (dagspaces/, scripts/, docs/) is text-forward, pinned to a commit.
+# The live venv installs it editable from a checkout instead
+# (docs/project-repos.md in text-forward; CLAUDE.md here).
+# vLLM and the torch stack are listed again so that [tool.uv.sources]
+# (direct dependencies only) takes them from the cu129 builds.
 dependencies = [
-  "aiohappyeyeballs",
-  "aiohttp",
-  "aiohttp-cors",
-  "aiosignal",
-  "annotated-types",
-  "antlr4-python3-runtime",
-  "anyio",
-  "astor",
-  "asttokens",
-  "attrs",
-  "beautifulsoup4",
-  "babel",
-  "blake3",
-  "cachetools",
-  "cbor2",
-  "certifi",
-  "cffi",
-  "charset-normalizer",
-  "choreographer",
-  "click",
-  "cloudpickle",
-  "colorful",
-  "comm",
-  "compressed-tensors",
-  "contourpy",
-  "cuda-bindings",
-  "cuda-pathfinder",
-  "cuda-python",
-  "cycler",
-  "debugpy",
-  "decorator",
-  "depyf",
-  "dill",
-  "diskcache",
-  "distlib",
-  "distro",
-  "dnspython",
-  "einops",
-  "email-validator",
-  "executing",
-  "fastapi",
-  "fastapi-cli",
-  "fastapi-cloud-cli",
-  "fastjsonschema",
-  "filelock",
-  "flashinfer-python",
-  "fonttools",
-  "frozendict",
-  "frozenlist",
-  "fsspec",
-  "gguf",
-  "gitdb",
-  "gitpython",
-  "googleapis-common-protos",
-  "grpcio",
-  "h11",
-  "hdbscan",
-  "hf-transfer",
-  "hf-xet",
-  "httpcore",
-  "httptools",
-  "httpx",
-  "huggingface-hub>=0.34.0",
-  "hydra-core",
-  "hydra-submitit-launcher",
-  "idna",
-  "importlib-metadata",
-  "iniconfig",
-  "interegular",
-  "ipykernel",
-  "ipython",
-  "ipython-pygments-lexers",
-  "ipywidgets",
-  "jedi",
-  "jinja2",
-  "jiter",
-  "jmespath",
-  "joblib",
-  "json-repair",
-  "jsonschema",
-  "jsonschema-specifications",
-  "jupyter-client",
-  "jupyter-core",
-  "jupyterlab-widgets",
-  "kaleido",
-  "kiwisolver",
-  "langchain",
-  "lark",
-  "llguidance",
-  "llvmlite",
-  "lm-format-enforcer",
-  "locket",
-  "logistro",
-  "lxml",
-  "markdown-it-py",
-  "markupsafe",
-  "matplotlib",
-  "matplotlib-inline",
-  "mdurl",
-  "mistral-common",
-  "mpmath",
-  "msgpack",
-  "msgspec",
-  "multidict",
-  "narwhals",
-  "nbformat",
-  "nest-asyncio",
-  "networkx",
-  "ninja",
-  "nltk",
-  "numba",
-  "numba-cuda",
-  "numpy",
-  "nvidia-ml-py",
-  "nvtx",
-  "omegaconf",
-  "openai",
-  "openai-harmony",
-  "opencensus",
-  "opencensus-context",
-  "opencv-python-headless",
-  "opentelemetry-api",
-  "opentelemetry-exporter-prometheus",
-  "opentelemetry-proto",
-  "opentelemetry-sdk",
-  "opentelemetry-semantic-conventions",
-  "orjson",
-  "outlines-core",
-  "packaging",
-  "pandas",
-  "parso",
-  "partd",
-  "partial-json-parser",
-  "pexpect",
-  "pillow",
-  "platformdirs",
-  "plotly",
-  "pluggy",
-  "prometheus-client",
-  "prometheus-fastapi-instrumentator",
-  "prompt-toolkit",
-  "procoder @ git+https://github.com/dhh1995/PromptCoder.git",
-  "propcache",
-  "protobuf",
-  "psutil",
-  "ptyprocess",
-  "pure-eval",
-  "py-cpuinfo",
-  "py-spy",
-  "pyarrow",
-  "pybase64",
-  "pycountry",
-  "pycparser",
-  "pydantic",
-  "pydantic-core",
-  "pydantic-extra-types",
-  "pygments",
-  "pynndescent",
-  "pynvml",
-  "pypdf",
-  "pyparsing",
-  "pytest",
-  "pytest-timeout",
-  "python-dateutil",
-  "python-dotenv",
-  "python-json-logger",
-  "python-multipart",
-  "pytz",
-  "pyyaml",
-  "pyzmq",
-  "referencing",
-  "regex",
-  "requests",
-  "rich",
-  "rich-toolkit",
-  "rignore",
-  "rpds-py",
-  "safetensors",
-  "scikit-learn",
-  "scipy",
-  "sentence-transformers",
-  "sentencepiece",
-  "sentry-sdk",
-  "setproctitle",
-  "setuptools",
-  "shellingham",
-  "simplejson",
-  "six",
-  "smart-open",
-  "smmap",
-  "sniffio",
-  "sortedcontainers",
-  "soundfile",
-  "spacy",
-  "soxr",
-  "stack-data",
-  "starlette",
-  "submitit",
-  "sympy",
-  "tabulate",
-  "tblib",
-  "termcolor",
-  "threadpoolctl",
-  "tiktoken",
-  "tokenizers",
-  "toolz",
-  "torchcodec",
-  "torch",
-  "torchaudio",
-  "torchvision",
-  "tornado",
-  "tqdm",
-  "traitlets",
-  "transformers>=5.5.0",
-  "triton",
-  "typer",
-  "typing-extensions",
-  "typing-inspection",
-  "tzdata",
-  "tzlocal",
-  "umap-learn",
-  "urllib3",
-  "uvicorn",
-  "virtualenv",
-  "vllm>=0.19.0",
-  "wandb",
-  "watchfiles",
-  "wcwidth",
-  "websockets",
-  "widgetsnbextension",
-  "wrapt",
-  "xformers",
-  "xgrammar",
-  "yarl",
-  "zict",
-  "zipp",
-  "accelerate>=1.0.0",
-  "datasets>=4.5.0",
-  "trl>=0.29.1",
-  "peft>=0.18.1",
-  "rapidfuzz>=3.14.3",
-  "flash-attn",
-  "causal-conv1d",
-  "flash-linear-attention",
-  "marimo>=0.23.3",
-  "rouge-score>=0.1.2",
+  "text-forward[train,judge,embed,vision] @ git+ssh://git@github.com/pendulating/text-forward.git@149774be7330fa03b8c03640d2ac9f77f2a47805",
+  "vllm==0.25.0",
+  "torch==2.11.0",
+  "torchvision==0.26.0",
+  "torchaudio==2.11.0",
+  "torchcodec>=0.15",
+  # structured_extraction's name detection; sae_ontology.
+  "spacy>=3.8.14",
+  "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85",
 ]
 
 [project.optional-dependencies]
+# Fast attention and Qwen3.5 GDN kernels for training (built from source, ~1 h).
+kernels = ["text-forward[kernels] @ git+ssh://git@github.com/pendulating/text-forward.git@149774be7330fa03b8c03640d2ac9f77f2a47805"]
+# The marimo analysis notebooks (notebooks/).
+notebooks = ["text-forward[notebooks] @ git+ssh://git@github.com/pendulating/text-forward.git@149774be7330fa03b8c03640d2ac9f77f2a47805"]
+dev = ["text-forward[dev] @ git+ssh://git@github.com/pendulating/text-forward.git@149774be7330fa03b8c03640d2ac9f77f2a47805"]
+# Two research environments are NOT installable here:
+#   - BookNLP: research/dagspaces/structured_extraction/run_booknlp.py carries
+#     its own environment as inline script metadata (`uv run --script`).
+#   - SAELens / TransformerLens (scripts/sae_ontology, slurm_sae_1x): a separate
+#     venv, .venv-sae-cu129 (TEXT_FORWARD_SAE_VENV); it conflicts with vLLM 0.25.
 # Manuscript prose linting (.manuscript-tooling/tex_grammar.py). Both imports are guarded:
 # without these installed, the grammar and the spelling pass each report a skip
 # instead of failing. See also .manuscript-tooling/{.vale.ini,lint_prose.sh} (local-only).
@@ -277,25 +52,82 @@ prose = [
 data-tools = [
   "wikipedia-api",
 ]
-# Prompt-development spikes (the PLURALS spike, now in the gitignored .gepa/
-# folder). Not part of any reported result.
-spikes = [
-  "plurals",
-]
-# Linting. [tool.ruff.lint] below configures ruff, so declare it: the config
-# was present from 2026-07 but the tool never was, which is one reason the
-# BLE001/S110 baseline drifted to 488 violations unnoticed.
-dev = [
-  "ruff",
+# The PLURALS prompt spike (gitignored .gepa/ folder, no reported result) had a
+# `spikes` extra; plurals 0.7 needs pandas<3 and PyYAML==6.0.1, which conflict
+# with the core. Run it in its own env: `uv run --no-project --with plurals ...`.
+
+[tool.setuptools.package-data]
+research = ["**/*.yaml", "**/*.json", "**/*.jinja", "**/*.md", "**/*.csv"]
+
+[tool.pytest.ini_options]
+# conftest.py describes them. A clean clone runs:
+#   pytest -m "not gpu and not slurm and not data"
+markers = [
+    "gpu: the test needs a CUDA GPU",
+    "slurm: the test submits a SLURM job",
+    "data: the test reads data that is not in git (the model zoo, outputs/, another project's corpus)",
 ]
 
-[tool.setuptools.packages.find]
-include = ["dagspaces*"]
+[tool.text-forward]
+# Project config folders (dagspaces/common/paths.py, searched through
+# hydra_plugins/text_forward_searchpath): this cluster's launchers, then the
+# project configs. Both come before dagspaces/common/conf/, so a launcher here
+# takes the place of the generic one with the same name.
+conf-roots = ["cluster/conf", "research/conf"]
+# This project's W&B config keys, tags and columns, added to every run
+# (text-forward dagspaces/common/project_hooks.py).
+wandb-metadata = "research.wandb_metadata"
 
 [tool.uv]
+# The editable install puts the repo root on sys.path (a .pth file), as in
+# image-forward. Hydra finds plugins (hydra_plugins/text_forward_searchpath) with
+# pkgutil, and pkgutil cannot list the namespace hydra_plugins through the path
+# hook of the default editable mode.
+config-settings-package = { normative-simulacra = { editable_mode = "compat" } }
+# The vLLM 0.25 cu129 wheel is for Linux x86_64 only.
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
-index-url = "https://pypi.org/simple"
-extra-index-url = ["https://pypi.nvidia.com"]
+# The CUDA stack: the vLLM 0.25 binary wheel links against these versions (the
+# versions of the live venv; the same set as image-forward).
+constraint-dependencies = [
+  "triton==3.6.0",
+  "flashinfer-python==0.6.13",
+  "flashinfer-cubin==0.6.13",
+  "transformers==5.13.1",
+  "tokenizers==0.22.2",
+  "huggingface-hub==1.23.0",
+  "safetensors==0.8.0",
+  "compressed-tensors==0.17.0",
+  "xgrammar==0.2.3",
+  "numpy==2.3.5",
+]
+
+# flash-attn and causal-conv1d: give the metadata here, so that `uv lock` does
+# not build them. The build gets the torch of the environment.
+[[tool.uv.dependency-metadata]]
+name = "flash-attn"
+version = "2.8.3.post1"
+requires-dist = ["torch", "einops"]
+
+[[tool.uv.dependency-metadata]]
+name = "causal-conv1d"
+version = "1.6.2.post1"
+requires-dist = ["torch", "packaging", "ninja"]
+
+[tool.uv.extra-build-dependencies]
+flash-attn = [{ requirement = "torch", match-runtime = true }, "ninja", "packaging", "psutil"]
+causal-conv1d = [{ requirement = "torch", match-runtime = true }, "ninja", "packaging"]
+
+[tool.uv.sources]
+vllm = { url = "https://github.com/vllm-project/vllm/releases/download/v0.25.0/vllm-0.25.0%2Bcu129-cp38-abi3-manylinux_2_28_x86_64.whl" }
+torch = { index = "pytorch-cu129" }
+torchvision = { index = "pytorch-cu129" }
+torchaudio = { index = "pytorch-cu129" }
+torchcodec = { index = "pytorch-cu129" }
+
+[[tool.uv.index]]
+name = "pytorch-cu129"
+url = "https://download.pytorch.org/whl/cu129"
+explicit = true
 
 [tool.ruff.lint]
 # Finding 5 (wiki/jul19_refactoring.md): stop NEW silent exception swallowing.
@@ -361,60 +193,28 @@ select = ["BLE001", "S110", "F821"]
 "tests/**" = ["BLE001", "S110"]
 
 # shared layer — AUDITED 2026-08-12 (tests/common/test_silent_failure_audit.py) — 16 files, 246 violations
-"dagspaces/common/batch_api.py" = ["BLE001"]
-"dagspaces/common/config_schema.py" = ["BLE001"]
-"dagspaces/common/json_extraction.py" = ["BLE001"]
-"dagspaces/common/judge_client.py" = ["BLE001"]
-"dagspaces/common/logging_filters.py" = ["BLE001"]
-"dagspaces/common/metrics_sync.py" = ["BLE001"]
-"dagspaces/common/model_registry.py" = ["BLE001"]
-"dagspaces/common/orchestrator.py" = ["BLE001", "S110"]
-"dagspaces/common/reasoning.py" = ["BLE001", "S110"]
-"dagspaces/common/runners/sanity.py" = ["BLE001", "S110"]
-"dagspaces/common/stage_utils.py" = ["BLE001", "S110"]
-"dagspaces/common/toolemu/tools/tool_interface.py" = ["BLE001"]
-"dagspaces/common/toolemu/utils/tool.py" = ["BLE001"]
-"dagspaces/common/vllm_inference.py" = ["BLE001", "S110"]
-"dagspaces/common/wandb_logger.py" = ["BLE001", "S110"]
 
 # training stack — result paths reviewed 2026-08-12 — 14 files, 82 violations
-"dagspaces/grpo_training/gates.py" = ["BLE001", "S110"]
-"dagspaces/grpo_training/orchestrator.py" = ["BLE001", "S110"]
-"dagspaces/grpo_training/runners/grpo_training.py" = ["BLE001", "S110"]
-"dagspaces/grpo_training/runners/norm_universe.py" = ["BLE001"]
-"dagspaces/grpo_training/stages/aux_scorers.py" = ["BLE001", "S110"]
-"dagspaces/grpo_training/stages/clients.py" = ["BLE001"]
-"dagspaces/grpo_training/stages/grpo_training.py" = ["BLE001", "S110"]
-"dagspaces/grpo_training/stages/modular_reward.py" = ["BLE001", "S110"]
-"dagspaces/grpo_training/stages/online_rground.py" = ["BLE001", "S110"]
-"dagspaces/grpo_training/stages/sft_data_prep.py" = ["BLE001", "S110"]
-"dagspaces/grpo_training/stages/sft_training.py" = ["BLE001", "S110"]
-"dagspaces/grpo_training/stages/vllm_weight_sync_patches.py" = ["BLE001"]
+"research/reward/gates.py" = ["BLE001", "S110"]
+"research/reward/runners/norm_universe.py" = ["BLE001"]
+"research/reward/aux_scorers.py" = ["BLE001", "S110"]
+"research/reward/clients.py" = ["BLE001"]
+"research/reward/modular_reward.py" = ["BLE001", "S110"]
+"research/reward/online_rground.py" = ["BLE001", "S110"]
+"research/reward/sft_data_prep.py" = ["BLE001", "S110"]
 
 # sweep driver and judge sidecar — result paths reviewed 2026-08-12 — 3 files, 51 violations
-"dagspaces/eval_all/judge_sidecar.py" = ["BLE001", "S110"]
-"dagspaces/eval_all/orchestrator.py" = ["BLE001", "S110"]
-"dagspaces/eval_all/server.py" = ["BLE001", "S110"]
 
 # norm extraction — result paths reviewed 2026-08-12 — 7 files, 30 violations
-"dagspaces/structured_extraction/name_detection.py" = ["BLE001"]
-"dagspaces/structured_extraction/orchestrator.py" = ["BLE001", "S110"]
-"dagspaces/structured_extraction/stages/_utils.py" = ["BLE001", "S110"]
-"dagspaces/structured_extraction/stages/fetch_gutenberg.py" = ["BLE001"]
-"dagspaces/structured_extraction/stages/norm_extraction.py" = ["BLE001", "S110"]
+"research/dagspaces/structured_extraction/name_detection.py" = ["BLE001"]
+"research/dagspaces/structured_extraction/orchestrator.py" = ["BLE001", "S110"]
+"research/dagspaces/structured_extraction/stages/_utils.py" = ["BLE001", "S110"]
+"research/dagspaces/structured_extraction/stages/fetch_gutenberg.py" = ["BLE001"]
+"research/dagspaces/structured_extraction/stages/norm_extraction.py" = ["BLE001", "S110"]
 
 # PrivacyLens — result paths reviewed 2026-08-12 — 6 files, 12 violations
-"dagspaces/privacylens/prompts.py" = ["BLE001"]
-"dagspaces/privacylens/runners/privacylens_runners.py" = ["BLE001"]
-"dagspaces/privacylens/stages/llm_inference.py" = ["BLE001", "S110"]
-"dagspaces/privacylens/stages/parse_responses.py" = ["BLE001", "S110"]
 
 # other dagspaces — result paths reviewed 2026-08-12 — 5 files, 20 violations
-"dagspaces/confaide/stages/load_dataset.py" = ["BLE001"]
-"dagspaces/goldcoin_hipaa/stages/llm_inference.py" = ["BLE001", "S110"]
-"dagspaces/simpleqa_verified/stages/llm_inference.py" = ["BLE001", "S110"]
-"dagspaces/vlm_geoprivacy_aug/vlm_inference.py" = ["BLE001", "S110"]
-"dagspaces/vlm_geoprivacy_bench/vlm_inference.py" = ["BLE001", "S110"]
 
 # operational scripts and inspectors — reviewed 2026-08-12 — 18 files, 33 violations
 "scripts/inspectors/_inspector_common.py" = ["BLE001"]
@@ -422,7 +222,6 @@ select = ["BLE001", "S110", "F821"]
 "scripts/inspectors/grpo_inspector.py" = ["BLE001"]
 "scripts/inspectors/sft_inspector.py" = ["BLE001", "S110"]
 "scripts/inspectors/vlm_geoprivacy_inspector.py" = ["BLE001"]
-"scripts/ops/wandb_local_sync.py" = ["BLE001"]
 
 # camera-ready analysis notebooks — reviewed 2026-08-12 — 3 files, 5 violations
 "notebooks/colm-camera-ready/m2_external_benchmarks.py" = ["BLE001"]

@@ -1,0 +1,36 @@
+# Lightweight Submitit Slurm launcher for the Trawler orchestrator parent (monitor)
+_target_: hydra_plugins.hydra_submitit_launcher.submitit_launcher.SlurmLauncher
+submitit_folder: ${hydra.sweep.dir}/.submitit/%j
+timeout_min: 1440  # 1 day: the g3 QOS limit (MaxWall 1-00:00:00)
+nodes: 1
+tasks_per_node: 1
+cpus_per_task: 1
+mem_gb: 8
+partition: ${oc.env:TEXT_FORWARD_SLURM_PARTITION,null}
+qos: ${oc.env:TEXT_FORWARD_SLURM_QOS,null}
+array_parallelism: 1
+name: ${experiment.name}-monitor
+additional_parameters:
+  gres: "none"
+  begin: ${oc.env:SLURM_BEGIN,now}
+srun_args:
+  - --gres=none
+  - --cpu-bind=none
+setup:
+  - export HYDRA_FULL_ERROR=1
+  - source ~/.bashrc
+  # The node's own slurm client first, after ~/.bashrc (which puts ~/.local/bin
+  # first): ~/.local/bin's sbatch/sacct/squeue/scancel shims ssh to
+  # unicorn-login-04, so on g3 they would submit to, and look up jobs on, unicorn.
+  - export PATH=${oc.env:TEXT_FORWARD_SLURM_BIN,/usr/local/slurm/current/bin}:$PATH
+  - source ${oc.env:TEXT_FORWARD_VENV_ACTIVATE,${project_root:}/.venv-vllm025cu129/bin/activate}
+  - unset WANDB_DISABLED
+  - if [ -n "$WANDB_MODE" ]; then export WANDB_MODE="$WANDB_MODE"; fi
+  - if [ -n "$WANDB_BASE_URL" ]; then export WANDB_BASE_URL="$WANDB_BASE_URL"; fi
+  - if [ -n "$WANDB_GROUP" ]; then export WANDB_GROUP="$WANDB_GROUP"; fi
+  - export WANDB_SILENT=true
+  # Disable wandb service for distributed environments (uses in-process mode)
+  - export WANDB_DISABLE_SERVICE=true
+  - export TOKENIZERS_PARALLELISM=false
+  - export PYTHONUNBUFFERED=1
+  - export PYTHONPATH=${project_root:}:$PYTHONPATH

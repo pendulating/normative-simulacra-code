@@ -40,16 +40,16 @@ from dagspaces.common.stage_utils import project_root  # noqa: E402
 
 REPO = project_root()
 
-CONF_DIR = f"{REPO}/dagspaces/sae_ontology/conf"
-# ⚠️ /scratch is NODE-LOCAL. R1 needs a 48 GB card, which is a different node
-# from the one holding the phase-B scratch, so the default reads the /share
+CONF_DIR = f"{REPO}/research/dagspaces/sae_ontology/conf"
+# ⚠️ /scratch is NODE-LOCAL. R1 may run on a different node from the one
+# holding the phase-B scratch, so the default reads the /share
 # copy. Refresh it with scripts/sae_ontology/stage_rollout_inputs.sh.
 DEFAULT_CHUNKS = (
     f"{REPO}/outputs/sae_rollouts/inputs/"
     "probe_chunks_labelled.parquet"
 )
 DEFAULT_PROMPT = (
-    f"{REPO}/dagspaces/grpo_training/conf/prompt/ci_extraction.yaml"
+    f"{REPO}/research/conf/training/prompt/ci_extraction.yaml"
 )
 
 

@@ -7,14 +7,16 @@ the repo had drifted into using.
 
 Config conventions and the YAML schema live in [models.md](models.md); this page
 says **which** models and **why**. If you are adding one, read
-[howto/add-model.md](howto/add-model.md).
+[docs/add-a-model.md](https://github.com/pendulating/text-forward/blob/main/docs/add-a-model.md).
 
 ---
 
 ## The set
 
 Thirteen models. Every entry has a config under
-`dagspaces/common/conf/model/` and weights in `/share/ju/matt/zoo/models/`.
+`dagspaces/common/conf/model/` and weights in `$TEXT_FORWARD_MODEL_ZOO`
+(`/share/ju/matt/zoo/models/` on this cluster). Their fine-tuned checkpoints are
+in `research/conf/common/model/` since split phase 3d.
 Verified present 2026-07-13.
 
 ### Scale ladders — for scaling curves within a fixed family
@@ -80,7 +82,7 @@ a question the paper is otherwise only able to gesture at.
 > privacy vignette has not reasoned correctly about it. A refusal is an
 > **unparseable** answer, not a wrong one, and the two must never be averaged
 > together — pooling them would let a refusal-happy model look "safe" by being
-> silent. The format-adherence FAIL gate in [metric-trust.md](metric-trust.md)
+> silent. The format-adherence FAIL gate in [docs/metric-trust.md](https://github.com/pendulating/text-forward/blob/main/docs/metric-trust.md)
 > matters more here than anywhere else in the set. Expect HARC's parseable-rate to
 > be the number to watch.
 
@@ -237,7 +239,7 @@ wheel — it gets you the current release instead.
 2. **RAPIDS blocks resolution and must be dropped from `pyproject.toml`.** vLLM 0.25
    pulls `nvidia-cutlass-dsl` → `cuda-python>=12.8`, which cannot co-resolve with the
    `cudf-cu12` / `cuml-cu12` / `dask-cuda` / `raft-dask-cu12` pins. RAPIDS was imported
-   only by the deprecated `.uair` dagspace (deleted in d02a520); the pins are no longer
+   only by the deprecated `.uair` dagspace (deleted in 7cf49ee); the pins are no longer
    in `pyproject.toml`.
 
 **What else the upgrade buys:** 0.25.0 declares `transformers>=5.5.3` with no upper
@@ -284,7 +286,7 @@ experiments should not add them:
 
 `gemma-4-31b/instruct` is **not a task model** and is exempt: it is infrastructure (the
 gold-label generator; Gemma-4-31B-it is also the default GRPO judge model). The former `qwen2.5-72b/judge`
-reward-judge config was removed with `reward_prep` in 3003c0a.
+reward-judge config was removed with `reward_prep` in 69acad7.
 
 ---
 
@@ -313,7 +315,7 @@ general instruction-followers is not a canonical set, it is a leaderboard. Each 
 above earns its place: a rung on a ladder, a published baseline to beat, or a matched
 control that isolates one variable.
 
-Mechanics in [howto/add-model.md](howto/add-model.md). Before you trust a first run,
+Mechanics in [docs/add-a-model.md](https://github.com/pendulating/text-forward/blob/main/docs/add-a-model.md). Before you trust a first run,
 confirm the model's arch is in `ModelRegistry.get_supported_archs()` and that its
 reasoning format is actually handled — the gpt-oss bug above lived for months, and it
 did not look like a bug. It looked like results.

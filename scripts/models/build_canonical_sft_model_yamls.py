@@ -4,9 +4,10 @@
 For each model in the 2026-07-15 canonical SFT sweeps, emit a model YAML that
 wires that model's LoRA adapter into vLLM:
 
-    dagspaces/common/conf/model/<family>/sft-canonical.yaml
+    research/conf/common/model/<family>/sft-canonical.yaml
 
-Each doc is derived from the model's own source YAML (the `<family>/<variant>`
+(the checkpoint configs are project configs since split phase 3d; the source
+YAMLs they derive from stay in dagspaces/common/conf/model/). Each doc is derived from the model's own source YAML (the `<family>/<variant>`
 recorded in that job's `.hydra/overrides.yaml`, i.e. `instruct` for this sweep)
 rather than a hardcoded template, so per-family quirks survive: gpt-oss's
 `sampling_params.temperature: 1.0`, phi-4's `force_answer_format`,
@@ -40,6 +41,8 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 MODEL_CONF_DIR = REPO / "dagspaces/common/conf/model"
+#: Where the generated checkpoint configs go (a project config root).
+OUT_CONF_DIR = REPO / "research/conf/common/model"
 
 DEFAULT_ROOTS = [
     REPO / "multirun/2026-07-15_sft_canonical_gemma4",
@@ -209,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
         family, source_doc = load_source_model(choice)
         doc = build_doc(source_doc, ckpt.resolve())
         text = render_yaml(doc, choice, run_key, job.resolve())
-        out_path = MODEL_CONF_DIR / family / f"{OUT_VARIANT}.yaml"
+        out_path = OUT_CONF_DIR / family / f"{OUT_VARIANT}.yaml"
 
         if out_path.exists() and not args.force:
             print(f"  EXISTS {out_path.relative_to(REPO)} (use --force to overwrite)")
