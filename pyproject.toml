@@ -17,7 +17,7 @@ requires-python = ">=3.12,<3.13"
 # vLLM and the torch stack are listed again so that [tool.uv.sources]
 # (direct dependencies only) takes them from the cu129 builds.
 dependencies = [
-  "text-forward[train,judge,embed,vision] @ git+ssh://git@github.com/pendulating/text-forward.git@149774be7330fa03b8c03640d2ac9f77f2a47805",
+  "text-forward[train,judge,embed,vision] @ git+ssh://git@github.com/pendulating/text-forward.git@916285fc7e552eaa67ce853a1295a69ba8fffc0a",
   "vllm==0.25.0",
   "torch==2.11.0",
   "torchvision==0.26.0",
@@ -30,10 +30,10 @@ dependencies = [
 
 [project.optional-dependencies]
 # Fast attention and Qwen3.5 GDN kernels for training (built from source, ~1 h).
-kernels = ["text-forward[kernels] @ git+ssh://git@github.com/pendulating/text-forward.git@149774be7330fa03b8c03640d2ac9f77f2a47805"]
+kernels = ["text-forward[kernels] @ git+ssh://git@github.com/pendulating/text-forward.git@916285fc7e552eaa67ce853a1295a69ba8fffc0a"]
 # The marimo analysis notebooks (notebooks/).
-notebooks = ["text-forward[notebooks] @ git+ssh://git@github.com/pendulating/text-forward.git@149774be7330fa03b8c03640d2ac9f77f2a47805"]
-dev = ["text-forward[dev] @ git+ssh://git@github.com/pendulating/text-forward.git@149774be7330fa03b8c03640d2ac9f77f2a47805"]
+notebooks = ["text-forward[notebooks] @ git+ssh://git@github.com/pendulating/text-forward.git@916285fc7e552eaa67ce853a1295a69ba8fffc0a"]
+dev = ["text-forward[dev] @ git+ssh://git@github.com/pendulating/text-forward.git@916285fc7e552eaa67ce853a1295a69ba8fffc0a"]
 # Two research environments are NOT installable here:
 #   - BookNLP: research/dagspaces/structured_extraction/run_booknlp.py carries
 #     its own environment as inline script metadata (`uv run --script`).
