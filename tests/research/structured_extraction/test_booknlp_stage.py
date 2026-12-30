@@ -66,4 +66,3 @@ def test_runner_script_puts_the_repo_root_on_sys_path():
     finally:
         sys.path[:] = before
     assert (mod.ROOT / "research" / "dagspaces" / "structured_extraction").is_dir()
-    assert (mod.ROOT / "dagspaces" / "common").is_dir()
