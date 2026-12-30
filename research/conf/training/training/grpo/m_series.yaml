@@ -86,7 +86,10 @@ vllm_tensor_parallel_size: 1
 # max_model_length is capped — the keeper's documented value. See DESIGN NOTES:
 # optimizer.md's table prose says "gpu_mem 0.3"; the keeper yaml sets 0.45.
 vllm_gpu_memory_utilization: 0.45
-vllm_enable_sleep_mode: true
+# false since 2026-12-27. The COLM runs had true, which made TRL reload the
+# sampler from the SFT weights on disk after every sync: their rollouts never
+# came from the policy being trained (text-forward dagspaces/training/check_sampler_sync.py).
+vllm_enable_sleep_mode: false
 # Matches eval-time engine_kwargs.max_model_len for qwen3.5-9b/*.yaml. Keeper.
 vllm_max_model_length: 16384
 

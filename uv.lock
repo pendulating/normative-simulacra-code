@@ -1702,10 +1702,10 @@ requires-dist = [
     { name = "en-core-web-sm", url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" },
     { name = "language-tool-python", marker = "extra == 'prose'" },
     { name = "spacy", specifier = ">=3.8.14" },
-    { name = "text-forward", extras = ["dev"], marker = "extra == 'dev'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=916285fc7e552eaa67ce853a1295a69ba8fffc0a" },
-    { name = "text-forward", extras = ["kernels"], marker = "extra == 'kernels'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=916285fc7e552eaa67ce853a1295a69ba8fffc0a" },
-    { name = "text-forward", extras = ["notebooks"], marker = "extra == 'notebooks'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=916285fc7e552eaa67ce853a1295a69ba8fffc0a" },
-    { name = "text-forward", extras = ["train", "judge", "embed", "vision"], git = "ssh://git@github.com/pendulating/text-forward.git?rev=916285fc7e552eaa67ce853a1295a69ba8fffc0a" },
+    { name = "text-forward", extras = ["dev"], marker = "extra == 'dev'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=225682675675c67f0f45832ec42819ddf2036d25" },
+    { name = "text-forward", extras = ["kernels"], marker = "extra == 'kernels'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=225682675675c67f0f45832ec42819ddf2036d25" },
+    { name = "text-forward", extras = ["notebooks"], marker = "extra == 'notebooks'", git = "ssh://git@github.com/pendulating/text-forward.git?rev=225682675675c67f0f45832ec42819ddf2036d25" },
+    { name = "text-forward", extras = ["train", "judge", "embed", "vision"], git = "ssh://git@github.com/pendulating/text-forward.git?rev=225682675675c67f0f45832ec42819ddf2036d25" },
     { name = "torch", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu129" },
     { name = "torchaudio", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu129" },
     { name = "torchcodec", specifier = ">=0.15", index = "https://download.pytorch.org/whl/cu129" },
@@ -3086,7 +3086,7 @@ wheels = [
 [[package]]
 name = "text-forward"
 version = "0.1.0"
-source = { git = "ssh://git@github.com/pendulating/text-forward.git?rev=916285fc7e552eaa67ce853a1295a69ba8fffc0a#916285fc7e552eaa67ce853a1295a69ba8fffc0a" }
+source = { git = "ssh://git@github.com/pendulating/text-forward.git?rev=225682675675c67f0f45832ec42819ddf2036d25#225682675675c67f0f45832ec42819ddf2036d25" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "huggingface-hub" },
@@ -3368,18 +3368,25 @@ wheels = [
 
 [[package]]
 name = "trl"
-version = "1.8.0"
+version = "1.20.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "accelerate" },
     { name = "datasets" },
+    { name = "huggingface-hub" },
     { name = "jinja2" },
+    { name = "numpy" },
     { name = "packaging" },
+    { name = "pandas" },
+    { name = "psutil" },
+    { name = "pyarrow" },
+    { name = "pyyaml" },
+    { name = "torch" },
     { name = "transformers" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/69/d2/0bde76fff71f577dd3497ac2daefe4fa093f28791dd636228ebd17165bd5/trl-1.8.0.tar.gz", hash = "sha256:b7fc6ed021bb288e02f8530a4f809a182fe689440c84a47c9d8e35897bea0af1", size = 717196, upload-time = "2026-07-09T18:32:19.279Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f1/96/4805fbea9928d8af77c7441a0fa7d111914d99d3ed12310611addd9c38f7/trl-1.20.0.tar.gz", hash = "sha256:23190edfc9c809e9c499183f6dd9b1c9eb3ec57c9716550422c682ac75c42ebc", size = 912144, upload-time = "2026-12-09T12:34:45.756Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/eb/ad/0eede5c5d5a643aa8fab3336a01645fe38a3cb1b64a0df665c06c3d1ac17/trl-1.8.0-py3-none-any.whl", hash = "sha256:6fae1e592162907f952d3a909c8e152e3e046851c870ae9b973cbe9e259b0005", size = 863216, upload-time = "2026-07-09T18:32:17.64Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/06/af08ce0de9a9ed0a5dbce3c1a5832d3f58d427dafacf6da1cb6a036a9ec0/trl-1.20.0-py3-none-any.whl", hash = "sha256:c9ea686d4376dde9b3d69794d6e587831aa7df471316d52fd09c6ae5720c6f81", size = 1282017, upload-time = "2026-12-09T12:34:44.358Z" },
 ]
 
 [[package]]

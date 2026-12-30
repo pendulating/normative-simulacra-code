@@ -30,11 +30,11 @@ num_epochs: 1                 # §6: offline preference tuning overfits fast
 # Effective batch 32 (KTO wants class-mixed batches). Per-device 2 is BOTH
 # the memory ceiling AND the TRL floor: bs=4 OOMed a 48GB A6000 (KTO
 # duplicates the batch for its KL estimate), and TRL rejects bs=1 outright
-# (the KL term degenerates). bs=2 fits only with the stage's row-wise
-# entropy-telemetry patch (see kto_training.py) avoiding a ~6GB logits copy.
+# (the KL term degenerates). (Those limits are from TRL 1.8.0, which built the
+# full logits; TRL 1.20.0 does not.)
 per_device_batch_size: 2
 gradient_accumulation_steps: 16
-# TRL 1.8.0 KTOConfig exposes only max_length (right-truncation of the full
+# KTOConfig exposes only max_length (right-truncation of the full
 # sequence; no max_prompt_length). 4096 covers p99 prompt (~2k) + completion
 # (~1.1k) with headroom — §6's 4096/2048 registration amended in §15.
 max_length: 4096

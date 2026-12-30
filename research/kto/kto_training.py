@@ -1,6 +1,6 @@
 """k-series KTO training stage (wiki/2026-07-31_kto_plan.md §6–§7, K2).
 
-Wraps TRL 1.8.0 ``KTOTrainer`` for the three supervision-depth arms
+Wraps TRL ``KTOTrainer`` for the three supervision-depth arms
 (K-VERDICT / K-CITATION / K-SCRUTINIZE) and ``SFTTrainer`` for the
 mandatory SFT-CTRL arm (K-CITATION's desirable rows only, plain SFT
 loss). All four arms consume the SAME dataset bytes: string-format
@@ -295,24 +295,7 @@ def run_kto_training_stage(
     else:
         from trl import KTOConfig, KTOTrainer
 
-        # Memory patch (K2 smoke, 2026-08-01): TRL's per-step entropy
-        # telemetry calls entropy_from_logits on the batched SHIFTED logits
-        # slice, whose reshape(-1, vocab) materializes a full non-contiguous
-        # copy (~6GB at bs=2 x 4096 tokens x 152k vocab) — the fatal
-        # allocation on a 48GB A6000. Per-sequence slices of the same tensor
-        # ARE contiguous, so reshape is a view and the chunked computation
-        # runs copy-free. Telemetry-only: identical entropy values.
-        import trl.trainer.kto_trainer as _kto_mod
-        _orig_entropy = _kto_mod.entropy_from_logits
-
-        def _rowwise_entropy(logits, chunk_size: int = 128):
-            if logits.dim() == 3:
-                return torch.stack(
-                    [_orig_entropy(row, chunk_size) for row in logits])
-            return _orig_entropy(logits, chunk_size)
-
-        _kto_mod.entropy_from_logits = _rowwise_entropy
-        # TRL 1.8.0 KTOConfig has no max_prompt_length — only max_length
+        # KTOConfig has no max_prompt_length — only max_length
         # (right-truncation of the full sequence). 4096 covers the K0 p99
         # prompt (~2k tokens) + completion (~1.1k) with headroom, so no row
         # loses its trained eos to truncation.
@@ -321,8 +304,8 @@ def run_kto_training_stage(
         # loaded bf16, so HF's bf16 autocast adds nothing, while its
         # accelerate wrapper upcasts the returned logits to fp32 — a ~6.7GB
         # copy of a [4, seq, 152k-vocab] tensor that OOMed the K2 smoke.
-        # TRL's own logp path (selective_log_softmax) and the entropy patch
-        # above both have explicit bf16 branches, so no consumer needs fp32.
+        # Since 1.16 TRL scores tokens in chunks without the full logits, so
+        # nothing here needs fp32.
         args = KTOConfig(
             **{**common_args, "bf16": False},
             beta=float(kto_cfg.get("beta", 0.1)),
